@@ -1,0 +1,7 @@
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+
+add_executable(VerifyMicromorphic VerifyMicromorphic.cpp)
+target_link_libraries(VerifyMicromorphic PUBLIC mfem MicromorphicLibrary)
+
+add_executable(VerifyMicromorphicPA VerifyMicromorphicPA.cpp)
+target_link_libraries(VerifyMicromorphicPA PUBLIC mfem MicromorphicLibrary)

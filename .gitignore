@@ -1,32 +1,23 @@
-# Prerequisites
-*.d
+# Directories
+build/
+Meshes/*
+!Meshes/.gitkeep
+Results/Plots/*
+!Results/Plots/.gitkeep
+Results/SingleInclusion/*
+!Results/SingleInclusion/.gitkeep
+Results/GreenFunction/*
+!Results/GreenFunction/.gitkeep
+Results/Crack/*
+!Results/Crack/.gitkeep
+Results/SpeedUp/*
+!Results/SpeedUp/.gitkeep
+Results/WeakBC/*
+!Results/WeakBC/.gitkeep
+Results/MethodOfManufacturedSolutions/*
+!Results/MethodOfManufacturedSolutions/.gitkeep
+Results/SizeEffects/*
+!Results/SizeEffects/.gitkeep
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
+# Application-Based
+*__pycache__*/
