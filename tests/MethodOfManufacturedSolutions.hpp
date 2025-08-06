@@ -1,0 +1,49 @@
+#include "mfem.hpp"
+#include "MicromorphicMaterial.hpp"
+#include <cmath>
+#include <utility>
+
+/*
+This file contains functions for method of manufactured 
+solutions for micromorphic linear elasticity in 2-D and 3-D.
+
+For the 2-D case displacement field is manufactured to be 
+
+u_i = [x^3, y^3]
+
+and the micro displacement gradient field is manufactured to be
+
+phi_ij = [[x^2, x^2 + y^2],
+          [x^2 + y^2, y^2]]
+
+For the 3-D case the displacement field is manufactured to be
+
+u_i = [x^3, y^3, z^2]
+
+and the micro displacement gradient field is manufactured to be 
+
+phi_ij = [[x^2, x^2 + y^2, x^2 + z^2],
+          [x^2 + y^2, y^2, y^2 + z^2],
+          [x^2 + z^2, y^2 + z^2, z^2]]
+*/
+
+// Populate the solution vector with analytic solution values for essential boundary conditions
+void PopulateBoundaryVals(mfem::GridFunction& exact, mfem::Array<int>& bc_dof_list, mfem::Vector& x);
+
+// Compute the error between the solved-for and exact fields and store it in error
+void ComputeError(const mfem::Vector& solved, const mfem::GridFunction& exact, mfem::GridFunction& error);
+
+// Compute the total error between the solved-for and exact fields
+double ComputeTotalError(const mfem::Vector& solved, const mfem::Vector& exact);
+
+// Compute the exact displacement field over the domain
+void ComputeExactDisplacements(mfem::GridFunction& u_exact);
+
+// Compute the exact micro displacement gradient field over the domain
+void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact);
+
+// Populate the right-hand-side f_i vector with the expression to obtain the manufactured solution fields
+void Populatef(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
+
+// Populate the right-hand-side M_ij vector with the expression to obtain the manufactured solution fields
+void PopulatePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
