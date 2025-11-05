@@ -72,4 +72,26 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
         void AssembleDiagonalPA(mfem::Vector& diag);
 };
 
+class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegrator
+{
+    private:
+        
+        // Houses the micromorphic material properties (Eringen only)
+        MicromorphicMaterial* material_;
+
+    public:
+
+        FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material);
+
+        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement *>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector *>& elfun,
+                                    const mfem::Array<mfem::Vector *>& elvec) override;
+
+        void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
+                                    mfem::ElementTransformation& Tr,
+                                    const mfem::Array<const mfem::Vector *>& elfun,
+                                    const mfem::Array2D<mfem::DenseMatrix *>& elmats) override;
+};
+
 #endif

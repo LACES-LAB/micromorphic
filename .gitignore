@@ -1,6 +1,11 @@
+# Build directory
 build/
+
+# All mesh files
 meshes/*
 !meshes/.gitkeep
+
+# All results files
 results/Plots/*
 !results/Plots/.gitkeep
 results/SingleInclusion/*
@@ -13,4 +18,8 @@ results/SizeEffects/*
 !results/SizeEffects/.gitkeep
 results/Sensitivities/*
 !results/Sensitivities/.gitkeep
+results/FiniteDeformation/*
+!results/FiniteDeformation/.gitkeep
+
+# All python caches
 *__pycache__*

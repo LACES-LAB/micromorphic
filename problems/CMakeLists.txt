@@ -24,6 +24,9 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MicromorphicCrack MicromorphicCrack.cpp)
     target_link_libraries(MicromorphicCrack PUBLIC mfem micromorphic)
 
+    add_executable(MicromorphicFiniteDeformation MicromorphicFiniteDeformation.cpp)
+    target_link_libraries(MicromorphicFiniteDeformation PUBLIC mfem micromorphic)
+
 else()
 
     find_package(CUDAToolkit REQUIRED)
