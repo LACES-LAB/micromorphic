@@ -83,15 +83,15 @@ class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormI
 
         FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material);
 
-        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement *>& el, 
+        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 
-                                    const mfem::Array<const mfem::Vector *>& elfun,
-                                    const mfem::Array<mfem::Vector *>& elvec) override;
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array<mfem::Vector*>& elvec) override;
 
         void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
-                                    const mfem::Array<const mfem::Vector *>& elfun,
-                                    const mfem::Array2D<mfem::DenseMatrix *>& elmats) override;
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 };
 
 #endif
