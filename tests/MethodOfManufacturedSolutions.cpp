@@ -651,3 +651,344 @@ void PopulatePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& Micr
         }
     }
 }
+
+mfem::Vector ComputeIntPointBLMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
+                                        MicromorphicMaterial& MicroMat)
+{
+    mfem::Vector ipc(2), ip_BLM_res(2);
+
+    Tr->SetIntPoint(&int_point);
+    Tr->Transform(int_point, ipc);
+    
+    double x = ipc(0);
+    double y = ipc(1);
+    double lambda = MicroMat.Get_lambda()->Eval(*Tr, int_point);
+    double mu = MicroMat.Get_mu()->Eval(*Tr,int_point);
+    double eta = MicroMat.Get_eta()->Eval(*Tr,int_point);
+    double nu = MicroMat.Get_nu()->Eval(*Tr,int_point);
+    double kappa = MicroMat.Get_kappa()->Eval(*Tr,int_point);
+    double tau = MicroMat.Get_tau()->Eval(*Tr,int_point);
+    double sigma = MicroMat.Get_sigma()->Eval(*Tr,int_point);
+
+    // R_1 component 
+    ip_BLM_res[0] = -6. * x * (lambda+tau) * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,4) + 12.*std::pow(x,2)
+                        + 9.*std::pow(y,4) + 6.*std::pow(y,2) + 1.);
+    ip_BLM_res[0] -= 12. * x * (mu+sigma) * (3.*std::pow(x,2) + 1.)*(18.*std::pow(x,4) + 12.*std::pow(x,2) + 1.);
+    ip_BLM_res[0] -= 4. * eta * x * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,4) + 21.*std::pow(x,2)
+                        + 9.*std::pow(y,4) + 12.*std::pow(y,2) + 2.);
+    ip_BLM_res[0] -= 2. * kappa * (3.*std::pow(x,2) + 1.)*(36.*std::pow(x,5) + 42.*std::pow(x,3) + 12.*std::pow(y,3)
+                        + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y + 4.*x + 27.*std::pow(y,5) + y);
+    ip_BLM_res[0] -= 2. * nu * (3.*std::pow(x,2) + 1.)*(36.*std::pow(x,5) + 9.*std::pow(x,4)*y + 42.*std::pow(x,3)
+                        + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y + 4.*x + 6.*std::pow(y,3) + y);
+
+    // R_2 component 
+    ip_BLM_res[1] = -6. * y * (lambda + tau) * (3.*std::pow(y,2) + 1.) * (9.*std::pow(x,4) + 6.*std::pow(x,2)
+                        + 18.*std::pow(y,4) + 12.*std::pow(y,2) + 1.);
+    ip_BLM_res[1]  -= 12. * y * (mu + sigma) * (3.*std::pow(y,2) + 1.) * (18.*std::pow(y,4) + 12.*std::pow(y,2) + 1.);
+    ip_BLM_res[1]  -= 4. * eta * y * (3.*std::pow(y,2) + 1.) * (9.*std::pow(x,4) + 12.*std::pow(x,2) 
+                        + 18.*std::pow(y,4) + 21.*std::pow(y,2) + 2.);
+    ip_BLM_res[1]  -= 2. * kappa * (3.*std::pow(y,2) + 1.)*(27.*std::pow(x,5) + 18.*std::pow(x,3)*std::pow(y,2)
+                        + 12.*std::pow(x,3) + 6.*x*std::pow(y,2) + x + 36.*std::pow(y,5) + 42.*std::pow(y,3) + 4.*y);
+    ip_BLM_res[1]  -= 2. * nu * (3.*std::pow(y,2) + 1.)*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3)
+                        + 9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 36.*std::pow(y,5) + 42.*std::pow(y,3) + 4.*y);
+
+    return std::move(ip_BLM_res);
+}
+
+void ComputeExactFiniteDeformationBLMResidual(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, 
+                                                    mfem::Vector& BLM_residual)
+{
+    int NE = u_space->GetNE();
+    int dim = u_space->GetMesh()->SpaceDimension();
+    mfem::Vector N, ip_res(dim);
+    mfem::Array<int> u_vdofs;
+
+    for(int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = u_space->GetFE(el);
+
+        int dof = FE->GetDof();
+        N.SetSize(dof);
+        u_vdofs.SetSize(dim*dof);
+        u_space->GetElementVDofs(el,u_vdofs);
+
+        const mfem::IntegrationRule* int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 3*FE->GetOrder());
+        mfem::ElementTransformation* Tr = u_space->GetElementTransformation(el);
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            FE->CalcShape(int_point, N);
+
+            ip_res = ComputeIntPointBLMResidual(Tr, int_point, MicroMat);
+
+            for (int i=0; i<dof; i++)
+            {
+                BLM_residual[u_vdofs[i]] += int_point.weight * Tr->Weight() * N[i] * ip_res[0];
+                BLM_residual[u_vdofs[i+dof]] += int_point.weight * Tr->Weight() * N[i] * ip_res[1];
+            }
+        }
+    }
+}
+
+mfem::Vector ComputeIntPointBAMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
+                                        MicromorphicMaterial& MicroMat)
+{
+    mfem::Vector ipc(2), ip_BAM_res(4);
+
+    Tr->SetIntPoint(&int_point);
+    Tr->Transform(int_point, ipc);
+    
+    double x = ipc(0);
+    double y = ipc(1);
+    double eta = MicroMat.Get_eta()->Eval(*Tr, int_point);
+    double nu = MicroMat.Get_nu()->Eval(*Tr, int_point);
+    double kappa = MicroMat.Get_kappa()->Eval(*Tr, int_point);
+    double tau = MicroMat.Get_tau()->Eval(*Tr, int_point);
+    double sigma = MicroMat.Get_sigma()->Eval(*Tr, int_point);
+    double tau1 = MicroMat.Get_tau1()->Eval(*Tr, int_point);
+    double tau2 = MicroMat.Get_tau2()->Eval(*Tr, int_point);
+    double tau3 = MicroMat.Get_tau3()->Eval(*Tr, int_point);
+    double tau4 = MicroMat.Get_tau4()->Eval(*Tr, int_point);
+    double tau5 = MicroMat.Get_tau5()->Eval(*Tr, int_point);
+    double tau6 = MicroMat.Get_tau6()->Eval(*Tr, int_point);
+    double tau7 = MicroMat.Get_tau7()->Eval(*Tr, int_point);
+    double tau8 = MicroMat.Get_tau8()->Eval(*Tr, int_point);
+    double tau9 = MicroMat.Get_tau9()->Eval(*Tr, int_point);
+    double tau10 = MicroMat.Get_tau10()->Eval(*Tr, int_point);
+    double tau11 = MicroMat.Get_tau11()->Eval(*Tr, int_point);
+    
+    // R_11 component 
+    ip_BAM_res[0] = -2. * tau1 * (3.*std::pow(x,2) + 1.) * (171.*std::pow(x,6) + 108.*std::pow(x,5)*y 
+                        + 54.*std::pow(x,4)*std::pow(y,2) + 207.*std::pow(x,4) + 54.*std::pow(x,3)*std::pow(y,3) 
+                        + 126.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) + 36.*std::pow(x,2)*std::pow(y,2) 
+                        + 56.*std::pow(x,2) + 42.*x*std::pow(y,3) + 38.*x*y + 15.*std::pow(y,4) + 6.*std::pow(y,2) + 2.);
+    ip_BAM_res[0] -= 2. * tau2 * (3. * std::pow(x, 2) + 1.) * (171.*std::pow(x,6) + 108.*std::pow(x,5)*y 
+                        + 90.*std::pow(x,4)*std::pow(y,2) + 225.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3)
+                        + 150.*std::pow(x,3)*y + 90.*std::pow(x,2)*std::pow(y,4) + 78.*std::pow(x,2)*std::pow(y,2) 
+                        + 61.*std::pow(x,2) + 36.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 34.*x*y + 18.*std::pow(y,4) 
+                        + 16.*std::pow(y,2) + 3.);
+    ip_BAM_res[0] -= 2. * tau3 * std::pow((3.*std::pow(x,2) + 1.),2) * (30.*std::pow(x,4) + 30.*std::pow(x,3)*y 
+                        + 9.*std::pow(x,2)*std::pow(y,2) + 25.*std::pow(x,2) + 22.*x*y + 3.*std::pow(y,2) + 1.);
+    ip_BAM_res[0] -= 2. * tau4 * (3.*std::pow(x,2) + 1.) *
+                        (81.*std::pow(x,6) + 18.*std::pow(x,5)*y + 27.*std::pow(x,4)*std::pow(y,2) + 102.*std::pow(x,4) 
+                        + 54.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) 
+                        + 18.*std::pow(x,2)*std::pow(y,2) + 28.*std::pow(x,2) + 42.*x*std::pow(y,3) + 16.*x*y 
+                        + 15.*std::pow(y,4) + 3.*std::pow(y,2) + 1.);
+    ip_BAM_res[0] -= 2. * tau5 * (3. * std::pow(x, 2) + 1.) * (243.*std::pow(x,6) + 54.*std::pow(x,5)*y 
+                        + 90.*std::pow(x,4)*std::pow(y,2) + 237.*std::pow(x,4) + 108.*std::pow(x,3)*std::pow(y,3)
+                        + 72.*std::pow(x,3)*y + 90.*std::pow(x,2)*std::pow(y,4) + 78.*std::pow(x,2)*std::pow(y,2) 
+                        + 61.*std::pow(x,2) + 36.*x*std::pow(y,5) + 60.*x*std::pow(y,3) + 22.*x*y + 30.*std::pow(y,4) 
+                        + 16.*std::pow(y,2) + 3.);
+    ip_BAM_res[0] -= 2. * tau6 * (3.*std::pow(x,2) + 1.) * (81.*std::pow(x,6) + 18.*std::pow(x,5)*y + 99.*std::pow(x,4) 
+                        + 54.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) 
+                        + 36.*std::pow(x,2)*std::pow(y,2) + 30.*std::pow(x,2) + 36.*x*std::pow(y,5) + 18.*x*std::pow(y,3) 
+                        + 4.*x*y + 15.*std::pow(y,4) + 12.*std::pow(y,2) + 2.);
+    ip_BAM_res[0] -= 2. * tau7 * std::pow(3.*std::pow(x,2) + 1., 2)*(27.*std::pow(x,4) + 6.*std::pow(x,3)*y 
+                        + 24.*std::pow(x,2) + 2.*x*y + 1.);
+    ip_BAM_res[0] -= 2. * tau8 * (3.*std::pow(x,2) + 1.) * (243.*std::pow(x,6) + 54.*std::pow(x,5)*y 
+                        + 126.*std::pow(x,4)*std::pow(y,2) + 255.*std::pow(x,4) + 36.*std::pow(x,3)*std::pow(y,3)
+                        + 60.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) + 48.*std::pow(x,2)*std::pow(y,2) 
+                        + 60.*std::pow(x,2) + 12.*x*std::pow(y,3) + 14.*x*y + 3.*std::pow(y,4) + 2.*std::pow(y,2) + 2.);
+    ip_BAM_res[0] -= 2. * tau9 * (3.*std::pow(x,2) + 1.) * (81.*std::pow(x,6) + 18.*std::pow(x,5)*y 
+                        + 63.*std::pow(x,4)*std::pow(y,2) + 120.*std::pow(x,4) + 36.*std::pow(x,3)*std::pow(y,3)
+                        + 36.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) + 24.*std::pow(x,2)*std::pow(y,2) 
+                        + 30.*std::pow(x,2) + 12.*x*std::pow(y,3) + 10.*x*y + 3.*std::pow(y,4) + std::pow(y,2) + 1. );
+    ip_BAM_res[0] -= 2. * tau10 * std::pow(3.*std::pow(x,2) + 1., 2) * (54.*std::pow(x,4) + 12.*std::pow(x,3)*y 
+                        + 21.*std::pow(x,2)*std::pow(y,2) + 27.*std::pow(x,2) + 4.*x*y + std::pow(y,2) + 1.);
+    ip_BAM_res[0] -= 2. * tau11 * std::pow(3.*std::pow(x,2) + 1., 2) * (27.*std::pow(x,4) + 6.*std::pow(x,3)*y 
+                        + 24.*std::pow(x,2) + 2.*x*y + 1.);
+    ip_BAM_res[0] += 3. * tau * std::pow(3.*std::pow(x,2) + 1., 2) * (3.*std::pow(x,4) + 2.*std::pow(x,2) 
+                        + 3.*std::pow(y,4) + 2.*std::pow(y,2)) / 2.;
+    ip_BAM_res[0] += 3. * sigma * std::pow(x,2) * std::pow(3.*std::pow(x,2) + 1., 2) * (3.*std::pow(x,2) + 2.);
+    ip_BAM_res[0] += (eta-tau) * std::pow(3.*std::pow(x,2) + 1., 2) * (3.*std::pow(x,4) + 4.*std::pow(x,2) 
+                        + 3.*std::pow(y,4) + 4.*std::pow(y,2));
+    ip_BAM_res[0] += (kappa-sigma) * std::pow(x,2) * std::pow(3.*std::pow(x,2) + 1., 2) * (3.*std::pow(x,2) + 4.);
+    ip_BAM_res[0] += (nu-sigma) * std::pow(x,2) * std::pow(3.*std::pow(x,2) + 1., 2) * (3.*std::pow(x,2) + 4.);
+
+    // R_12 component
+    ip_BAM_res[1] = -2. * tau1 * (189.*std::pow(x,6)*std::pow(y,2) + 63.*std::pow(x,6) + 216.*std::pow(x,5)*std::pow(y,3) 
+                        + 108.*std::pow(x,5)*y + 405.*std::pow(x,4)*std::pow(y,4) + 279.*std::pow(x,4)*std::pow(y,2) 
+                        + 48.*std::pow(x,4) + 378.*std::pow(x,3)*std::pow(y,5) + 324.*std::pow(x,3)*std::pow(y,3) 
+                        + 90.*std::pow(x,3)*y + 378.*std::pow(x,2)*std::pow(y,6) + 522.*std::pow(x,2)*std::pow(y,4) 
+                        + 189.*std::pow(x,2)*std::pow(y,2) + 19.*std::pow(x,2) + 54.*x*std::pow(y,7) + 180.*x*std::pow(y,5) 
+                        + 102.*x*std::pow(y,3) + 20.*x*y + 126.*std::pow(y,6) + 117.*std::pow(y,4) + 31.*std::pow(y,2) + 2.);
+    ip_BAM_res[1] -= 2. * tau2 * (3. * std::pow(x, 2) + 1.) * (63.*std::pow(x,4)*std::pow(y,2) + 21.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 24.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) 
+                        + 24.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) + 12.*x*std::pow(y,3) + 8.*x*y
+                        + 3.*std::pow(y,4) + std::pow(y,2));
+    ip_BAM_res[1] -= 2. * tau3 * (3.*std::pow(x,2) + 1.) * (63.*std::pow(x,4)*std::pow(y,2) + 21.*std::pow(x,4) 
+                        + 90.*std::pow(x,3)*std::pow(y,3) + 42.*std::pow(x,3)*y + 90.*std::pow(x,2)*std::pow(y,4) 
+                        + 60.*std::pow(x,2)*std::pow(y,2) + 6.*std::pow(x,2) + 36.*x*std::pow(y,5) + 30.*x*std::pow(y,3) 
+                        + 10.*x*y + 18.*std::pow(y,4) + 13.*std::pow(y,2) + 1.);
+    ip_BAM_res[1] -= 2. * tau4 * (54.*std::pow(x,7)*y + 189.*std::pow(x,6)*std::pow(y,2) + 63.*std::pow(x,6) 
+                        + 108.*std::pow(x,5)*std::pow(y,3) + 54.*std::pow(x,5)*y + 135.*std::pow(x,4)*std::pow(y,4) 
+                        + 279.*std::pow(x,4)*std::pow(y,2) + 78.*std::pow(x,4) + 108.*std::pow(x,3)*std::pow(y,5) 
+                        + 144.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y + 189.*std::pow(x,2)*std::pow(y,6) 
+                        + 135.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 22.*std::pow(x,2) 
+                        + 72.*x*std::pow(y,5) + 60.*x*std::pow(y,3) + 10.*x*y + 63.*std::pow(y,6) + 30.*std::pow(y,4) 
+                        + 6.*std::pow(y,2) + 1.);
+    ip_BAM_res[1] -= 2. * tau5 * (3. * std::pow(y, 2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 3.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y + 63.*std::pow(x,2)*std::pow(y,4) 
+                        + 24.*std::pow(x,2)*std::pow(y,2) + std::pow(x,2) + 24.*x*std::pow(y,3) + 8.*x*y
+                        + 21.*std::pow(y,4) + 3.*std::pow(y,2));
+    ip_BAM_res[1] -= 2. * tau7 * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,5)*y + 63.*std::pow(x,4)*std::pow(y,2) 
+                        + 21.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 45.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 21.*std::pow(x,2)
+                        + 36.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 15.*std::pow(y,4) + 15.*std::pow(y,2) + 2.);    
+    ip_BAM_res[1] -= 2. * tau8 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 45.*std::pow(x,4)*std::pow(y,2) 
+                        + 15.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 63.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 15.*std::pow(x,2) 
+                        + 18.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 21.*std::pow(y,4) + 21.*std::pow(y,2) + 2.);
+    ip_BAM_res[1] -= 2. * tau9 * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,5)*y + 63.*std::pow(x,4)*std::pow(y,2) 
+                        + 21.*std::pow(x,4) + 36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y 
+                        + 54.*std::pow(x,2)*std::pow(y,2) + 18.*std::pow(x,2) + 12.*x*std::pow(y,3) + 2.*x*y 
+                        + 3.*std::pow(y,2) + 1.);
+    ip_BAM_res[1] -= 2. * tau10 * (3.*std::pow(x,2) + 1.) * (54.*std::pow(x,3)*std::pow(y,3) + 18.*std::pow(x,3)*y
+                        + 45.*std::pow(x,2)*std::pow(y,4) + 36.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) 
+                        + 36.*x*std::pow(y,5) + 18.*x*std::pow(y,3) + 2.*x*y + 15.*std::pow(y,4) + 12.*std::pow(y,2) + 1.);
+    ip_BAM_res[1] -= 2. * tau11 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 45.*std::pow(x,4)*std::pow(y,2) 
+                        + 15.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y
+                        + 63.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 15.*std::pow(x,2) 
+                        + 18.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 21.*std::pow(y,4) + 21.*std::pow(y,2) + 2.);
+    ip_BAM_res[1] += (kappa-sigma) * (std::pow(x,2) + std::pow(y,2)) * (3.*std::pow(x,2) + 1.) 
+                        * std::pow(3.*std::pow(y,2) + 1., 2); // Transposed
+    ip_BAM_res[1] += (nu-sigma) * (std::pow(x,2) + std::pow(y,2)) * std::pow(3.*std::pow(x,2) + 1., 2) 
+                        * (3.*std::pow(y,2) + 1.); // Transposed
+
+    // R_21 component 
+    ip_BAM_res[2] = -2. * tau1 * (54.*std::pow(x,7)*y + 378.*std::pow(x,6)*std::pow(y,2) + 126.*std::pow(x,6) 
+                        + 378.*std::pow(x,5)*std::pow(y,3) + 180.*std::pow(x,5)*y + 405.*std::pow(x,4)*std::pow(y,4) 
+                        + 522.*std::pow(x,4)*std::pow(y,2) + 117.*std::pow(x,4) + 216.*std::pow(x,3)*std::pow(y,5) 
+                        + 324.*std::pow(x,3)*std::pow(y,3) + 102.*std::pow(x,3)*y + 189.*std::pow(x,2)*std::pow(y,6) 
+                        + 279.*std::pow(x,2)*std::pow(y,4) + 189.*std::pow(x,2)*std::pow(y,2) + 31.*std::pow(x,2) 
+                        + 108.*x*std::pow(y,5) + 90.*x*std::pow(y,3) + 20.*x*y + 63.*std::pow(y,6) + 48.*std::pow(y,4) 
+                        + 19.*std::pow(y,2) + 2.);
+    ip_BAM_res[2] -= 2. * tau2 * (3. * std::pow(y, 2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 3.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y + 63.*std::pow(x,2)*std::pow(y,4) 
+                        + 24.*std::pow(x,2)*std::pow(y,2) + std::pow(x,2) + 24.*x*std::pow(y,3) + 8.*x*y
+                        + 21.*std::pow(y,4) + 3.*std::pow(y,2));
+    ip_BAM_res[2] -= 2. * tau3 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 90.*std::pow(x,4)*std::pow(y,2) 
+                        + 18.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 63.*std::pow(x,2)*std::pow(y,4) + 60.*std::pow(x,2)*std::pow(y,2) + 13.*std::pow(x,2) 
+                        + 42.*x*std::pow(y,3) + 10.*x*y + 21.*std::pow(y,4) + 6.*std::pow(y,2) + 1.);
+    ip_BAM_res[2] -= 2. * tau4 * (189.*std::pow(x,6)*std::pow(y,2) + 63.*std::pow(x,6) + 108.*std::pow(x,5)*std::pow(y,3) 
+                        + 72.*std::pow(x,5)*y + 135.*std::pow(x,4)*std::pow(y,4) + 135.*std::pow(x,4)*std::pow(y,2) 
+                        + 30.*std::pow(x,4) + 108.*std::pow(x,3)*std::pow(y,5) + 144.*std::pow(x,3)*std::pow(y,3) 
+                        + 60.*std::pow(x,3)*y + 189.*std::pow(x,2)*std::pow(y,6) + 279.*std::pow(x,2)*std::pow(y,4) 
+                        + 90.*std::pow(x,2)*std::pow(y,2) + 6.*std::pow(x,2) + 54.*x*std::pow(y,7) + 54.*x*std::pow(y,5) 
+                        + 30.*x*std::pow(y,3) + 10.*x*y + 63.*std::pow(y,6) + 78.*std::pow(y,4) + 22.*std::pow(y,2) + 1.);
+    ip_BAM_res[2] -= 2. * tau5 * (3. * std::pow(x, 2) + 1.) * (63.*std::pow(x,4)*std::pow(y,2) + 21.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 24.*std::pow(x,3)*y + 45.*std::pow(x,2)*std::pow(y,4) 
+                        + 24.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) + 12.*x*std::pow(y,3) + 8.*x*y
+                        + 3.*std::pow(y,4) + std::pow(y,2));
+    ip_BAM_res[2] -= 2. * tau7 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 45.*std::pow(x,4)*std::pow(y,2)
+                        + 15.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 63.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 15.*std::pow(x,2)
+                        + 18.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 21.*std::pow(y,4) + 21.*std::pow(y,2) + 2.);
+    ip_BAM_res[2] -= 2. * tau8 * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,5)*y + 63.*std::pow(x,4)*std::pow(y,2) 
+                        + 21.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 45.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2)+ 21.*std::pow(x,2) 
+                        + 36.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 15.*std::pow(y,4) + 15.*std::pow(y,2) + 2.);
+    ip_BAM_res[2] -= 2. * tau9 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y
+                        + 63.*std::pow(x,2)*std::pow(y,4) + 54.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) 
+                        + 18.*x*std::pow(y,5) + 12.*x*std::pow(y,3) + 2.*x*y + 21.*std::pow(y,4) + 18.*std::pow(y,2) + 1.);
+    ip_BAM_res[2] -= 2. * tau10 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 45.*std::pow(x,4)*std::pow(y,2) 
+                        + 15.*std::pow(x,4) + 54.*std::pow(x,3)*std::pow(y,3) + 18.*std::pow(x,3)*y + 3.*std::pow(y,2)
+                        + 36.*std::pow(x,2)*std::pow(y,2) + 12.*std::pow(x,2)+ 18.*x*std::pow(y,3) + 2.*x*y + 1.);
+    ip_BAM_res[2] -= 2. * tau11 * (3.*std::pow(x,2) + 1.) * (18.*std::pow(x,5)*y + 63.*std::pow(x,4)*std::pow(y,2) 
+                        + 21.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y + 15.*std::pow(y,2)
+                        + 45.*std::pow(x,2)*std::pow(y,4) + 90.*std::pow(x,2)*std::pow(y,2) + 21.*std::pow(x,2) 
+                        + 36.*x*std::pow(y,5) + 30.*x*std::pow(y,3) + 4.*x*y + 15.*std::pow(y,4) + 2.);
+    ip_BAM_res[2] += (kappa-sigma) * (std::pow(x,2) + std::pow(y,2)) * std::pow(3.*std::pow(x,2) + 1., 2) 
+                        * (3.*std::pow(y,2) + 1.); // Transposed
+    ip_BAM_res[2] += (nu-sigma) * (std::pow(x,2) + std::pow(y,2)) * (3.*std::pow(x,2) + 1.) 
+                        * std::pow(3.*std::pow(y,2) + 1., 2); // Transposed
+
+    // R_22 component
+    ip_BAM_res[3] = -2. * tau1 * (3.*std::pow(y,2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 15.*std::pow(x,4) 
+                        + 54.*std::pow(x,3)*std::pow(y,3) + 42.*std::pow(x,3)*y + 54.*std::pow(x,2)*std::pow(y,4) 
+                        + 36.*std::pow(x,2)*std::pow(y,2) + 6.*std::pow(x,2) + 108.*x*std::pow(y,5) + 126.*x*std::pow(y,3) 
+                        + 38.*x*y + 171.*std::pow(y,6) + 207.*std::pow(y,4) + 56.*std::pow(y,2) + 2.);
+    ip_BAM_res[3] -= 2. * tau2 * (3. * std::pow(y, 2) + 1.) * (36.*std::pow(x,5)*y + 90.*std::pow(x,4)*std::pow(y,2) 
+                        + 18.*std::pow(x,4) + 90.*std::pow(x,3)*std::pow(y,3) + 30.*std::pow(x,3)*y 
+                        + 90.*std::pow(x,2)*std::pow(y,4) + 78.*std::pow(x,2)*std::pow(y,2) + 16.*std::pow(x,2) 
+                        + 108.*x*std::pow(y,5) + 150.*x*std::pow(y,3) + 34.*x*y + 171.*std::pow(y,6) + 225.*std::pow(y,4)
+                        + 61.*std::pow(y,2) + 3.);
+    ip_BAM_res[3] -= 2. * tau3 * std::pow((3.*std::pow(y,2) + 1.),2) * (9.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) 
+                        + 30.*x*std::pow(y,3) + 22.*x*y + 30.*std::pow(y,4) + 25.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] -= 2. * tau4 * (3.*std::pow(y,2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 15.*std::pow(x,4) 
+                        + 54.*std::pow(x,3)*std::pow(y,3) + 42.*std::pow(x,3)*y + 27.*std::pow(x,2)*std::pow(y,4) 
+                        + 18.*std::pow(x,2)*std::pow(y,2) + 3.*std::pow(x,2) + 18.*x*std::pow(y,5) + 30.*x*std::pow(y,3) 
+                        + 16.*x*y + 81.*std::pow(y,6) + 102.*std::pow(y,4) + 28.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] -= 2. * tau5 * (3. * std::pow(y, 2) + 1.) * (36.*std::pow(x,5)*y + 90.*std::pow(x,4)*std::pow(y,2) 
+                        + 30.*std::pow(x,4) + 108.*std::pow(x,3)*std::pow(y,3) + 60.*std::pow(x,3)*y
+                        + 90.*std::pow(x,2)*std::pow(y,4) + 78.*std::pow(x,2)*std::pow(y,2) + 16.*std::pow(x,2) 
+                        + 54.*x*std::pow(y,5) + 72.*x*std::pow(y,3) + 22.*x*y + 243.*std::pow(y,6) + 237.*std::pow(y,4)
+                        + 61.*std::pow(y,2) + 3.);
+    ip_BAM_res[3] -= 2. * tau6 * (3.*std::pow(y,2) + 1.) * (36.*std::pow(x,5)*y + 45.*std::pow(x,4)*std::pow(y,2) 
+                        + 15.*std::pow(x,4) + 54.*std::pow(x,3)*std::pow(y,3) + 18.*std::pow(x,3)*y 
+                        + 36.*std::pow(x,2)*std::pow(y,2) + 12.*std::pow(x,2) + 18.*x*std::pow(y,5) + 30.*x*std::pow(y,3) 
+                        + 4.*x*y + 81.*std::pow(y,6) + 99.*std::pow(y,4) + 30.*std::pow(y,2) + 2.);
+    ip_BAM_res[3] -= 2. * tau7 * std::pow(3.*std::pow(y,2) + 1., 2) * (6.*x*std::pow(y,3) + 2.*x*y + 27.*std::pow(y,4)
+                        + 24.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] -= 2. * tau8 * (3.*std::pow(y,2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 3.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y + 126.*std::pow(x,2)*std::pow(y,4) 
+                        + 48.*std::pow(x,2)*std::pow(y,2) + 2.*std::pow(x,2) + 54.*x*std::pow(y,5) + 60.*x*std::pow(y,3)
+                        + 14.*x*y + 243.*std::pow(y,6) + 255.*std::pow(y,4) + 60.*std::pow(y,2) + 2.);
+    ip_BAM_res[3] -= 2. * tau9 * (3.*std::pow(y,2) + 1.) * (45.*std::pow(x,4)*std::pow(y,2) + 3.*std::pow(x,4)
+                        + 36.*std::pow(x,3)*std::pow(y,3) + 12.*std::pow(x,3)*y + 63.*std::pow(x,2)*std::pow(y,4) 
+                        + 24.*std::pow(x,2)*std::pow(y,2) + std::pow(x,2) + 18.*x*std::pow(y,5) + 36.*x*std::pow(y,3)
+                        + 10.*x*y + 81.*std::pow(y,6) + 120.*std::pow(y,4) + 30.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] -= 2. * tau10 * std::pow(3.*std::pow(y,2) + 1., 2) * (21.*std::pow(x,2)*std::pow(y,2) + std::pow(x,2)
+                        + 12.*x*std::pow(y,3) + 4.*x*y + 54.*std::pow(y,4) + 27.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] -= 2. * tau11 * std::pow(3.*std::pow(y,2) + 1., 2) * (6.*x*std::pow(y,3) + 2.*x*y + 27.*std::pow(y,4)
+                        + 24.*std::pow(y,2) + 1.);
+    ip_BAM_res[3] += 3. * tau * std::pow(3.*std::pow(y,2) + 1., 2) *(3.*std::pow(x,4) + 2.*std::pow(x,2) 
+                        + 3.*std::pow(y,4) + 2.*std::pow(y,2)) / 2.;
+    ip_BAM_res[3] += 3. * sigma * std::pow(y,2) * std::pow(3.*std::pow(y,2) + 1., 2) * (3.*std::pow(y,2) + 2.);
+    ip_BAM_res[3] += (eta-tau) * std::pow(3.*std::pow(y,2) + 1., 2) * (3.*std::pow(x,4) + 4.*std::pow(x,2) 
+                        + 3.*std::pow(y,4) + 4.*std::pow(y,2));
+    ip_BAM_res[3] += (kappa-sigma) * std::pow(y,2) * std::pow(3.*std::pow(y,2) + 1., 2) * (3.*std::pow(y,2) + 4.);
+    ip_BAM_res[3] += (nu-sigma) * std::pow(y,2) * std::pow(3.*std::pow(y,2) + 1., 2) * (3.*std::pow(y,2) + 4.);
+
+    return std::move(ip_BAM_res);
+}
+
+void ComputeExactFiniteDeformationBAMResidual(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat,
+                                                    mfem::Vector& BAM_residual)
+{
+    int NE = phi_space->GetNE();
+    int dim = phi_space->GetMesh()->SpaceDimension();
+    mfem::Vector N, ip_res(dim*dim);
+    mfem::Array<int> phi_vdofs;
+
+    for(int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = phi_space->GetFE(el);
+
+        int dof = FE->GetDof();
+        N.SetSize(dof);
+        phi_vdofs.SetSize(dim*dim*dof);
+        phi_space->GetElementVDofs(el, phi_vdofs);
+
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 3*FE->GetOrder());
+        mfem::ElementTransformation *Tr = phi_space->GetElementTransformation(el);
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            FE->CalcShape(int_point, N);
+
+            ip_res = ComputeIntPointBAMResidual(Tr, int_point, MicroMat);
+
+            for (int i=0; i<dof; i++)
+            {
+                BAM_residual[phi_vdofs[i]] += int_point.weight * Tr->Weight() * N[i] * ip_res[0];
+                BAM_residual[phi_vdofs[i+dof]] += int_point.weight * Tr->Weight() * N[i] * ip_res[1];
+                BAM_residual[phi_vdofs[i+2*dof]] += int_point.weight * Tr->Weight() * N[i] * ip_res[2];
+                BAM_residual[phi_vdofs[i+3*dof]] += int_point.weight * Tr->Weight() * N[i] * ip_res[3];
+            }
+        }
+    }
+}

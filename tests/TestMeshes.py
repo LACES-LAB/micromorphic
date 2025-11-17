@@ -23,7 +23,7 @@ gmsh.model.addPhysicalGroup(2, QuadSquareSurface, tag=6, name="Surface")
 
 gmsh.model.mesh.generate(dim=2)
 gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-gmsh.write("Meshes/QuadrilateralUnitSquare.msh")
+gmsh.write("meshes/QuadrilateralUnitSquare.msh")
 gmsh.clear()
 
 gmsh.model.add("TriangleUnitSquare")
@@ -40,9 +40,11 @@ gmsh.model.addPhysicalGroup(1, [TriSquareBoundary[3][1]], tag=4, name="Left")
 TriSquareSurface = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
 gmsh.model.addPhysicalGroup(2, TriSquareSurface, tag=6, name="Surface")
 
+gmsh.option.setNumber("Mesh.Algorithm", 6)
+gmsh.option.setNumber("Mesh.RecombineAll", 0)
 gmsh.model.mesh.generate(dim=2)
 gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-gmsh.write("Meshes/TriangleUnitSquare.msh")
+gmsh.write("meshes/TriangleUnitSquare.msh")
 gmsh.clear()
 
 gmsh.model.add("HexehedralUnitCube")
@@ -66,7 +68,7 @@ for dim, tag in gmsh.model.getEntities(3):
 
 gmsh.model.mesh.generate(dim=3)
 gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-gmsh.write("Meshes/HexehedralUnitCube.msh")
+gmsh.write("meshes/HexehedralUnitCube.msh")
 gmsh.clear()
 
 gmsh.model.add("TetrahedralUnitCube")
@@ -88,6 +90,6 @@ gmsh.option.setNumber("Mesh.CharacteristicLengthMin", 0.99/ElementsPerEdge)
 gmsh.option.setNumber("Mesh.CharacteristicLengthMax", 1.01/ElementsPerEdge)
 gmsh.model.mesh.generate(dim=3)
 gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-gmsh.write("Meshes/TetrahedralUnitCube.msh")
+gmsh.write("meshes/TetrahedralUnitCube.msh")
 
 gmsh.finalize()

@@ -8,8 +8,8 @@ endif()
 
 find_package(MFEM REQUIRED)
 add_subdirectory(micromorphic)
-option(BUILD_ELASTIC "Build the elastic equlivalents of the implemented micromorphic problems.")
-option(TEST_MICROMORPHIC "Build the tests for MicromorphicLibrary.")
+option(BUILD_ELASTIC "Build the elastic equlivalents of the implemented micromorphic problems." OFF)
+option(TEST_MICROMORPHIC "Build the tests for MicromorphicLibrary." OFF)
 
 if (TEST_MICROMORPHIC)
     find_package(Catch2 3 REQUIRED)
