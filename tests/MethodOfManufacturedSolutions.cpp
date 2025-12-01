@@ -695,30 +695,32 @@ mfem::Vector ComputeIntPointBLMResidual(mfem::ElementTransformation* Tr, const m
     return std::move(ip_BLM_res);
 }
 
-void ComputeExactFiniteDeformationBLMResidual(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, 
-                                                    mfem::Vector& BLM_residual)
+void ComputeExactFiniteDeformationBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual)
 {
-    int NE = u_space->GetNE();
-    int dim = u_space->GetMesh()->SpaceDimension();
+    int NE = fespaces[0]->GetNE();
+    int dim = fespaces[0]->GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim);
     mfem::Array<int> u_vdofs;
 
     for(int el=0; el<NE; el++)
     {
-        const mfem::FiniteElement *FE = u_space->GetFE(el);
+        const mfem::FiniteElement *el_u = fespaces[0]->GetFE(el);
+        const mfem::FiniteElement *el_phi = fespaces[1]->GetFE(el);
 
-        int dof = FE->GetDof();
+        int dof = el_u->GetDof();
         N.SetSize(dof);
         u_vdofs.SetSize(dim*dof);
-        u_space->GetElementVDofs(el,u_vdofs);
+        fespaces[0]->GetElementVDofs(el,u_vdofs);
 
-        const mfem::IntegrationRule* int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 3*FE->GetOrder());
-        mfem::ElementTransformation* Tr = u_space->GetElementTransformation(el);
+        int order = (el_u->GetOrder() >= el_phi->GetOrder()) ? el_u->GetOrder() : el_phi->GetOrder();
+        const mfem::IntegrationRule* int_rule = &mfem::IntRules.Get(el_u->GetGeomType(), 3*order);
+        mfem::ElementTransformation* Tr = fespaces[0]->GetElementTransformation(el);
 
         for(int ip=0; ip<int_rule->GetNPoints(); ip++)
         {
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
-            FE->CalcShape(int_point, N);
+            el_u->CalcShape(int_point, N);
 
             ip_res = ComputeIntPointBLMResidual(Tr, int_point, MicroMat);
 
@@ -955,30 +957,32 @@ mfem::Vector ComputeIntPointBAMResidual(mfem::ElementTransformation* Tr, const m
     return std::move(ip_BAM_res);
 }
 
-void ComputeExactFiniteDeformationBAMResidual(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat,
-                                                    mfem::Vector& BAM_residual)
+void ComputeExactFiniteDeformationBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual)
 {
-    int NE = phi_space->GetNE();
-    int dim = phi_space->GetMesh()->SpaceDimension();
+    int NE = fespaces[1]->GetNE();
+    int dim = fespaces[1]->GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim*dim);
     mfem::Array<int> phi_vdofs;
 
     for(int el=0; el<NE; el++)
     {
-        const mfem::FiniteElement *FE = phi_space->GetFE(el);
-
-        int dof = FE->GetDof();
+        const mfem::FiniteElement *el_u = fespaces[0]->GetFE(el);
+        const mfem::FiniteElement *el_phi = fespaces[1]->GetFE(el);
+        
+        int dof = el_phi->GetDof();
         N.SetSize(dof);
         phi_vdofs.SetSize(dim*dim*dof);
-        phi_space->GetElementVDofs(el, phi_vdofs);
+        fespaces[1]->GetElementVDofs(el, phi_vdofs);
 
-        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 3*FE->GetOrder());
-        mfem::ElementTransformation *Tr = phi_space->GetElementTransformation(el);
+        int order = (el_u->GetOrder() >= el_phi->GetOrder()) ? el_u->GetOrder() : el_phi->GetOrder();
+        const mfem::IntegrationRule* int_rule = &mfem::IntRules.Get(el_phi->GetGeomType(), 3*order);
+        mfem::ElementTransformation *Tr = fespaces[1]->GetElementTransformation(el);
 
         for(int ip=0; ip<int_rule->GetNPoints(); ip++)
         {
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
-            FE->CalcShape(int_point, N);
+            el_phi->CalcShape(int_point, N);
 
             ip_res = ComputeIntPointBAMResidual(Tr, int_point, MicroMat);
 

@@ -570,7 +570,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
     tmp2.SetSize(dim,dim);
 
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)
@@ -689,7 +689,7 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
     elresvec.SetSize(dof_phi*dim*dim);
 
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)
@@ -907,7 +907,7 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
     elgradmat.SetSize(dof_u*dim, dof_u*dim);
 
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)
@@ -1078,7 +1078,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
     elgradmat.SetSize(dof_u*dim,dof_phi*dim*dim);
     
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)
@@ -1217,7 +1217,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
     elgradmat.SetSize(dof_phi*dim*dim, dof_u*dim);
 
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)
@@ -1609,7 +1609,7 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
     elgradmat.SetSize(dof_phi*dim*dim, dof_phi*dim*dim);
 
     int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
-    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 2*order);
+    const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
     for (int ip=0; ip<ir->GetNPoints(); ip++)

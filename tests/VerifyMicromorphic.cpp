@@ -819,8 +819,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ComputeExactFiniteDeformationBLMResidual(&u_space, MicroMat, mms_residual.GetBlock(0));
-    ComputeExactFiniteDeformationBAMResidual(&phi_space, MicroMat, mms_residual.GetBlock(1));
+    ComputeExactFiniteDeformationBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ComputeExactFiniteDeformationBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -879,8 +879,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     newton_solver.SetPrintLevel(0);
     newton_solver.Mult(mms_residual, x);
 
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 5e-5));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 5e-5));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));
 }
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
@@ -921,8 +921,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ComputeExactFiniteDeformationBLMResidual(&u_space, MicroMat, mms_residual.GetBlock(0));
-    ComputeExactFiniteDeformationBAMResidual(&phi_space, MicroMat, mms_residual.GetBlock(1));
+    ComputeExactFiniteDeformationBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ComputeExactFiniteDeformationBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -981,6 +981,6 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     newton_solver.SetPrintLevel(0);
     newton_solver.Mult(mms_residual, x);
 
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 5e-5));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 5e-5));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));
 }

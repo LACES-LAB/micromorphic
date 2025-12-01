@@ -49,9 +49,9 @@ void Populatef(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat
 void PopulatePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
 
 // Compute the BLM residual for the 2-D manufactured solution
-void ComputeExactFiniteDeformationBLMResidual(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, 
-                                                mfem::Vector& BLM_residual);
+void ComputeExactFiniteDeformationBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
 
 // Compute the BAM residual for the 2-D manufactured solution
-void ComputeExactFiniteDeformationBAMResidual(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat,
-                                                mfem::Vector& BAM_residual);
+void ComputeExactFiniteDeformationBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
