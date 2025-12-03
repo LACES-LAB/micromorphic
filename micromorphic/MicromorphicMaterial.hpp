@@ -51,7 +51,7 @@ class MicromorphicMaterial
                                     mfem::Coefficient& tau6, mfem::Coefficient& tau7, mfem::Coefficient& tau8, 
                                     mfem::Coefficient& tau9, mfem::Coefficient& tau10, mfem::Coefficient& tau11);
 
-        void CheckPositiveDefinite(mfem::ElementTransformation& Tr, mfem::IntegrationPoint& ip);
+        void CheckPositiveDefinite(mfem::ElementTransformation& Tr, const mfem::IntegrationPoint& ip);
 
         mfem::Coefficient* Get_lambda() {return parameters[0];}
 

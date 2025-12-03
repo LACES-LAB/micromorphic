@@ -56,7 +56,7 @@ void MicromorphicMaterial::SetEringenProperties(mfem::Coefficient& lambda, mfem:
     parameters[17] = &tau11;
 }
 
-void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr, mfem::IntegrationPoint &ip)
+void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr, const mfem::IntegrationPoint &ip)
 {
     std::array<int, 12> flags;
     flags.fill(0);
