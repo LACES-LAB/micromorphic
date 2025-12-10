@@ -827,6 +827,14 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     x.SyncToBlocks();
     x.SyncFromBlocks();
 
+    // Create the initial guess based on the perturbed exact solution
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
+    
+    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
+    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+
     mfem::Array<int> ess_bdr_u(mesh.bdr_attributes.Max());
     ess_bdr_u = 1;
 
@@ -837,47 +845,30 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     u_space.GetEssentialTrueDofs(ess_bdr_u, u_bc_dofs);
     phi_space.GetEssentialTrueDofs(ess_bdr_phi, phi_bc_dofs);
 
-    // Create the initial guess based on the perturbed exact solution
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
-    
-    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
-    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+    mfem::Array<mfem::Array<int>*> ess_bdr(2);
+    ess_bdr[0] = &ess_bdr_u;
+    ess_bdr[1] = &ess_bdr_phi;
 
     // Overwrite boundary dofs with the exact solution
     PopulateBoundaryVals(u_exact, u_bc_dofs, x.GetBlock(0));
     PopulateBoundaryVals(phi_exact, phi_bc_dofs, x.GetBlock(1));
 
-    mfem::Array<mfem::Array<int>*> ess_bdr(2);
-    ess_bdr[0] = &ess_bdr_u;
-    ess_bdr[1] = &ess_bdr_phi;
-
     mfem::Array<mfem::Vector*> rhs(2);
     rhs[0] = &mms_residual.GetBlock(0);
     rhs[1] = &mms_residual.GetBlock(1);
 
-    auto B = mfem::BlockNonlinearForm(fespaces);
+    auto B = BlockMatrixNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
-    auto GMRES_solver = mfem::GMRESSolver();
-    GMRES_solver.iterative_mode = false;
-    GMRES_solver.SetKDim(400);
-    GMRES_solver.SetRelTol(1e-10);
-    GMRES_solver.SetAbsTol(1e-12);
-    GMRES_solver.SetMaxIter(40000);
-    GMRES_solver.SetPrintLevel(0);
-
-    auto newton_solver = mfem::NewtonSolver();
-    newton_solver.iterative_mode = true;
-    newton_solver.SetOperator(B);
-    newton_solver.SetSolver(GMRES_solver);
-    newton_solver.SetRelTol(1e-12);
-    newton_solver.SetAbsTol(1e-10);
-    newton_solver.SetMaxIter(100);
-    newton_solver.SetPrintLevel(0);
-    newton_solver.Mult(mms_residual, x);
+    auto ins = IncrementalNewtonSolver();
+    ins.SetOperator(B);
+    ins.SetRelTol(1e-12);
+    ins.SetAbsTol(1e-10);
+    ins.SetMaxIter(30);
+    ins.SetPrintLevel(1);
+    ins.SetScalingFactor(1.);
+    ins.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));
@@ -929,6 +920,14 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     x.SyncToBlocks();
     x.SyncFromBlocks();
 
+    // Create the initial guess based on the perturbed exact solution
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
+    
+    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
+    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+
     mfem::Array<int> ess_bdr_u(mesh.bdr_attributes.Max());
     ess_bdr_u = 1;
 
@@ -939,47 +938,30 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     u_space.GetEssentialTrueDofs(ess_bdr_u, u_bc_dofs);
     phi_space.GetEssentialTrueDofs(ess_bdr_phi, phi_bc_dofs);
 
-    // Create the initial guess based on the perturbed exact solution
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
-    
-    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
-    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+    mfem::Array<mfem::Array<int>*> ess_bdr(2);
+    ess_bdr[0] = &ess_bdr_u;
+    ess_bdr[1] = &ess_bdr_phi;
 
     // Overwrite boundary dofs with the exact solution
     PopulateBoundaryVals(u_exact, u_bc_dofs, x.GetBlock(0));
     PopulateBoundaryVals(phi_exact, phi_bc_dofs, x.GetBlock(1));
 
-    mfem::Array<mfem::Array<int>*> ess_bdr(2);
-    ess_bdr[0] = &ess_bdr_u;
-    ess_bdr[1] = &ess_bdr_phi;
-
     mfem::Array<mfem::Vector*> rhs(2);
     rhs[0] = &mms_residual.GetBlock(0);
     rhs[1] = &mms_residual.GetBlock(1);
 
-    auto B = mfem::BlockNonlinearForm(fespaces);
+    auto B = BlockMatrixNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
-    auto GMRES_solver = mfem::GMRESSolver();
-    GMRES_solver.iterative_mode = false;
-    GMRES_solver.SetKDim(400);
-    GMRES_solver.SetRelTol(1e-10);
-    GMRES_solver.SetAbsTol(1e-12);
-    GMRES_solver.SetMaxIter(40000);
-    GMRES_solver.SetPrintLevel(0);
-
-    auto newton_solver = mfem::NewtonSolver();
-    newton_solver.iterative_mode = true;
-    newton_solver.SetOperator(B);
-    newton_solver.SetSolver(GMRES_solver);
-    newton_solver.SetRelTol(1e-12);
-    newton_solver.SetAbsTol(1e-10);
-    newton_solver.SetMaxIter(100);
-    newton_solver.SetPrintLevel(0);
-    newton_solver.Mult(mms_residual, x);
+    auto ins = IncrementalNewtonSolver();
+    ins.SetOperator(B);
+    ins.SetRelTol(1e-12);
+    ins.SetAbsTol(1e-10);
+    ins.SetMaxIter(30);
+    ins.SetPrintLevel(1);
+    ins.SetScalingFactor(1.);
+    ins.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));

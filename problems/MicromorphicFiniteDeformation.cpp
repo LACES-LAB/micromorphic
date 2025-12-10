@@ -5,20 +5,20 @@
 
 int main(int argc, char** argv)
 {
-    auto lambda = mfem::ConstantCoefficient(400.);
-    auto mu = mfem::ConstantCoefficient(200.);
-    auto eta = mfem::ConstantCoefficient(400.);
-    auto nu = mfem::ConstantCoefficient(100.);
-    auto kappa = mfem::ConstantCoefficient(200.);
-    auto tau = mfem::ConstantCoefficient(50.);
-    auto sigma = mfem::ConstantCoefficient(25.);
+    auto lambda = mfem::ConstantCoefficient(1e5);
+    auto mu = mfem::ConstantCoefficient(2e6);
+    auto eta = mfem::ConstantCoefficient(1e4);
+    auto nu = mfem::ConstantCoefficient(0.);
+    auto kappa = mfem::ConstantCoefficient(2e5);
+    auto tau = mfem::ConstantCoefficient(0.);
+    auto sigma = mfem::ConstantCoefficient(0.);
     auto tau1 = mfem::ConstantCoefficient(0.);
     auto tau2 = mfem::ConstantCoefficient(0.);
     auto tau3 = mfem::ConstantCoefficient(0.);
     auto tau4 = mfem::ConstantCoefficient(0.);
     auto tau5 = mfem::ConstantCoefficient(0.);
     auto tau6 = mfem::ConstantCoefficient(0.);
-    auto tau7 = mfem::ConstantCoefficient(5.);
+    auto tau7 = mfem::ConstantCoefficient(2e6*std::pow(0.0005, 2));
     auto tau8 = mfem::ConstantCoefficient(0.);
     auto tau9 = mfem::ConstantCoefficient(0.);
     auto tau10 = mfem::ConstantCoefficient(0.);
@@ -28,7 +28,7 @@ int main(int argc, char** argv)
     MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
-    std::string mesh_file = "../meshes/UnitSquare_2.msh"; // Smallest mesh with 16 elements        
+    std::string mesh_file = "../meshes/UnitSquare_6.msh"; // Smallest mesh with 16 elements        
     mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -58,100 +58,36 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    mfem::Array<int> ess_bdr_u(mesh.bdr_attributes.Max());
-    ess_bdr_u = 0;
-    ess_bdr_u[1] = 1;
-    ess_bdr_u[3] = 1;
+    double val1 = 0.4;
+    double val2 = -0.3;
+    double val3 = -0.03;
 
-    mfem::Array<int> ess_bdr_phi(mesh.bdr_attributes.Max());
-    ess_bdr_phi = 0;
-    ess_bdr_phi[1] = 1;
-    ess_bdr_phi[3] = 1;
+    mfem::Array<EssentialBC> ess_bcs;
+    ess_bcs.Append(EssentialBC(1, 0, 0, val1));
+    ess_bcs.Append(EssentialBC(1, 0, 1, 0.));
+    ess_bcs.Append(EssentialBC(3, 0, 0, 0.));
+    ess_bcs.Append(EssentialBC(3, 0, 1, 0.));
+    ess_bcs.Append(EssentialBC(1, 1, 0, val2));
+    ess_bcs.Append(EssentialBC(1, 1, 1, 0.));
+    ess_bcs.Append(EssentialBC(1, 1, 2, 0.));
+    ess_bcs.Append(EssentialBC(1, 1, 3, val3));
+    ess_bcs.Append(EssentialBC(3, 1, 0, val2));
+    ess_bcs.Append(EssentialBC(3, 1, 1, 0.));
+    ess_bcs.Append(EssentialBC(3, 1, 2, 0.));
+    ess_bcs.Append(EssentialBC(3, 1, 3, val3));
 
-    mfem::Array<int> u_bc_dofs, phi_bc_dofs;
-    u_space.GetEssentialTrueDofs(ess_bdr_u, u_bc_dofs);
-    phi_space.GetEssentialTrueDofs(ess_bdr_phi, phi_bc_dofs);
-
-    // Apply boundary condition values
-    mfem::Array<int> LeftEdge({0, 0, 0, 1}), RightEdge({0, 1, 0, 0}), BothEdges({0, 1, 0, 1});
-    mfem::Array<int> aux_dofs;
-    
-    u_space.GetEssentialTrueDofs(RightEdge, aux_dofs, 0);
-    for (int i=0; i<aux_dofs.Size(); i++) {x.GetBlock(0)[aux_dofs[i]] = 0.1;}
-
-    phi_space.GetEssentialTrueDofs(BothEdges, aux_dofs, 0);
-    for (int i=0; i<aux_dofs.Size(); i++) {x.GetBlock(1)[aux_dofs[i]] = 0.1;}
-    
-    auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
-    a1.Assemble();
-    a1.Finalize();
-
-    auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
-    a2.Assemble();
-    a2.Finalize();
-
-    auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
-    a3.Assemble();
-    a3.Finalize();
-
-    auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
-    a4.Assemble();
-    a4.Finalize();
-
-    auto A = mfem::BlockMatrix(block_offsets);
-    A.SetBlock(0, 0, &(a1.SpMat()));
-    A.SetBlock(0, 1, &(a2.SpMat()));
-    A.SetBlock(1, 0, &(a3.SpMat()));
-    A.SetBlock(1, 1, &(a4.SpMat()));
-    A.Finalize();
-
-    auto GSC = GlobalStaticCondensation();
-    GSC.AddGlobalLinearSystem(A.CreateMonolithic(), &x, &b, true);
-    GSC.AddBlockOffsets(block_offsets);
-    GSC.AddBoundaryConditionVDofs(u_bc_dofs, 0);
-    GSC.AddBoundaryConditionVDofs(phi_bc_dofs, 1);
-    GSC.CondenseGlobalLinearSystem();
-
-    auto UMF = mfem::UMFPackSolver(GSC.GetStiffnessMatrix(), true);
-    UMF.Mult(GSC.GetRightHandSideVector(), GSC.GetSolutionVector());
-    GSC.RecoverGlobalSolution();
-
-    mfem::Array<mfem::Array<int>*> ess_bdr(2);
-    ess_bdr[0] = &ess_bdr_u;
-    ess_bdr[1] = &ess_bdr_phi;
-
-    mfem::Array<mfem::Vector*> rhs(2);
-    rhs = nullptr;
-
-    auto B = mfem::BlockNonlinearForm(fespaces);
+    auto B = BlockMatrixNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
-    B.SetEssentialBC(ess_bdr, rhs);
-
-    auto GMRES_solver = mfem::GMRESSolver();
-    GMRES_solver.iterative_mode = false;
-    GMRES_solver.SetKDim(100);
-    GMRES_solver.SetRelTol(1e-10);
-    GMRES_solver.SetAbsTol(1e-12);
-    GMRES_solver.SetMaxIter(20000);
-    GMRES_solver.SetPrintLevel(0);
-
-    auto newton_solver = mfem::NewtonSolver();
-    newton_solver.iterative_mode = true;
-    newton_solver.SetOperator(B);
-    newton_solver.SetSolver(GMRES_solver);
-    newton_solver.SetRelTol(1e-6);
-    newton_solver.SetAbsTol(1e-8);
-    newton_solver.SetMaxIter(100);
-    newton_solver.SetPrintLevel(1);
-
-    mfem::Vector zero;
-    zero = 0.;
-    newton_solver.Mult(zero, x);
-    MFEM_VERIFY(newton_solver.GetConverged(), "Newton Solver did not converge.");
+    B.SetEssentialBoundaryConditions(ess_bcs, b, x);
+    
+    auto ins = IncrementalNewtonSolver();
+    ins.SetOperator(B);
+    ins.SetRelTol(1e-10);
+    ins.SetAbsTol(1e-6);
+    ins.SetMaxIter(30);
+    ins.SetPrintLevel(1);
+    ins.SetScalingFactor(0.95);
+    ins.SolveIncremental(40, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

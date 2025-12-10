@@ -547,8 +547,7 @@ void MicromorphicIntegrator::AssembleElementMatrix2(const mfem::FiniteElement& t
 void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                             mfem::ElementTransformation& Tr, 
                                             const mfem::Array<const mfem::Vector*>& elfun,
-                                            MicromorphicMaterial* MicroMat,
-                                            mfem::Vector& elresvec)
+                                            MicromorphicMaterial* MicroMat, mfem::Vector& elresvec)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
     mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1, tmp2;
@@ -656,8 +655,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
 void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                             mfem::ElementTransformation& Tr, 
                                             const mfem::Array<const mfem::Vector*>& elfun, 
-                                            MicromorphicMaterial* MicroMat,
-                                            mfem::Vector& elresvec)
+                                            MicromorphicMaterial* MicroMat, mfem::Vector& elresvec)
 {
     double eta, nu, kappa, tau, sigma, tau1, tau2, tau3;
     double tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
@@ -881,13 +879,12 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
 void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                             mfem::ElementTransformation& Tr,
                                             const mfem::Array<const mfem::Vector*>& elfun,
-                                            MicromorphicMaterial* MicroMat,
-                                            mfem::DenseMatrix& elgradmat)
+                                            MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
     mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1, tmp2, tmp3, tmp4, dSdu;
     mfem::Vector N_phi;
-    
+
     int dof_u = el[0]->GetDof();
     int dof_phi = el[1]->GetDof();
     int dim = Tr.GetSpaceDim();
@@ -976,15 +973,15 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
                     for (int H=0; H<dof_u; H++)
                     {
                         dSdu((k*dim+m),(v*dof_u+H)) += (lambda+tau)*dNdx_u(H,v)*(k==m);
-                        dSdu((k*dim+m),(v*dof_u+H)) += (mu+sigma)*(dNdx_u(H,m)*(k==v)+dNdx_u(H,k)*(m==v));
-                        dSdu((k*dim+m),(v*dof_u+H)) += (mu+sigma)*(dNdx_u(H,k)*Gradu(v,m)+dNdx_u(H,m)*Gradu(v,k));
+                        dSdu((k*dim+m),(v*dof_u+H)) += (mu+sigma)*(dNdx_u(H,m)*(k==v) + dNdx_u(H,k)*(m==v));
+                        dSdu((k*dim+m),(v*dof_u+H)) += (mu+sigma)*(dNdx_u(H,k)*Gradu(v,m) + dNdx_u(H,m)*Gradu(v,k));
                         dSdu((k*dim+m),(v*dof_u+H)) += eta*dNdx_u(H,v)*(k==m);
-                        dSdu((k*dim+m),(v*dof_u+H)) += kappa*(dNdx_u(H,k)*(m==v)+dNdx_u(H,k)*phi(v,m));
-                        dSdu((k*dim+m),(v*dof_u+H)) += nu*(dNdx_u(H,m)*(k==v)+dNdx_u(H,m)*phi(v,k));
+                        dSdu((k*dim+m),(v*dof_u+H)) += kappa*(dNdx_u(H,k)*(m==v) + dNdx_u(H,k)*phi(v,m));
+                        dSdu((k*dim+m),(v*dof_u+H)) += nu*(dNdx_u(H,m)*(k==v) + dNdx_u(H,m)*phi(v,k));
 
                         for (int p=0; p<dim; p++)
                         {
-                            dSdu((k*dim+m),(v*dof_u+H)) += (lambda+tau)*(dNdx_u(H,p)*Gradu(v,p))*(k==m);
+                            dSdu((k*dim+m),(v*dof_u+H)) += (lambda+tau)*dNdx_u(H,p)*Gradu(v,p)*(k==m);
                             dSdu((k*dim+m),(v*dof_u+H)) += eta*dNdx_u(H,p)*phi(v,p)*(k==m);
                         }
                     }
@@ -1056,8 +1053,7 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
 void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                             mfem::ElementTransformation& Tr,
                                             const mfem::Array<const mfem::Vector*>& elfun,
-                                            MicromorphicMaterial* MicroMat,
-                                            mfem::DenseMatrix& elgradmat)
+                                            MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
     mfem::DenseMatrix Gradu, F, dNdeta_u, dNdx_u, tmp1, tmp2, dSdphi;
@@ -1118,9 +1114,9 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
                     {
                         for (int H=0; H<dof_phi; H++)
                         {
-                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += eta*N_phi[H]*((v==w)+Gradu(v,w))*(k==m);
-                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += kappa*N_phi[H]*((k==v)+Gradu(v,k))*(m==w);
-                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += nu*N_phi[H]*((m==v)+Gradu(v,m))*(k==w);
+                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += eta*N_phi[H]*((v==w) + Gradu(v,w))*(k==m);
+                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += kappa*N_phi[H]*((k==v) + Gradu(v,k))*(m==w);
+                            dSdphi((k*dim+m),((v*dim+w)*dof_phi+H)) += nu*N_phi[H]*((m==v) + Gradu(v,m))*(k==w);
                         }
                     }
                 }
@@ -1176,8 +1172,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
 void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                             mfem::ElementTransformation& Tr,
                                             const mfem::Array<const mfem::Vector*>& elfun,
-                                            MicromorphicMaterial* MicroMat,
-                                            mfem::DenseMatrix& elgradmat)
+                                            MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double eta, nu, kappa, tau, sigma, tau1, tau2, tau3;
     double tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
@@ -1385,11 +1380,11 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                     for (int H=0; H<dof_u; H++)
                     {
                         dSSdu((q*dim+m),(v*dof_u+H)) += tau*dNdx_u(H,v)*(q==m);
-                        dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,m)*(q==v)+dNdx_u(H,q)*(m==v));
-                        dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,q)*Gradu(v,m)+Gradu(v,q)*dNdx_u(H,m));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,m)*(q==v) + dNdx_u(H,q)*(m==v));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,q)*Gradu(v,m) + Gradu(v,q)*dNdx_u(H,m));
                         dSSdu((q*dim+m),(v*dof_u+H)) += (eta-tau)*dNdx_u(H,v)*(q==m);
-                        dSSdu((q*dim+m),(v*dof_u+H)) += (kappa-sigma)*(dNdx_u(H,q)*(m==v)+dNdx_u(H,q)*phi(v,m));
-                        dSSdu((q*dim+m),(v*dof_u+H)) += (nu-sigma)*(dNdx_u(H,m)*(q==v)+dNdx_u(H,m)*phi(v,q));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += (kappa-sigma)*(dNdx_u(H,q)*(m==v) + dNdx_u(H,q)*phi(v,m));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += (nu-sigma)*(dNdx_u(H,m)*(q==v) + dNdx_u(H,m)*phi(v,q));
 
                         for (int p=0; p<dim; p++)
                         {
@@ -1572,8 +1567,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
 void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                                 mfem::ElementTransformation& Tr,
                                                 const mfem::Array<const mfem::Vector*>& elfun,
-                                                MicromorphicMaterial* MicroMat,
-                                                mfem::DenseMatrix& elgradmat)
+                                                MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double eta, nu, kappa, tau, sigma, tau1, tau2, tau3;
     double tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
@@ -1770,9 +1764,9 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                     {
                         for (int H=0; H<dof_phi; H++)
                         {
-                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (eta-tau)*N_phi[H]*((v==w)+Gradu(v,w))*(q==m);
-                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (kappa-sigma)*N_phi[H]*((q==v)+Gradu(v,q))*(m==w);
-                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (nu-sigma)*N_phi[H]*((m==v)+Gradu(v,m))*(q==w);
+                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (eta-tau)*N_phi[H]*((v==w) + Gradu(v,w))*(q==m);
+                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (kappa-sigma)*N_phi[H]*((q==v) + Gradu(v,q))*(m==w);
+                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (nu-sigma)*N_phi[H]*((m==v) + Gradu(v,m))*(q==w);
                         }
                     }
                 }
@@ -1927,6 +1921,14 @@ FDMI::FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material)
                 "Finite deformation micromorphic elasticity is only compatible with Eringen's material properties.");
     material_ = &material;
 }
+
+/*
+void FDMI::UpdateGeometryDisplacements(const mfem::Vector& u_geo)
+{
+    MFEM_VERIFY(update_geo_, "Integrator must be constructed with update_geo = true to update the geometry displacements vector.");
+    u_geo_ = u_geo;
+}
+*/
 
 void FDMI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 
