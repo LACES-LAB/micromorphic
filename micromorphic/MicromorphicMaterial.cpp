@@ -74,58 +74,58 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
 
     if (form_ == Formulation::Mindlin)
     {
-        double b_1 = parameters[2]->Eval(Tr, ip);  
-        double b_2 = parameters[3]->Eval(Tr, ip);  
-        double b_3 = parameters[4]->Eval(Tr, ip);  
-        double g_1 = parameters[5]->Eval(Tr, ip);  
-        double g_2 = parameters[6]->Eval(Tr, ip);  
-        double A_1 = parameters[7]->Eval(Tr, ip);  
-        double A_2 = parameters[8]->Eval(Tr, ip);  
-        double A_3 = parameters[9]->Eval(Tr, ip);  
-        double A_4 = parameters[10]->Eval(Tr, ip);  
-        double A_5 = parameters[11]->Eval(Tr, ip);  
-        double A_8 = parameters[12]->Eval(Tr, ip);  
-        double A_10 = parameters[13]->Eval(Tr, ip);
-        double A_11 = parameters[14]->Eval(Tr, ip);
-        double A_13 = parameters[15]->Eval(Tr, ip);
-        double A_14 = parameters[16]->Eval(Tr, ip);    
-        double A_15 = parameters[17]->Eval(Tr, ip);
+        double b1 = parameters[2]->Eval(Tr, ip);  
+        double b2 = parameters[3]->Eval(Tr, ip);  
+        double b3 = parameters[4]->Eval(Tr, ip);  
+        double g1 = parameters[5]->Eval(Tr, ip);  
+        double g2 = parameters[6]->Eval(Tr, ip);  
+        double A1 = parameters[7]->Eval(Tr, ip);  
+        double A2 = parameters[8]->Eval(Tr, ip);  
+        double A3 = parameters[9]->Eval(Tr, ip);  
+        double A4 = parameters[10]->Eval(Tr, ip);  
+        double A5 = parameters[11]->Eval(Tr, ip);  
+        double A8 = parameters[12]->Eval(Tr, ip);  
+        double A10 = parameters[13]->Eval(Tr, ip);
+        double A11 = parameters[14]->Eval(Tr, ip);
+        double A13 = parameters[15]->Eval(Tr, ip);
+        double A14 = parameters[16]->Eval(Tr, ip);    
+        double A15 = parameters[17]->Eval(Tr, ip);
         
         // Condition 3
-        if (b_2 < b_3) {flags[2]++;}
+        if (b2 < b3) {flags[2]++;}
         
         // Condition 4
-        if ((b_2 + b_3) < 0.) {flags[3]++;}
+        if ((b2 + b3) < 0.) {flags[3]++;}
         
         // Condition 5
-        if ((b_2 + b_3 + 3.*b_1) < 0.) {flags[4]++;}
+        if ((b2 + b3 + 3.*b1) < 0.) {flags[4]++;}
         
         // Condition 6
-        if (((b_2 + b_3)*mu) < (2.*std::pow(g_2, 2))) {flags[5]++;}
+        if (((b2 + b3)*mu) < (2.*std::pow(g2, 2))) {flags[5]++;}
 
         // Condition 7
-        double term1 = (3.*b_1 + b_2 + b_3)*(3.*lambda + 2.*mu);
-        if ((term1 < std::pow((3.*g_1 + 2.*g_2), 2))) {flags[6]++;}
+        double term1 = (3.*b1 + b2 + b3)*(3.*lambda + 2.*mu);
+        if ((term1 < std::pow((3.*g1 + 2.*g2), 2))) {flags[6]++;}
         
         // Condition 8
-        if ((A_10 + 2.*A_11) < std::abs(A_15 + A_13 + A_14)) {flags[7]++;}
+        if ((A10 + 2.*A11) < std::abs(A15 + A13 + A14)) {flags[7]++;}
         
         // Condition 9
-        double term2 = std::pow((A_15 - A_13), 2);
-        term2 += std::pow((A_13 - A_14), 2);
-        term2 += std::pow((A_14 - A_15), 2);
-        if ((A_10 - A_11) < std::sqrt(term2/2.)) {flags[8]++;}
+        double term2 = std::pow((A15 - A13), 2);
+        term2 += std::pow((A13 - A14), 2);
+        term2 += std::pow((A14 - A15), 2);
+        if ((A10 - A11) < std::sqrt(term2/2.)) {flags[8]++;}
 
         // Populate matrix T
-        T(0,0) = A_5 + A_1 + 3.*A_4 + A_10 + A_13;
-        T(0,1) = 3.*A_5 + A_8 + A_2 + A_11 + A_14;
-        T(0,2) = 3.*A_1 + A_2 + A_3 + A_11 + A_15;
-        T(1,0) = 3.*A_5 + A_1 + A_4 + A_11 + A_14;
-        T(1,1) = A_5 + 3.*A_8 + A_2 + A_10 + A_15;
-        T(1,2) = A_1 + 3.*A_2 + A_3 + A_11 + A_13;
-        T(2,0) = A_5 + 3.*A_1 + A_4 + A_11 + A_15;
-        T(2,1) = A_5 + A_8 + 3.*A_2 + A_11 + A_13;
-        T(2,2) = A_1 + A_2 + 3.*A_3 + A_10 + A_14;
+        T(0,0) = A5 + A1 + 3.*A4 + A10 + A13;
+        T(0,1) = 3.*A5 + A8 + A2 + A11 + A14;
+        T(0,2) = 3.*A1 + A2 + A3 + A11 + A15;
+        T(1,0) = 3.*A5 + A1 + A4 + A11 + A14;
+        T(1,1) = A5 + 3.*A8 + A2 + A10 + A15;
+        T(1,2) = A1 + 3.*A2 + A3 + A11 + A13;
+        T(2,0) = A5 + 3.*A1 + A4 + A11 + A15;
+        T(2,1) = A5 + A8 + 3.*A2 + A11 + A13;
+        T(2,2) = A1 + A2 + 3.*A3 + A10 + A14;
     }
     else if (form_ == Formulation::Eringen)
     {
@@ -134,17 +134,17 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
         double kappa = parameters[4]->Eval(Tr, ip);
         double tau = parameters[5]->Eval(Tr, ip);
         double sigma = parameters[6]->Eval(Tr, ip);
-        double tau_1 = parameters[7]->Eval(Tr, ip);
-        double tau_2 = parameters[8]->Eval(Tr, ip);
-        double tau_3 = parameters[9]->Eval(Tr, ip);
-        double tau_4 = parameters[10]->Eval(Tr, ip);
-        double tau_5 = parameters[11]->Eval(Tr, ip);
-        double tau_6 = parameters[12]->Eval(Tr, ip);
-        double tau_7 = parameters[13]->Eval(Tr, ip);
-        double tau_8 = parameters[14]->Eval(Tr, ip);
-        double tau_9 = parameters[15]->Eval(Tr, ip);
-        double tau_10 = parameters[16]->Eval(Tr, ip);
-        double tau_11 = parameters[17]->Eval(Tr, ip);
+        double tau1 = parameters[7]->Eval(Tr, ip);
+        double tau2 = parameters[8]->Eval(Tr, ip);
+        double tau3 = parameters[9]->Eval(Tr, ip);
+        double tau4 = parameters[10]->Eval(Tr, ip);
+        double tau5 = parameters[11]->Eval(Tr, ip);
+        double tau6 = parameters[12]->Eval(Tr, ip);
+        double tau7 = parameters[13]->Eval(Tr, ip);
+        double tau8 = parameters[14]->Eval(Tr, ip);
+        double tau9 = parameters[15]->Eval(Tr, ip);
+        double tau10 = parameters[16]->Eval(Tr, ip);
+        double tau11 = parameters[17]->Eval(Tr, ip);
 
         // Condition 3
         if (kappa < nu) {flags[2]++;}
@@ -163,24 +163,24 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
         if ((term1 < std::pow((3.*tau + 2.*sigma), 2))) {flags[6]++;}
         
         // Condition 8
-        if ((tau_7 + 2.*tau_8) < std::abs(tau_9 + tau_10 + tau_11)) {flags[7]++;}
+        if ((tau7 + 2.*tau8) < std::abs(tau9 + tau10 + tau11)) {flags[7]++;}
         
         // Condition 9
-        double term2 = std::pow((tau_9 - tau_10), 2);
-        term2 += std::pow((tau_10 - tau_11), 2);
-        term2 += std::pow((tau_11 - tau_9), 2);
-        if ((tau_7 - tau_10) < std::sqrt(term2/2.)) {flags[8]++;}
+        double term2 = std::pow((tau9 - tau10), 2);
+        term2 += std::pow((tau10 - tau11), 2);
+        term2 += std::pow((tau11 - tau9), 2);
+        if ((tau7 - tau10) < std::sqrt(term2/2.)) {flags[8]++;}
 
         // Populate matrix T
-        T(0,0) = tau_1 + tau_2 + 3.*tau_3 + tau_7 + tau_10;
-        T(0,1) = 3.*tau_1 + tau_4 + tau_5 + tau_8 + tau_11;
-        T(0,2) = 3.*tau_2 + tau_5 + tau_6 + tau_8 + tau_9;
-        T(1,0) = 3.*tau_1 + tau_2 + tau_3 + tau_8 + tau_11;
-        T(1,1) = tau_1 + 3.*tau_4 + tau_5 + tau_7 + tau_9;
-        T(1,2) = tau_2 + 3.*tau_5 + tau_6 + tau_8 + tau_10;
-        T(2,0) = tau_1 + 3.*tau_2 + tau_3 + tau_8 + tau_9;
-        T(2,1) = tau_1 + tau_4 + 3.*tau_5 + tau_8 + tau_10;
-        T(2,2) = tau_2 + tau_5 + 3.*tau_6 + tau_7 + tau_11;
+        T(0,0) = tau1 + tau2 + 3.*tau3 + tau7 + tau10;
+        T(0,1) = 3.*tau1 + tau4 + tau5 + tau8 + tau11;
+        T(0,2) = 3.*tau2 + tau5 + tau6 + tau8 + tau9;
+        T(1,0) = 3.*tau1 + tau2 + tau3 + tau8 + tau11;
+        T(1,1) = tau1 + 3.*tau4 + tau5 + tau7 + tau9;
+        T(1,2) = tau2 + 3.*tau5 + tau6 + tau8 + tau10;
+        T(2,0) = tau1 + 3.*tau2 + tau3 + tau8 + tau9;
+        T(2,1) = tau1 + tau4 + 3.*tau5 + tau8 + tau10;
+        T(2,2) = tau2 + tau5 + 3.*tau6 + tau7 + tau11;
     }
 
     // Condition 10

@@ -53,73 +53,73 @@ class MicromorphicMaterial
 
         void CheckPositiveDefinite(mfem::ElementTransformation& Tr, const mfem::IntegrationPoint& ip);
 
-        mfem::Coefficient* Get_lambda() {return parameters[0];}
+        [[nodiscard]] mfem::Coefficient* Get_lambda() {return parameters[0];}
 
-        mfem::Coefficient* Get_mu() {return parameters[1];}
+        [[nodiscard]] mfem::Coefficient* Get_mu() {return parameters[1];}
 
-        mfem::Coefficient* Get_b1() {return parameters[2];}
+        [[nodiscard]] mfem::Coefficient* Get_b1() {return parameters[2];}
 
-        mfem::Coefficient* Get_b2() {return parameters[3];}
+        [[nodiscard]] mfem::Coefficient* Get_b2() {return parameters[3];}
 
-        mfem::Coefficient* Get_b3() {return parameters[4];}
+        [[nodiscard]] mfem::Coefficient* Get_b3() {return parameters[4];}
 
-        mfem::Coefficient* Get_g1() {return parameters[5];}
+        [[nodiscard]] mfem::Coefficient* Get_g1() {return parameters[5];}
 
-        mfem::Coefficient* Get_g2() {return parameters[6];}
+        [[nodiscard]] mfem::Coefficient* Get_g2() {return parameters[6];}
 
-        mfem::Coefficient* Get_A1() {return parameters[7];}
+        [[nodiscard]] mfem::Coefficient* Get_A1() {return parameters[7];}
         
-        mfem::Coefficient* Get_A2() {return parameters[8];}
+        [[nodiscard]] mfem::Coefficient* Get_A2() {return parameters[8];}
 
-        mfem::Coefficient* Get_A3() {return parameters[9];}
+        [[nodiscard]] mfem::Coefficient* Get_A3() {return parameters[9];}
 
-        mfem::Coefficient* Get_A4() {return parameters[10];}
+        [[nodiscard]] mfem::Coefficient* Get_A4() {return parameters[10];}
         
-        mfem::Coefficient* Get_A5() {return parameters[11];}
+        [[nodiscard]] mfem::Coefficient* Get_A5() {return parameters[11];}
 
-        mfem::Coefficient* Get_A8() {return parameters[12];}
+        [[nodiscard]] mfem::Coefficient* Get_A8() {return parameters[12];}
 
-        mfem::Coefficient* Get_A10() {return parameters[13];}
+        [[nodiscard]] mfem::Coefficient* Get_A10() {return parameters[13];}
 
-        mfem::Coefficient* Get_A11() {return parameters[14];}
+        [[nodiscard]] mfem::Coefficient* Get_A11() {return parameters[14];}
 
-        mfem::Coefficient* Get_A13() {return parameters[15];}
+        [[nodiscard]] mfem::Coefficient* Get_A13() {return parameters[15];}
         
-        mfem::Coefficient* Get_A14() {return parameters[16];}
+        [[nodiscard]] mfem::Coefficient* Get_A14() {return parameters[16];}
         
-        mfem::Coefficient* Get_A15() {return parameters[17];}
+        [[nodiscard]] mfem::Coefficient* Get_A15() {return parameters[17];}
 
-        mfem::Coefficient* Get_eta() {return parameters[2];}
+        [[nodiscard]] mfem::Coefficient* Get_eta() {return parameters[2];}
 
-        mfem::Coefficient* Get_nu() {return parameters[3];}
+        [[nodiscard]] mfem::Coefficient* Get_nu() {return parameters[3];}
 
-        mfem::Coefficient* Get_kappa() {return parameters[4];}
+        [[nodiscard]] mfem::Coefficient* Get_kappa() {return parameters[4];}
         
-        mfem::Coefficient* Get_tau() {return parameters[5];}
+        [[nodiscard]] mfem::Coefficient* Get_tau() {return parameters[5];}
 
-        mfem::Coefficient* Get_sigma() {return parameters[6];}
+        [[nodiscard]] mfem::Coefficient* Get_sigma() {return parameters[6];}
 
-        mfem::Coefficient* Get_tau1() {return parameters[7];}
+        [[nodiscard]] mfem::Coefficient* Get_tau1() {return parameters[7];}
 
-        mfem::Coefficient* Get_tau2() {return parameters[8];}
+        [[nodiscard]] mfem::Coefficient* Get_tau2() {return parameters[8];}
 
-        mfem::Coefficient* Get_tau3() {return parameters[9];}
+        [[nodiscard]] mfem::Coefficient* Get_tau3() {return parameters[9];}
 
-        mfem::Coefficient* Get_tau4() {return parameters[10];}
+        [[nodiscard]] mfem::Coefficient* Get_tau4() {return parameters[10];}
 
-        mfem::Coefficient* Get_tau5() {return parameters[11];}
+        [[nodiscard]] mfem::Coefficient* Get_tau5() {return parameters[11];}
 
-        mfem::Coefficient* Get_tau6() {return parameters[12];}
+        [[nodiscard]] mfem::Coefficient* Get_tau6() {return parameters[12];}
 
-        mfem::Coefficient* Get_tau7() {return parameters[13];}
+        [[nodiscard]] mfem::Coefficient* Get_tau7() {return parameters[13];}
 
-        mfem::Coefficient* Get_tau8() {return parameters[14];}
+        [[nodiscard]] mfem::Coefficient* Get_tau8() {return parameters[14];}
 
-        mfem::Coefficient* Get_tau9() {return parameters[15];}
+        [[nodiscard]] mfem::Coefficient* Get_tau9() {return parameters[15];}
 
-        mfem::Coefficient* Get_tau10() {return parameters[16];}
+        [[nodiscard]] mfem::Coefficient* Get_tau10() {return parameters[16];}
 
-        mfem::Coefficient* Get_tau11() {return parameters[17];}
+        [[nodiscard]] mfem::Coefficient* Get_tau11() {return parameters[17];}
 
         Formulation GetMaterialDescription() {return form_;}
 };
