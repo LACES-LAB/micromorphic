@@ -4,26 +4,9 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
+#include "TestMaterialProperties.hpp"
 
 // NOTE: partial assembly is currently implemented for Mindlin's formulation ONLY
-auto lambda = mfem::ConstantCoefficient(100.);
-auto mu = mfem::ConstantCoefficient(200.);
-auto b1 = mfem::ConstantCoefficient(90.);
-auto b2 = mfem::ConstantCoefficient(180.);
-auto b3 = mfem::ConstantCoefficient(140.);
-auto g1 = mfem::ConstantCoefficient(40.);
-auto g2 = mfem::ConstantCoefficient(80.);
-auto A1 = mfem::ConstantCoefficient(4.);
-auto A2 = mfem::ConstantCoefficient(5.);
-auto A3 = mfem::ConstantCoefficient(8.);
-auto A4 = mfem::ConstantCoefficient(7.);
-auto A5 = mfem::ConstantCoefficient(3.);
-auto A8 = mfem::ConstantCoefficient(9.);
-auto A10 = mfem::ConstantCoefficient(20.);
-auto A11 = mfem::ConstantCoefficient(12.);
-auto A13 = mfem::ConstantCoefficient(10.);
-auto A14 = mfem::ConstantCoefficient(11.);
-auto A15 = mfem::ConstantCoefficient(13.);
 
 TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
 {
