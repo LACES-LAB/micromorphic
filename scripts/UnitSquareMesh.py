@@ -22,11 +22,6 @@ def main():
         # Set mesh size at all mesh points
         gmsh.model.mesh.setSize(gmsh.model.getEntities(0), MeshSize)
 
-        # Make the mesh quadrilateral
-        gmsh.model.mesh.setTransfiniteSurface(Square)
-        gmsh.option.setNumber("Mesh.RecombineAll", 1)
-        gmsh.option.setNumber("Mesh.Algorithm", 6)
-
         # Create physical groups for the edges
         Boundary = gmsh.model.getBoundary([(2, Square)], oriented=False)
         gmsh.model.addPhysicalGroup(1, [Boundary[0][1]], tag=1, name="Bottom")
@@ -38,6 +33,14 @@ def main():
         Surface = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
         gmsh.model.addPhysicalGroup(2, Surface, tag=6, name="Surface")
 
+        # Make the mesh quadrilateral
+        gmsh.model.mesh.setTransfiniteSurface(Square)
+        
+        gmsh.option.setNumber("Mesh.RecombineAll", 1)
+        gmsh.option.setNumber("Mesh.Algorithm", 6)
+        gmsh.option.setNumber("Mesh.ElementOrder", 1)
+        #gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)
+        #gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
         gmsh.write(MeshFilename)

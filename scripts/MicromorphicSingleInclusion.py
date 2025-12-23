@@ -1,6 +1,6 @@
 import subprocess
 import AuxFuncs as af
-from SingleInclusionMesh import InclusionRadius, MeshFile
+from SingleInclusionMesh import InclusionRadius, MeshFile1
 from time import sleep
 
 Executable = "../build/MicromorphicSingleInclusion"

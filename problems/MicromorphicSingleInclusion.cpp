@@ -139,38 +139,35 @@ int main(int argc, char *argv[])
     uDirichletBCDOFs.Sort();
 
     // Radial contraction boundary condition for phi
-    if (std::abs(RadialDisplacement) > tol)
+    for(int bdr_el=0; bdr_el<phi_space.GetNBE(); bdr_el++)
     {
-        for(int bdr_el=0; bdr_el<phi_space.GetNBE(); bdr_el++)
-        {
-            const mfem::FiniteElement *BE = phi_space.GetBE(bdr_el);
-            int dof = BE->GetDof();
-            
-            NodeCoords.SetSize(dim, dof);
-            NodeCoords = 0.;
-            
-            mfem::ElementTransformation *Tr = phi_space.GetBdrElementTransformation(bdr_el);
-            const mfem::IntegrationRule nodes = BE->GetNodes(); 
-            Tr->Transform(nodes, NodeCoords);
+        const mfem::FiniteElement *BE = phi_space.GetBE(bdr_el);
+        int dof = BE->GetDof();
+        
+        NodeCoords.SetSize(dim, dof);
+        NodeCoords = 0.;
+        
+        mfem::ElementTransformation *Tr = phi_space.GetBdrElementTransformation(bdr_el);
+        const mfem::IntegrationRule nodes = BE->GetNodes(); 
+        Tr->Transform(nodes, NodeCoords);
 
-            vdofs.SetSize(dim*dof);
-            phi_space.GetBdrElementVDofs(bdr_el, vdofs);
+        vdofs.SetSize(dim*dof);
+        phi_space.GetBdrElementVDofs(bdr_el, vdofs);
 
-            for(int ii=0; ii<dof; ii++)
-            { 
-                double r = std::sqrt(std::pow(NodeCoords(0,ii), 2) + std::pow(NodeCoords(1,ii), 2));
-                if (std::abs(r - InclusionRadius) < tol)
-                {
-                    x.GetBlock(1)[vdofs[ii]] = RadialDisplacement * (1./r - std::pow(NodeCoords(0, ii), 2) / std::pow(r, 3));
-                    x.GetBlock(1)[vdofs[ii+dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
-                    x.GetBlock(1)[vdofs[ii+2*dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
-                    x.GetBlock(1)[vdofs[ii+3*dof]] = RadialDisplacement * (1./r - std::pow(NodeCoords(1, ii), 2) / std::pow(r, 3));
+        for(int ii=0; ii<dof; ii++)
+        { 
+            double r = std::sqrt(std::pow(NodeCoords(0,ii), 2) + std::pow(NodeCoords(1,ii), 2));
+            if (std::abs(r - InclusionRadius) < tol)
+            {
+                x.GetBlock(1)[vdofs[ii]] = RadialDisplacement * (1./r - std::pow(NodeCoords(0, ii), 2) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+2*dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+3*dof]] = RadialDisplacement * (1./r - std::pow(NodeCoords(1, ii), 2) / std::pow(r, 3));
 
-                    phiDirichletBCDOFs.Append(vdofs[ii]);
-                    phiDirichletBCDOFs.Append(vdofs[ii+dof]);
-                    phiDirichletBCDOFs.Append(vdofs[ii+2*dof]);
-                    phiDirichletBCDOFs.Append(vdofs[ii+3*dof]);
-                }
+                phiDirichletBCDOFs.Append(vdofs[ii]);
+                phiDirichletBCDOFs.Append(vdofs[ii+dof]);
+                phiDirichletBCDOFs.Append(vdofs[ii+2*dof]);
+                phiDirichletBCDOFs.Append(vdofs[ii+3*dof]);
             }
         }
     }
