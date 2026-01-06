@@ -242,21 +242,21 @@ void AssembleEringenBottomRightElementMatrix(const mfem::FiniteElement& el, mfem
                             {
                                 for (int k=0; k<dim; k++)
                                 {
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(i==n)*(j==k)*tau1;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(j==m)*(i==k)*tau1;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,i)*(m==n)*(j==k)*tau2;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(k==m)*(i==j)*tau2;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(i==m)*(j==k)*tau3;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(j==n)*(i==k)*tau4;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,j)*(m==n)*(i==k)*tau5;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(k==n)*(i==j)*tau5;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,k)*(m==n)*(i==j)*tau6;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(k==m)*(i==j)*tau1;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,i)*(m==n)*(j==k)*tau1;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(k==n)*(i==j)*tau2;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,j)*(m==n)*(i==k)*tau2;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,k)*(m==n)*(i==j)*tau3;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(i==m)*(k==j)*tau4;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(i==n)*(j==k)*tau5;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,n)*(j==m)*(i==k)*tau5;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,m)*(j==n)*(i==k)*tau6;
                                     elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,k)*(i==m)*(j==n)*tau7;
                                     elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,i)*(j==m)*(k==n)*tau8;
                                     elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,j)*(k==m)*(i==n)*tau8;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,i)*(k==m)*(j==n)*tau9;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,j)*(i==m)*(k==n)*tau10;
-                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,k)*(j==m)*(i==n)*tau11;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,j)*(i==m)*(k==n)*tau9;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,k)*(j==m)*(i==n)*tau10;
+                                    elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += dNdx(B,k)*dNdx(A,i)*(k==m)*(j==n)*tau11;
                                 }
                                 elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += N(B)*N(A)*(i==m)*(j==n)*(kappa-sigma);
                                 elmat(((dim*i+j)*dof+B),((dim*m+n)*dof+A)) += N(B)*N(A)*(j==m)*(i==n)*(nu-sigma);
@@ -550,7 +550,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
                                             MicromorphicMaterial* MicroMat, mfem::Vector& elresvec)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
-    mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1, tmp2;
+    mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1;
     mfem::Vector N_phi;
 
     int dof_u = el[0]->GetDof();
@@ -566,9 +566,8 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
     S.SetSize(dim,dim);
     elresvec.SetSize(dof_u*dim);
     tmp1.SetSize(dim,dim);
-    tmp2.SetSize(dim,dim);
 
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
@@ -588,7 +587,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
         tau = MicroMat->Get_tau()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
         sigma = MicroMat->Get_sigma()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
 
-        // Compute phi, displacment gradient, and deformation gradient
+        // Compute phi, displacement gradient, and deformation gradient
         Gradu = 0.;
         phi = 0.;
         for (int i=0; i<dim; i++)
@@ -635,8 +634,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
         }
 
         // Transform S
-        mfem::Mult(F,S,tmp1);
-        mfem::MultABt(tmp1,F,tmp2);
+        mfem::MultABt(S, F, tmp1);
 
         // Compute the residual vector
         for (int i=0; i<dim; i++)
@@ -645,7 +643,7 @@ void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteEle
             {
                 for (int j=0; j<dim; j++)
                 {
-                    elresvec[i*dof_u+B] += dNdx_u(B,j)*tmp2(j,i); // Transposed
+                    elresvec[i*dof_u+B] += dNdx_u(B,j)*tmp1(j,i); // Transposed
                 }
             }
         }
@@ -686,7 +684,7 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
     tmp4.SetSize(dim,dim);
     elresvec.SetSize(dof_phi*dim*dim);
 
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
@@ -752,33 +750,35 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
                 {
                     for (int q=0; q<dim; q++)
                     {
-                        M(m,n,p) += tau1*(Gradphi(q,m,q)*(n==p)+Gradphi(n,q,q)*(m==p));
-                        M(m,n,p) += tau2*(Gradphi(q,q,m)*(n==p)+Gradphi(p,q,q)*(m==n));
-                        M(m,n,p) += tau3*Gradphi(m,q,q)*(n==p);
-                        M(m,n,p) += tau4*Gradphi(q,n,q)*(m==p);
-                        M(m,n,p) += tau5*(Gradphi(q,q,n)*(m==p)+Gradphi(q,p,q)*(m==n));
-                        M(m,n,p) += tau6*Gradphi(q,q,p)*(m==n);
-                        M(m,n,p) += tau7*Gradu(q,m)*Gradphi(q,n,p);
-                        M(m,n,p) += tau8*(Gradu(q,n)*Gradphi(q,p,m)+Gradu(q,p)*Gradphi(q,m,n));
-                        M(m,n,p) += tau9*Gradu(q,p)*Gradphi(q,n,m);
-                        M(m,n,p) += tau10*Gradu(q,m)*Gradphi(q,p,n);
-                        M(m,n,p) += tau11*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau1*(Gradphi(m,q,q)*(n==p)+Gradphi(q,q,n)*(m==p));
+                        M(m,n,p) += tau2*(Gradphi(q,m,q)*(n==p)+Gradphi(q,q,p)*(m==n));
+                        M(m,n,p) += tau3*Gradphi(q,q,m)*(n==p);
+                        M(m,n,p) += tau4*Gradphi(n,q,q)*(m==p);
+                        M(m,n,p) += tau5*(Gradphi(q,n,q)*(m==p)+Gradphi(p,q,q)*(m==n));
+                        M(m,n,p) += tau6*Gradphi(q,p,q)*(m==n);
+                        
+                        // q = r in formulation
+                        M(m,n,p) += tau7*Gradu(q,n)*Gradphi(q,p,m);
+                        M(m,n,p) += tau8*(Gradu(q,p)*Gradphi(q,m,n)+Gradu(q,m)*Gradphi(q,n,p));
+                        M(m,n,p) += tau9*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau10*Gradu(q,p)*Gradphi(q,n,m);
+                        M(m,n,p) += tau11*Gradu(q,m)*Gradphi(q,p,n);
                         
                         for (int r=0; r<dim; r++)
                         {
-                            M(m,n,p) += tau1*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,n)*Gradphi(r,q,q)*(m==p));
-                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,q,m)*(n==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
-                            M(m,n,p) += tau3*Gradu(r,m)*Gradphi(r,q,q)*(n==p);
-                            M(m,n,p) += tau4*Gradu(r,q)*Gradphi(r,n,q)*(m==p);
-                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,q,n)*(m==p)+Gradu(r,q)*Gradphi(r,p,q)*(m==n));
-                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,q,p)*(m==n);
+                            M(m,n,p) += tau1*(Gradu(r,m)*Gradphi(r,q,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,n)*(m==p));
+                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,p)*(m==n));
+                            M(m,n,p) += tau3*Gradu(r,q)*Gradphi(r,q,m)*(n==p);
+                            M(m,n,p) += tau4*Gradu(r,n)*Gradphi(r,q,q)*(m==p);
+                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,n,q)*(m==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
+                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,p,q)*(m==n);
                         }
                     }
-                    M(m,n,p) += tau7*Gradphi(m,n,p);
-                    M(m,n,p) += tau8*(Gradphi(n,p,m)+Gradphi(p,m,n));
-                    M(m,n,p) += tau9*Gradphi(p,n,m);
-                    M(m,n,p) += tau10*Gradphi(m,p,n);
-                    M(m,n,p) += tau11*Gradphi(n,m,p);
+                    M(m,n,p) += tau7*Gradphi(n,p,m);
+                    M(m,n,p) += tau8*(Gradphi(p,m,n)+Gradphi(m,n,p));
+                    M(m,n,p) += tau9*Gradphi(n,m,p);
+                    M(m,n,p) += tau10*Gradphi(p,n,m);
+                    M(m,n,p) += tau11*Gradphi(m,p,n);
                 }
             }   
         }
@@ -790,16 +790,16 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
             for (int m=0; m<dim; m++)
             {
                 SS(q,m) += sigma*(Gradu(q,m)+Gradu(m,q));
-                SS(q,m) += (kappa-sigma)*(phi(q,m)+Gradu(m,q));
-                SS(q,m) += (nu-sigma)*(phi(m,q)+Gradu(q,m));
+                SS(q,m) += (nu-sigma)*(phi(q,m)+Gradu(m,q));
+                SS(q,m) += (kappa-sigma)*(phi(m,q)+Gradu(q,m));
 
                 for (int p=0; p<dim; p++)
                 {
                     SS(q,m) += tau*Gradu(p,p)*(q==m);
                     SS(q,m) += sigma*Gradu(p,q)*Gradu(p,m);
                     SS(q,m) += (eta-tau)*(phi(p,p)+Gradu(p,p))*(q==m);
-                    SS(q,m) += (kappa-sigma)*Gradu(p,q)*phi(p,m);
-                    SS(q,m) += (nu-sigma)*Gradu(p,m)*phi(p,q);
+                    SS(q,m) += (nu-sigma)*Gradu(p,q)*phi(p,m);
+                    SS(q,m) += (kappa-sigma)*Gradu(p,m)*phi(p,q);
 
                     for (int r=0; r<dim; r++)
                     {
@@ -811,52 +811,38 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
         }
 
         // Tensor multiplications to transform M
-        tmp1 = 0.;
-        for (int i=0; i<dim; i++)
-        {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int m=0; m<dim; m++)
-                    {
-                        tmp1(i,n,p) += F(i,m)*M(m,n,p);
-                    }
-                }
-            }
-        }
         tmp2 = 0.;
-        for (int i=0; i<dim; i++)
+        for (int k=0; k<dim; k++)
         {
-            for (int j=0; j<dim; j++)
+            for (int i=0; i<dim; i++)
             {
                 for (int p=0; p<dim; p++)
                 {
                     for (int n=0; n<dim; n++)
                     {
-                        tmp2(i,j,p) += F(j,n)*tmp1(i,n,p);
+                        tmp2(k,i,p) += F(i,n)*M(k,n,p);
                     }
                 }
             }
         }
         tmp1 = 0.;
-        for (int i=0; i<dim; i++)
+        for (int k=0; k<dim; k++)
         {
-            for (int j=0; j<dim; j++)
+            for (int i=0; i<dim; i++)
             {
-                for (int k=0; k<dim; k++)
+                for (int j=0; j<dim; j++)
                 {
                     for (int p=0; p<dim; p++)
                     {
-                        tmp1(i,j,k) += tmp2(i,j,p)*chi(k,p);
+                        tmp1(k,i,j) += tmp2(k,i,p)*chi(j,p);
                     }
                 }
             }
         }
 
         // Transform SS
-        mfem::Mult(F,SS,tmp3);
-        mfem::MultABt(tmp3,F,tmp4);
+        mfem::Mult(F, SS, tmp3);
+        mfem::MultABt(tmp3, F, tmp4);
 
         // Compute the residual vector
         for (int i=0; i<dim; i++)
@@ -867,7 +853,7 @@ void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteEle
                 {
                     for (int k=0; k<dim; k++)
                     {
-                        elresvec[(dim*i+j)*dof_phi+B] += dNdx_phi(B,k)*tmp1(i,j,k);
+                        elresvec[(dim*i+j)*dof_phi+B] += dNdx_phi(B,k)*tmp1(k,i,j);
                     }
                     elresvec[(dim*i+j)*dof_phi+B] += N_phi(B)*tmp4(j,i);
                 }
@@ -882,7 +868,7 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
                                             MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
-    mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1, tmp2, tmp3, tmp4, dSdu;
+    mfem::DenseMatrix phi, Gradu, F, S, dNdeta_u, dNdx_u, tmp1, dSdu;
     mfem::Vector N_phi;
 
     int dof_u = el[0]->GetDof();
@@ -897,13 +883,10 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
     F.SetSize(dim,dim);
     S.SetSize(dim,dim);
     dSdu.SetSize(dim*dim,dof_u*dim);
-    tmp1.SetSize(dim,dim);
-    tmp2.SetSize(dim,dim);
-    tmp3.SetSize(dim*dim,dof_u*dim);
-    tmp4.SetSize(dim*dim,dof_u*dim);
+    tmp1.SetSize(dim*dim,dof_u*dim);
     elgradmat.SetSize(dof_u*dim, dof_u*dim);
 
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
@@ -923,7 +906,7 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
         tau = MicroMat->Get_tau()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
         sigma = MicroMat->Get_sigma()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
 
-        // Compute phi, displacment gradient, and deformation gradient
+        // Compute phi, displacement gradient, and deformation gradient
         Gradu = 0.;
         phi = 0.;
         for (int i=0; i<dim; i++)
@@ -988,26 +971,9 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
                 }
             }
         }
-
-        // Part A of the formulation
-        mfem::MultABt(S,F,tmp1);
-
-        // Part B of the formulation
-        tmp3 = 0.;
-        for (int j=0; j<dim; j++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                for (int vH=0; vH<(dim*dof_u); vH++)
-                {
-                    for (int k=0; k<dim; k++)
-                    {
-                        tmp3((j*dim+m),vH) += F(j,k)*dSdu((k*dim+m),vH);
-                    }
-                }
-            }
-        }
-        tmp4 = 0.;
+        
+        // Part A of the gradient formulation
+        tmp1 = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
@@ -1016,14 +982,11 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
                 {
                     for (int m=0; m<dim; m++)
                     {
-                        tmp4((j*dim+i),vH) += tmp3((j*dim+m),vH)*F(i,m);
+                        tmp1((j*dim+i),vH) += dSdu((j*dim+m),vH)*F(i,m);
                     }
                 }
             }
         }
-        
-        // Part C of the formulation
-        mfem::Mult(F,S,tmp2);
 
         for (int i=0; i<dim; i++)
         {
@@ -1033,14 +996,14 @@ void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteEl
                 {
                     for (int H=0; H<dof_u; H++)
                     {
-                        for (int k=0; k<dim; k++)
+                        for (int j=0; j<dim; j++)
                         {
-                            elgradmat((i*dof_u+B),(v*dof_u+H)) += dNdx_u(B,v)*dNdx_u(H,k)*tmp1(k,i);
-                            elgradmat((i*dof_u+B),(v*dof_u+H)) += dNdx_u(B,k)*tmp4((k*dim+i),(v*dof_u+H));
-                        
+                            // Note that both tmp1 and S are transposed
+                            elgradmat((i*dof_u+B),(v*dof_u+H)) += dNdx_u(B,j)*tmp1((j*dim+i),(v*dof_u+H));
                             for (int m=0; m<dim; m++)
                             {
-                                elgradmat((i*dof_u+B),(v*dof_u+H)) += dNdx_u(B,k)*tmp2(k,m)*dNdx_u(H,m)*(i==v);
+                                // Part B of the gradient formulation
+                                elgradmat((i*dof_u+B),(v*dof_u+H)) += dNdx_u(B,j)*S(j,m)*dNdx_u(H,m)*(i==v);
                             }
                         }
                     }
@@ -1056,7 +1019,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
                                             MicromorphicMaterial* MicroMat, mfem::DenseMatrix& elgradmat)
 {
     double lambda, mu, eta, nu, kappa, tau, sigma;
-    mfem::DenseMatrix Gradu, F, dNdeta_u, dNdx_u, tmp1, tmp2, dSdphi;
+    mfem::DenseMatrix Gradu, F, dNdeta_u, dNdx_u, tmp1, dSdphi;
     mfem::Vector N_phi;
 
     int dof_u = el[0]->GetDof();
@@ -1069,11 +1032,10 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
     Gradu.SetSize(dim,dim);
     F.SetSize(dim,dim);
     tmp1.SetSize(dim*dim,dof_phi*dim*dim);
-    tmp2.SetSize(dim*dim,dof_phi*dim*dim);
     dSdphi.SetSize(dim*dim,dof_phi*dim*dim);
     elgradmat.SetSize(dof_u*dim,dof_phi*dim*dim);
     
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
@@ -1089,7 +1051,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
         nu = MicroMat->Get_nu()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
         kappa = MicroMat->Get_kappa()->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
 
-        // Compute phi, displacment gradient, and deformation gradient
+        // Compute phi, displacement gradient, and deformation gradient
         Gradu = 0.;
         for (int i=0; i<dim; i++)
         {
@@ -1123,22 +1085,8 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
             }
         }
         
-        // Transform to undeformed configuration
+        // Push forward to the deformed configuration
         tmp1 = 0.;
-        for (int j=0; j<dim; j++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
-                {
-                    for (int k=0; k<dim; k++)
-                    {
-                        tmp1((j*dim+m),vwH) += F(j,k)*dSdphi((k*dim+m),vwH);
-                    }
-                }
-            }
-        }
-        tmp2 = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
@@ -1147,7 +1095,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
                 {
                     for (int m=0; m<dim; m++)
                     {
-                        tmp2((j*dim+i),vwH) += tmp1((j*dim+m),vwH)*F(i,m);
+                        tmp1((j*dim+i),vwH) += dSdphi((j*dim+m),vwH)*F(i,m);
                     }
                 }
             }   
@@ -1161,7 +1109,7 @@ void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::Finite
                 {
                     for (int j=0; j<dim; j++)
                     {
-                        elgradmat((i*dof_u+B),vwH) += dNdx_u(B,j)*tmp2((j*dim+i),vwH);
+                        elgradmat((i*dof_u+B),vwH) += dNdx_u(B,j)*tmp1((j*dim+i),vwH); // Transposed
                     }
                 }
             }
@@ -1180,7 +1128,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
     mfem::DenseMatrix phi, Gradu, F, chi, SS, dMdu, dSSdu;
     mfem::DenseMatrix dNdeta_u, dNdx_u, dNdeta_phi, dNdx_phi;
     mfem::DenseMatrix tmp4, tmp5, tmp6, tmp7, tmp8, tmp9;
-    mfem::DenseTensor Gradphi, M, tmp1, tmp2, tmp3;
+    mfem::DenseTensor Gradphi, M, tmp1, tmp2;
 
     int dof_u = el[0]->GetDof();
     int dof_phi = el[1]->GetDof();
@@ -1202,7 +1150,6 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
     dSSdu.SetSize(dim*dim,dof_u*dim);
     tmp1.SetSize(dim,dim,dim);
     tmp2.SetSize(dim,dim,dim);
-    tmp3.SetSize(dim,dim,dim);
     tmp4.SetSize(dim*dim*dim,dof_u*dim);
     tmp5.SetSize(dim*dim*dim,dof_u*dim);
     tmp6.SetSize(dim,dim);
@@ -1211,7 +1158,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
     tmp9.SetSize(dim,dim);
     elgradmat.SetSize(dof_phi*dim*dim, dof_u*dim);
 
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
@@ -1277,33 +1224,35 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                 {
                     for (int q=0; q<dim; q++)
                     {
-                        M(m,n,p) += tau1*(Gradphi(q,m,q)*(n==p)+Gradphi(n,q,q)*(m==p));
-                        M(m,n,p) += tau2*(Gradphi(q,q,m)*(n==p)+Gradphi(p,q,q)*(m==n));
-                        M(m,n,p) += tau3*Gradphi(m,q,q)*(n==p);
-                        M(m,n,p) += tau4*Gradphi(q,n,q)*(m==p);
-                        M(m,n,p) += tau5*(Gradphi(q,q,n)*(m==p)+Gradphi(q,p,q)*(m==n));
-                        M(m,n,p) += tau6*Gradphi(q,q,p)*(m==n);
-                        M(m,n,p) += tau7*Gradu(q,m)*Gradphi(q,n,p);
-                        M(m,n,p) += tau8*(Gradu(q,n)*Gradphi(q,p,m)+Gradu(q,p)*Gradphi(q,m,n));
-                        M(m,n,p) += tau9*Gradu(q,p)*Gradphi(q,n,m);
-                        M(m,n,p) += tau10*Gradu(q,m)*Gradphi(q,p,n);
-                        M(m,n,p) += tau11*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau1*(Gradphi(m,q,q)*(n==p)+Gradphi(q,q,n)*(m==p));
+                        M(m,n,p) += tau2*(Gradphi(q,m,q)*(n==p)+Gradphi(q,q,p)*(m==n));
+                        M(m,n,p) += tau3*Gradphi(q,q,m)*(n==p);
+                        M(m,n,p) += tau4*Gradphi(n,q,q)*(m==p);
+                        M(m,n,p) += tau5*(Gradphi(q,n,q)*(m==p)+Gradphi(p,q,q)*(m==n));
+                        M(m,n,p) += tau6*Gradphi(q,p,q)*(m==n);
+                        
+                        // q = r in formulation
+                        M(m,n,p) += tau7*Gradu(q,n)*Gradphi(q,p,m);
+                        M(m,n,p) += tau8*(Gradu(q,p)*Gradphi(q,m,n)+Gradu(q,m)*Gradphi(q,n,p));
+                        M(m,n,p) += tau9*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau10*Gradu(q,p)*Gradphi(q,n,m);
+                        M(m,n,p) += tau11*Gradu(q,m)*Gradphi(q,p,n);
                         
                         for (int r=0; r<dim; r++)
                         {
-                            M(m,n,p) += tau1*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,n)*Gradphi(r,q,q)*(m==p));
-                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,q,m)*(n==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
-                            M(m,n,p) += tau3*Gradu(r,m)*Gradphi(r,q,q)*(n==p);
-                            M(m,n,p) += tau4*Gradu(r,q)*Gradphi(r,n,q)*(m==p);
-                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,q,n)*(m==p)+Gradu(r,q)*Gradphi(r,p,q)*(m==n));
-                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,q,p)*(m==n);
+                            M(m,n,p) += tau1*(Gradu(r,m)*Gradphi(r,q,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,n)*(m==p));
+                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,p)*(m==n));
+                            M(m,n,p) += tau3*Gradu(r,q)*Gradphi(r,q,m)*(n==p);
+                            M(m,n,p) += tau4*Gradu(r,n)*Gradphi(r,q,q)*(m==p);
+                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,n,q)*(m==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
+                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,p,q)*(m==n);
                         }
                     }
-                    M(m,n,p) += tau7*Gradphi(m,n,p);
-                    M(m,n,p) += tau8*(Gradphi(n,p,m)+Gradphi(p,m,n));
-                    M(m,n,p) += tau9*Gradphi(p,n,m);
-                    M(m,n,p) += tau10*Gradphi(m,p,n);
-                    M(m,n,p) += tau11*Gradphi(n,m,p);
+                    M(m,n,p) += tau7*Gradphi(n,p,m);
+                    M(m,n,p) += tau8*(Gradphi(p,m,n)+Gradphi(m,n,p));
+                    M(m,n,p) += tau9*Gradphi(n,m,p);
+                    M(m,n,p) += tau10*Gradphi(p,n,m);
+                    M(m,n,p) += tau11*Gradphi(m,p,n);
                 }
             }   
         }
@@ -1315,16 +1264,16 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
             for (int m=0; m<dim; m++)
             {
                 SS(q,m) += sigma*(Gradu(q,m)+Gradu(m,q));
-                SS(q,m) += (kappa-sigma)*(phi(q,m)+Gradu(m,q));
-                SS(q,m) += (nu-sigma)*(phi(m,q)+Gradu(q,m));
+                SS(q,m) += (nu-sigma)*(phi(q,m)+Gradu(m,q));
+                SS(q,m) += (kappa-sigma)*(phi(m,q)+Gradu(q,m));
 
                 for (int p=0; p<dim; p++)
                 {
                     SS(q,m) += tau*Gradu(p,p)*(q==m);
                     SS(q,m) += sigma*Gradu(p,q)*Gradu(p,m);
                     SS(q,m) += (eta-tau)*(phi(p,p)+Gradu(p,p))*(q==m);
-                    SS(q,m) += (kappa-sigma)*Gradu(p,q)*phi(p,m);
-                    SS(q,m) += (nu-sigma)*Gradu(p,m)*phi(p,q);
+                    SS(q,m) += (nu-sigma)*Gradu(p,q)*phi(p,m);
+                    SS(q,m) += (kappa-sigma)*Gradu(p,m)*phi(p,q);
 
                     for (int r=0; r<dim; r++)
                     {
@@ -1348,22 +1297,22 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                         {
                             for (int q=0; q<dim; q++)
                             {
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau1*dNdx_u(H,q)*Gradphi(v,m,q)*(n==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau1*dNdx_u(H,n)*Gradphi(v,q,q)*(m==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau2*dNdx_u(H,q)*Gradphi(v,q,m)*(n==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau2*dNdx_u(H,p)*Gradphi(v,q,q)*(m==n);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau3*dNdx_u(H,m)*Gradphi(v,q,q)*(n==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau4*dNdx_u(H,q)*Gradphi(v,n,q)*(m==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau5*dNdx_u(H,q)*Gradphi(v,q,n)*(m==p);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau5*dNdx_u(H,q)*Gradphi(v,p,q)*(m==n);
-                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau6*dNdx_u(H,q)*Gradphi(v,q,p)*(m==n);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau1*dNdx_u(H,m)*Gradphi(v,q,q)*(n==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau1*dNdx_u(H,q)*Gradphi(v,q,n)*(m==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau2*dNdx_u(H,q)*Gradphi(v,m,q)*(n==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau2*dNdx_u(H,q)*Gradphi(v,q,p)*(m==n);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau3*dNdx_u(H,q)*Gradphi(v,q,m)*(n==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau4*dNdx_u(H,n)*Gradphi(v,q,q)*(m==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau5*dNdx_u(H,q)*Gradphi(v,n,q)*(m==p);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau5*dNdx_u(H,p)*Gradphi(v,q,q)*(m==n);
+                                dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau6*dNdx_u(H,q)*Gradphi(v,p,q)*(m==n);
                             }
-                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau7*dNdx_u(H,m)*Gradphi(v,n,p);
-                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau8*dNdx_u(H,n)*Gradphi(v,p,m);
+                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau7*dNdx_u(H,n)*Gradphi(v,p,m);
                             dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau8*dNdx_u(H,p)*Gradphi(v,m,n);
-                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau9*dNdx_u(H,p)*Gradphi(v,n,m);
-                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau10*dNdx_u(H,m)*Gradphi(v,p,n);
-                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau11*dNdx_u(H,n)*Gradphi(v,m,p);
+                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau8*dNdx_u(H,m)*Gradphi(v,n,p);
+                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau9*dNdx_u(H,n)*Gradphi(v,m,p);
+                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau10*dNdx_u(H,p)*Gradphi(v,n,m);
+                            dMdu((dim*dim*m+dim*n+p),(v*dof_u+H)) += tau11*dNdx_u(H,m)*Gradphi(v,p,n);
                         }
                     }
                 }
@@ -1383,8 +1332,8 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                         dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,m)*(q==v) + dNdx_u(H,q)*(m==v));
                         dSSdu((q*dim+m),(v*dof_u+H)) += sigma*(dNdx_u(H,q)*Gradu(v,m) + Gradu(v,q)*dNdx_u(H,m));
                         dSSdu((q*dim+m),(v*dof_u+H)) += (eta-tau)*dNdx_u(H,v)*(q==m);
-                        dSSdu((q*dim+m),(v*dof_u+H)) += (kappa-sigma)*(dNdx_u(H,q)*(m==v) + dNdx_u(H,q)*phi(v,m));
-                        dSSdu((q*dim+m),(v*dof_u+H)) += (nu-sigma)*(dNdx_u(H,m)*(q==v) + dNdx_u(H,m)*phi(v,q));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += (nu-sigma)*(dNdx_u(H,q)*(m==v) + dNdx_u(H,q)*phi(v,m));
+                        dSSdu((q*dim+m),(v*dof_u+H)) += (kappa-sigma)*(dNdx_u(H,m)*(q==v) + dNdx_u(H,m)*phi(v,q));
 
                         for (int p=0; p<dim; p++)
                         {
@@ -1399,7 +1348,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
 
         // Transform M by chi
         tmp1 = 0.;
-        for (int k=0; k<dim; k++)
+        for (int j=0; j<dim; j++)
         {
             for(int m=0; m<dim; m++)
             {
@@ -1407,64 +1356,31 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                 {
                     for (int p=0; p<dim; p++)
                     {
-                        tmp1(m,n,k) += M(m,n,p)*chi(k,p);
+                        tmp1(m,n,j) += M(m,n,p)*chi(j,p);
                     }
                 }
             }
         }
 
-        // Part D of formulation
+        // Part C of the gradient formulation
         tmp2 = 0.;
-        for (int j=0; j<dim; j++)
+        for (int i=0; i<dim; i++)
         {
             for (int m=0; m<dim; m++)
             {
-                for (int k=0; k<dim; k++)
+                for (int j=0; j<dim; j++)
                 {
                     for (int n=0; n<dim; n++)
                     {
-                        tmp2(m,j,k) += F(j,n)*tmp1(m,n,k);
+                        tmp2(m,i,j) += F(i,n)*tmp1(m,n,j);
                     }
                 }
             }
         }
 
-        // Part F of formulation
-        tmp3 = 0.;
-        for (int i=0; i<dim; i++)
-        {
-            for (int n=0; n<dim; n++)
-            {
-                for (int k=0; k<dim; k++)
-                {
-                    for (int m=0; m<dim; m++)
-                    {
-                        tmp3(i,n,k) += F(i,m)*tmp1(m,n,k);
-                    }
-                }
-            }
-        }
-
-        // Part G of the formulation
-        tmp4 = 0.;
-        for (int i=0; i<dim; i++)
-        {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int vH=0; vH<(dim*dof_u); vH++)
-                    {
-                        for (int m=0; m<dim; m++)
-                        {
-                            tmp4((dim*dim*i+dim*n+p),vH) += F(i,m)*dMdu((dim*dim*m+dim*n+p),vH);
-                        }
-                    }
-                }
-            }
-        }
+        // Part D of the gradient formulation
         tmp5 = 0.;
-        for (int j=0; j<dim; j++)
+        for (int k=0; k<dim; k++)
         {
             for (int i=0; i<dim; i++)
             {
@@ -1474,7 +1390,7 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                     {
                         for (int n=0; n<dim; n++)
                         {
-                            tmp5((dim*dim*i+dim*j+p),vH) += F(j,n)*tmp4((dim*dim*i+dim*n+p),vH);
+                            tmp5((dim*dim*k+dim*i+p),vH) += F(i,n)*dMdu((dim*dim*k+dim*n+p),vH);
                         }
                     }
                 }
@@ -1491,17 +1407,17 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                     {
                         for (int p=0; p<dim; p++)
                         {
-                            tmp4((dim*dim*i+dim*j+k),vH) += tmp5((dim*dim*i+dim*j+p),vH)*chi(k,p);
+                            tmp4((dim*dim*k+dim*i+j),vH) += tmp5((dim*dim*k+dim*i+p),vH)*chi(j,p);
                         }
                     }
                 }
             }
         }
 
-        // Part H of the formulation
-        mfem::MultABt(SS,F,tmp6);
+        // Part F of the gradient formulation
+        mfem::MultABt(SS, F, tmp6);
 
-        // Part M of the formulation
+        // Part G of the gradient formulation
         tmp7 = 0.;
         for (int j=0; j<dim; j++)
         {
@@ -1531,8 +1447,8 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
             }
         }
 
-        // Part N of the formulation
-        mfem::Mult(F,SS,tmp9);
+        // Part H of the gradient formulation
+        mfem::Mult(F, SS, tmp9);
 
         for (int i=0; i<dim; i++)
         {
@@ -1544,14 +1460,13 @@ void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteEl
                     {
                         for (int H=0; H<dof_u; H++)
                         {
-                            for (int k=0; k<dim; k++) // q for part H, m for part N
+                            for (int k=0; k<dim; k++)
                             {
-                                for (int m=0; m<dim; m++) // n for part F
+                                for (int m=0; m<dim; m++)
                                 {
-                                    elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += dNdx_phi(B,k)*(i==v)*dNdx_u(H,m)*tmp2(m,j,k);
-                                    elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += dNdx_phi(B,k)*(j==v)*dNdx_u(H,m)*tmp3(i,m,k);
+                                    elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += dNdx_phi(B,k)*(k==v)*dNdx_u(H,m)*tmp2(m,i,j);
                                 }
-                                elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += dNdx_phi(B,k)*tmp4((dim*dim*i+dim*j+k),(v*dof_u+H));
+                                elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += dNdx_phi(B,k)*tmp4((dim*dim*k+dim*i+j),(v*dof_u+H));
                                 elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += N_phi(B)*dNdx_u(H,k)*(j==v)*tmp6(k,i);
                                 elgradmat(((i*dim+j)*dof_phi+B),(v*dof_u+H)) += N_phi(B)*tmp9(j,k)*dNdx_u(H,k)*(i==v);
                             }
@@ -1574,7 +1489,8 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
     mfem::Vector N_phi;
     mfem::DenseMatrix phi, Gradu, F, chi, SS, dMdphi, dSSdphi;
     mfem::DenseMatrix dNdeta_u, dNdx_u, dNdeta_phi, dNdx_phi, tmp1, tmp2, tmp5, tmp6;
-    mfem::DenseTensor Gradphi, M, tmp3, tmp4;
+    mfem::DenseTensor Gradphi, M, tmp4;
+    int idx1, idx2;
 
     int dof_u = el[0]->GetDof();
     int dof_phi = el[1]->GetDof();
@@ -1596,13 +1512,12 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
     dSSdphi.SetSize(dim*dim,dof_phi*dim*dim);
     tmp1.SetSize(dim*dim*dim,dof_phi*dim*dim);
     tmp2.SetSize(dim*dim*dim,dof_phi*dim*dim);
-    tmp3.SetSize(dim,dim,dim);
     tmp4.SetSize(dim,dim,dim);
     tmp5.SetSize(dim*dim,dof_phi*dim*dim);
     tmp6.SetSize(dim*dim,dof_phi*dim*dim);
     elgradmat.SetSize(dof_phi*dim*dim, dof_phi*dim*dim);
 
-    int order = (el[0]->GetOrder() >= el[1]->GetOrder()) ? el[0]->GetOrder() : el[1]->GetOrder();
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
@@ -1668,33 +1583,35 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                 {
                     for (int q=0; q<dim; q++)
                     {
-                        M(m,n,p) += tau1*(Gradphi(q,m,q)*(n==p)+Gradphi(n,q,q)*(m==p));
-                        M(m,n,p) += tau2*(Gradphi(q,q,m)*(n==p)+Gradphi(p,q,q)*(m==n));
-                        M(m,n,p) += tau3*Gradphi(m,q,q)*(n==p);
-                        M(m,n,p) += tau4*Gradphi(q,n,q)*(m==p);
-                        M(m,n,p) += tau5*(Gradphi(q,q,n)*(m==p)+Gradphi(q,p,q)*(m==n));
-                        M(m,n,p) += tau6*Gradphi(q,q,p)*(m==n);
-                        M(m,n,p) += tau7*Gradu(q,m)*Gradphi(q,n,p);
-                        M(m,n,p) += tau8*(Gradu(q,n)*Gradphi(q,p,m)+Gradu(q,p)*Gradphi(q,m,n));
-                        M(m,n,p) += tau9*Gradu(q,p)*Gradphi(q,n,m);
-                        M(m,n,p) += tau10*Gradu(q,m)*Gradphi(q,p,n);
-                        M(m,n,p) += tau11*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau1*(Gradphi(m,q,q)*(n==p)+Gradphi(q,q,n)*(m==p));
+                        M(m,n,p) += tau2*(Gradphi(q,m,q)*(n==p)+Gradphi(q,q,p)*(m==n));
+                        M(m,n,p) += tau3*Gradphi(q,q,m)*(n==p);
+                        M(m,n,p) += tau4*Gradphi(n,q,q)*(m==p);
+                        M(m,n,p) += tau5*(Gradphi(q,n,q)*(m==p)+Gradphi(p,q,q)*(m==n));
+                        M(m,n,p) += tau6*Gradphi(q,p,q)*(m==n);
+                        
+                        // q = r in formulation
+                        M(m,n,p) += tau7*Gradu(q,n)*Gradphi(q,p,m);
+                        M(m,n,p) += tau8*(Gradu(q,p)*Gradphi(q,m,n)+Gradu(q,m)*Gradphi(q,n,p));
+                        M(m,n,p) += tau9*Gradu(q,n)*Gradphi(q,m,p);
+                        M(m,n,p) += tau10*Gradu(q,p)*Gradphi(q,n,m);
+                        M(m,n,p) += tau11*Gradu(q,m)*Gradphi(q,p,n);
                         
                         for (int r=0; r<dim; r++)
                         {
-                            M(m,n,p) += tau1*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,n)*Gradphi(r,q,q)*(m==p));
-                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,q,m)*(n==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
-                            M(m,n,p) += tau3*Gradu(r,m)*Gradphi(r,q,q)*(n==p);
-                            M(m,n,p) += tau4*Gradu(r,q)*Gradphi(r,n,q)*(m==p);
-                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,q,n)*(m==p)+Gradu(r,q)*Gradphi(r,p,q)*(m==n));
-                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,q,p)*(m==n);
+                            M(m,n,p) += tau1*(Gradu(r,m)*Gradphi(r,q,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,n)*(m==p));
+                            M(m,n,p) += tau2*(Gradu(r,q)*Gradphi(r,m,q)*(n==p)+Gradu(r,q)*Gradphi(r,q,p)*(m==n));
+                            M(m,n,p) += tau3*Gradu(r,q)*Gradphi(r,q,m)*(n==p);
+                            M(m,n,p) += tau4*Gradu(r,n)*Gradphi(r,q,q)*(m==p);
+                            M(m,n,p) += tau5*(Gradu(r,q)*Gradphi(r,n,q)*(m==p)+Gradu(r,p)*Gradphi(r,q,q)*(m==n));
+                            M(m,n,p) += tau6*Gradu(r,q)*Gradphi(r,p,q)*(m==n);
                         }
                     }
-                    M(m,n,p) += tau7*Gradphi(m,n,p);
-                    M(m,n,p) += tau8*(Gradphi(n,p,m)+Gradphi(p,m,n));
-                    M(m,n,p) += tau9*Gradphi(p,n,m);
-                    M(m,n,p) += tau10*Gradphi(m,p,n);
-                    M(m,n,p) += tau11*Gradphi(n,m,p);
+                    M(m,n,p) += tau7*Gradphi(n,p,m);
+                    M(m,n,p) += tau8*(Gradphi(p,m,n)+Gradphi(m,n,p));
+                    M(m,n,p) += tau9*Gradphi(n,m,p);
+                    M(m,n,p) += tau10*Gradphi(p,n,m);
+                    M(m,n,p) += tau11*Gradphi(m,p,n);
                 }
             }   
         }
@@ -1712,39 +1629,41 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                         {
                             for (int H=0; H<dof_phi; H++)
                             {
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau1*dNdx_phi(H,v)*(m==w)*(n==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau1*dNdx_phi(H,w)*(n==v)*(m==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau1*Gradu(v,n)*dNdx_phi(H,w)*(m==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau2*dNdx_phi(H,m)*(v==w)*(n==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau2*Gradu(v,w)*dNdx_phi(H,m)*(n==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau2*dNdx_phi(H,w)*(p==v)*(m==n);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau2*Gradu(v,p)*dNdx_phi(H,w)*(m==n);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau3*dNdx_phi(H,w)*(m==v)*(n==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau3*Gradu(v,m)*dNdx_phi(H,w)*(n==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau4*dNdx_phi(H,v)*(n==w)*(m==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau5*dNdx_phi(H,n)*(v==w)*(m==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau5*Gradu(v,w)*dNdx_phi(H,n)*(m==p);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau5*dNdx_phi(H,v)*(p==w)*(m==n);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau6*dNdx_phi(H,p)*(v==w)*(m==n);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau6*Gradu(v,w)*dNdx_phi(H,p)*(m==n);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau7*dNdx_phi(H,p)*(m==v)*(n==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau7*Gradu(v,m)*dNdx_phi(H,p)*(n==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau8*dNdx_phi(H,m)*(v==n)*(p==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau8*Gradu(v,n)*dNdx_phi(H,m)*(p==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau8*dNdx_phi(H,n)*(p==v)*(m==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau8*Gradu(v,p)*dNdx_phi(H,n)*(m==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau9*dNdx_phi(H,m)*(p==v)*(n==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau9*Gradu(v,p)*dNdx_phi(H,m)*(n==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau10*dNdx_phi(H,n)*(m==v)*(p==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau10*Gradu(v,m)*dNdx_phi(H,n)*(p==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau11*dNdx_phi(H,p)*(n==v)*(m==w);
-                                dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau11*Gradu(v,n)*dNdx_phi(H,p)*(m==w);
+                                idx1 = dim*dim*m+dim*n+p; 
+                                idx2 = (v*dim+w)*dof_phi+H;
+                                dMdphi(idx1,idx2) += tau1*dNdx_phi(H,w)*(m==v)*(n==p);
+                                dMdphi(idx1,idx2) += tau1*Gradu(v,m)*dNdx_phi(H,w)*(n==p);
+                                dMdphi(idx1,idx2) += tau1*dNdx_phi(H,n)*(v==w)*(m==p);
+                                dMdphi(idx1,idx2) += tau1*Gradu(v,w)*dNdx_phi(H,n)*(m==p);
+                                dMdphi(idx1,idx2) += tau2*dNdx_phi(H,v)*(m==w)*(n==p);
+                                dMdphi(idx1,idx2) += tau2*dNdx_phi(H,p)*(v==w)*(m==n);
+                                dMdphi(idx1,idx2) += tau2*Gradu(v,w)*dNdx_phi(H,p)*(m==n);
+                                dMdphi(idx1,idx2) += tau3*dNdx_phi(H,m)*(v==w)*(n==p);
+                                dMdphi(idx1,idx2) += tau3*Gradu(v,w)*dNdx_phi(H,m)*(n==p);
+                                dMdphi(idx1,idx2) += tau4*dNdx_phi(H,w)*(n==v)*(m==p);
+                                dMdphi(idx1,idx2) += tau4*Gradu(v,n)*dNdx_phi(H,w)*(m==p);
+                                dMdphi(idx1,idx2) += tau5*dNdx_phi(H,v)*(n==w)*(m==p);
+                                dMdphi(idx1,idx2) += tau5*dNdx_phi(H,w)*(p==v)*(m==n);
+                                dMdphi(idx1,idx2) += tau5*Gradu(v,p)*dNdx_phi(H,w)*(m==n);
+                                dMdphi(idx1,idx2) += tau6*dNdx_phi(H,v)*(p==w)*(m==n);
+                                dMdphi(idx1,idx2) += tau7*dNdx_phi(H,m)*(n==v)*(p==w);
+                                dMdphi(idx1,idx2) += tau7*Gradu(v,n)*dNdx_phi(H,m)*(p==w);
+                                dMdphi(idx1,idx2) += tau8*dNdx_phi(H,n)*(p==v)*(m==w);
+                                dMdphi(idx1,idx2) += tau8*Gradu(v,p)*dNdx_phi(H,n)*(m==w);
+                                dMdphi(idx1,idx2) += tau8*dNdx_phi(H,p)*(m==v)*(n==w);
+                                dMdphi(idx1,idx2) += tau8*Gradu(v,m)*dNdx_phi(H,p)*(n==w);
+                                dMdphi(idx1,idx2) += tau9*dNdx_phi(H,p)*(n==v)*(m==w);
+                                dMdphi(idx1,idx2) += tau9*Gradu(v,n)*dNdx_phi(H,p)*(m==w);
+                                dMdphi(idx1,idx2) += tau10*dNdx_phi(H,m)*(p==v)*(n==w);
+                                dMdphi(idx1,idx2) += tau10*Gradu(v,p)*dNdx_phi(H,m)*(n==w);
+                                dMdphi(idx1,idx2) += tau11*dNdx_phi(H,n)*(m==v)*(p==w);
+                                dMdphi(idx1,idx2) += tau11*Gradu(v,m)*dNdx_phi(H,n)*(p==w);
 
                                 for (int q=0; q<dim; q++)
-                                {
-                                    dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau1*Gradu(v,q)*dNdx_phi(H,q)*(m==w)*(n==p);
-                                    dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau4*Gradu(v,q)*dNdx_phi(H,q)*(n==w)*(m==p);
-                                    dMdphi((dim*dim*m+dim*n+p),((v*dim+w)*dof_phi+H)) += tau5*Gradu(v,q)*dNdx_phi(H,q)*(p==w)*(m==n);
+                                {   
+                                    dMdphi(idx1,idx2) += tau2*Gradu(v,q)*dNdx_phi(H,q)*(m==w)*(n==p);
+                                    dMdphi(idx1,idx2) += tau5*Gradu(v,q)*dNdx_phi(H,q)*(n==w)*(m==p);
+                                    dMdphi(idx1,idx2) += tau6*Gradu(v,q)*dNdx_phi(H,q)*(p==w)*(m==n);
                                 }
                             }
                         }
@@ -1765,8 +1684,8 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                         for (int H=0; H<dof_phi; H++)
                         {
                             dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (eta-tau)*N_phi[H]*((v==w) + Gradu(v,w))*(q==m);
-                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (kappa-sigma)*N_phi[H]*((q==v) + Gradu(v,q))*(m==w);
-                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (nu-sigma)*N_phi[H]*((m==v) + Gradu(v,m))*(q==w);
+                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (nu-sigma)*N_phi[H]*((q==v) + Gradu(v,q))*(m==w);
+                            dSSdphi((q*dim+m),((v*dim+w)*dof_phi+H)) += (kappa-sigma)*N_phi[H]*((m==v) + Gradu(v,m))*(q==w);
                         }
                     }
                 }
@@ -1774,27 +1693,10 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
         }
 
         // Part O of the formulation
-        tmp1 = 0.;
+        tmp2 = 0.;
         for (int i=0; i<dim; i++)
         {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
-                    {
-                        for (int m=0; m<dim; m++)
-                        {
-                            tmp1((dim*dim*i+dim*n+p),vwH) += F(i,m)*dMdphi((dim*dim*m+dim*n+p),vwH);
-                        }
-                    }
-                }
-            }
-        }
-        tmp2 = 0.;
-        for (int j=0; j<dim; j++)
-        {
-            for (int i=0; i<dim; i++)
+            for (int k=0; k<dim; k++)
             {
                 for (int p=0; p<dim; p++)
                 {
@@ -1802,24 +1704,24 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                     {
                         for (int n=0; n<dim; n++)
                         {
-                            tmp2((dim*dim*i+dim*j+p),vwH) += F(j,n)*tmp1((dim*dim*i+dim*n+p),vwH);
+                            tmp2((dim*dim*k+dim*i+p),vwH) += F(i,n)*dMdphi((dim*dim*k+dim*n+p),vwH);
                         }
                     }
                 }
             }
         }
         tmp1 = 0.;
-        for (int k=0; k<dim; k++)
+        for (int j=0; j<dim; j++)
         {
-            for (int i=0; i<dim; i++)
+            for (int k=0; k<dim; k++)
             {
-                for (int j=0; j<dim; j++)
+                for (int i=0; i<dim; i++)
                 { 
                     for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                     {
                         for (int p=0; p<dim; p++)
                         {
-                            tmp1((dim*dim*i+dim*j+k),vwH) += tmp2((dim*dim*i+dim*j+p),vwH)*chi(k,p);
+                            tmp1((dim*dim*k+dim*i+j),vwH) += tmp2((dim*dim*k+dim*i+p),vwH)*chi(j,p);
                         }
                     }
                 }
@@ -1827,30 +1729,16 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
         }
 
         // Part P of the formulation
-        tmp3 = 0.;
+        tmp4 = 0.;
         for (int i=0; i<dim; i++)
         {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int m=0; m<dim; m++)
-                    {
-                        tmp3(i,n,p) += F(i,m)*M(m,n,p);
-                    }
-                }
-            }
-        }
-        tmp4 = 0.;
-        for (int j=0; j<dim; j++)
-        {
-            for (int i=0; i<dim; i++)
+            for (int k=0; k<dim; k++)
             {
                 for (int p=0; p<dim; p++)
                 {
                     for (int n=0; n<dim; n++)
                     {
-                        tmp4(i,j,p) += F(j,n)*tmp3(i,n,p);
+                        tmp4(k,i,p) += F(i,n)*M(k,n,p);
                     }
                 }
             }
@@ -1900,9 +1788,9 @@ void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::Finite
                             {
                                 for (int k=0; k<dim; k++)
                                 {
-                                    elgradmat(((dim*i+j)*dof_phi+B),((dim*v+w)*dof_phi+H)) += dNdx_phi(B,k)*tmp1((dim*dim*i+dim*j+k),((dim*v+w)*dof_phi+H));   
+                                    elgradmat(((dim*i+j)*dof_phi+B),((dim*v+w)*dof_phi+H)) += dNdx_phi(B,k)*tmp1((dim*dim*k+dim*i+j),((dim*v+w)*dof_phi+H));   
+                                    elgradmat(((dim*i+j)*dof_phi+B),((dim*v+w)*dof_phi+H)) += dNdx_phi(B,k)*tmp4(k,i,w)*N_phi[H]*(j==v);
                                 }
-                                elgradmat(((dim*i+j)*dof_phi+B),((dim*v+w)*dof_phi+H)) += dNdx_phi(B,v)*tmp4(i,j,w)*N_phi[H];
                                 elgradmat(((dim*i+j)*dof_phi+B),((dim*v+w)*dof_phi+H)) += N_phi[B]*tmp6((j*dim+i),((dim*v+w)*dof_phi+H));
                             }
                         }
@@ -1921,14 +1809,6 @@ FDMI::FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material)
                 "Finite deformation micromorphic elasticity is only compatible with Eringen's material properties.");
     material_ = &material;
 }
-
-/*
-void FDMI::UpdateGeometryDisplacements(const mfem::Vector& u_geo)
-{
-    MFEM_VERIFY(update_geo_, "Integrator must be constructed with update_geo = true to update the geometry displacements vector.");
-    u_geo_ = u_geo;
-}
-*/
 
 void FDMI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 

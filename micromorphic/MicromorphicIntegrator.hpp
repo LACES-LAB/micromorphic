@@ -4,6 +4,7 @@
 #include "mfem.hpp"
 #include "MicromorphicPartialAssemblyKernels.hpp"
 #include "MicromorphicMaterial.hpp"
+#include <algorithm>
 #include <memory>
 
 enum Block
@@ -76,27 +77,20 @@ class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormI
 {
     private:
         
-        // Houses the micromorphic material properties (Eringen only)
+        // Houses the micromorphic material properties (Eringen's formulation only)
         MicromorphicMaterial* material_;
-
-        // Displacement field that the geometry is updated to
-        //mfem::Vector u_geo_;
-        //bool update_geo_ = false;
         
     public:
 
         FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material);
 
-        // Update the geometry displacements for hybrid total/updated lagrangian scheme
-        //void UpdateGeometryDisplacements(const mfem::Vector& u_geo);
-
-        // Assemble the element residual vectors for both u and phi vector blocks
+        // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array<mfem::Vector*>& elvec) override;
 
-        // Assemble the element gradient matrices for all 4 matrix blocks
+        // Assemble the total lagrangian element gradient matrices
         void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,

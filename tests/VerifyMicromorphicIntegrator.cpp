@@ -50,11 +50,11 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -142,11 +142,11 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -234,11 +234,11 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -326,11 +326,11 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -418,11 +418,11 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -510,11 +510,11 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -602,11 +602,11 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -694,11 +694,11 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uDirichletBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 

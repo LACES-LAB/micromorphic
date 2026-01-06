@@ -5,7 +5,8 @@
 #include "MicromorphicMaterial.hpp"
 #include "MicromorphicStressStrain.hpp"
 #include "GlobalStaticCondensation.hpp"
-#include "BlockMatrixNonlinearForm.hpp"
-#include "IncrementalNewtonSolver.hpp"
+#include "CustomBlockNonlinearForm.hpp"
+#include "CustomNewtonSolver.hpp"
+#include "EssentialBoundaryCondition.hpp"
 
 #endif

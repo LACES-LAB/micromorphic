@@ -108,24 +108,24 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
         if ((term1 < std::pow((3.*g1 + 2.*g2), 2))) {flags[6]++;}
         
         // Condition 8
-        if ((A10 + 2.*A11) < std::abs(A15 + A13 + A14)) {flags[7]++;}
+        if ((A10 + 2.*A11) < std::abs(A13 + A14 + A15)) {flags[7]++;}
         
         // Condition 9
-        double term2 = std::pow((A15 - A13), 2);
-        term2 += std::pow((A13 - A14), 2);
+        double term2 = std::pow((A13 - A14), 2);
         term2 += std::pow((A14 - A15), 2);
+        term2 += std::pow((A15 - A13), 2);
         if ((A10 - A11) < std::sqrt(term2/2.)) {flags[8]++;}
 
         // Populate matrix T
-        T(0,0) = A5 + A1 + 3.*A4 + A10 + A13;
-        T(0,1) = 3.*A5 + A8 + A2 + A11 + A14;
-        T(0,2) = 3.*A1 + A2 + A3 + A11 + A15;
-        T(1,0) = 3.*A5 + A1 + A4 + A11 + A14;
-        T(1,1) = A5 + 3.*A8 + A2 + A10 + A15;
-        T(1,2) = A1 + 3.*A2 + A3 + A11 + A13;
-        T(2,0) = A5 + 3.*A1 + A4 + A11 + A15;
-        T(2,1) = A5 + A8 + 3.*A2 + A11 + A13;
-        T(2,2) = A1 + A2 + 3.*A3 + A10 + A14;
+        T(0,0) = A1 + A2 + 3.*A3 + A10 + A14;
+        T(0,1) = 3.*A1 + A4 + A5 + A11 + A15;
+        T(0,2) = 3.*A2 + A5 + A8 + A11 + A13;
+        T(1,0) = 3.*A1 + A2 + A3 + A11 + A15;
+        T(1,1) = A1 + 3.*A4 + A5 + A10 + A13;
+        T(1,2) = A2 + 3.*A5 + A8 + A11 + A14;
+        T(2,0) = A1 + 3.*A2 + A3 + A11 + A13;
+        T(2,1) = A1 + A4 + 3.*A5 + A11 + A14;
+        T(2,2) = A2 + A5 + 3.*A8 + A10 + A15;
     }
     else if (form_ == Formulation::Eringen)
     {
@@ -204,23 +204,23 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
 
     if (std::accumulate(flags.begin(), flags.end(), 0) > 0)
     {
-        std::cout << "The following conditions to guarantee positive definiteness\n";
-        std::cout << "of the strain energy function have not been met: ";
+        mfem::out << "The following conditions to guarantee positive definiteness\n";
+        mfem::out << "of the strain energy function have not been met: ";
         
         int count = 0;
         for (int ii=0; ii<flags.size(); ii++)
         {
             if (flags[ii] == 1 && count == 0)
             {
-                std::cout << (ii+1);
+                mfem::out << (ii+1);
                 count++;
             }
             else if (flags[ii] == 1 && count > 0)
             {
-                std::cout << ", " << (ii+1);
+                mfem::out << ", " << (ii+1);
                 count++;
             }
         }
-        std::cout << "\n";
+        mfem::out << "\n";
     }
 }

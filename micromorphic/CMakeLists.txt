@@ -4,8 +4,8 @@ set(MICROMORPHIC_SOURCES
     MicromorphicStressStrain.cpp 
     GlobalStaticCondensation.cpp
     MicromorphicPartialAssembly.cpp
-    BlockMatrixNonlinearForm.cpp
-    IncrementalNewtonSolver.cpp)
+    CustomBlockNonlinearForm.cpp
+    CustomNewtonSolver.cpp)
 
 if(MFEM_USE_CUDA)
     set_source_files_properties(${MICROMORPHIC_SOURCES} PROPERTIES LANGUAGE CUDA)

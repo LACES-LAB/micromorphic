@@ -27,8 +27,8 @@ phi_ij = [[x^2, x^2 + y^2, x^2 + z^2],
           [x^2 + z^2, y^2 + z^2, z^2]]
 */
 
-// Populate the solution vector with analytic solution values for essential boundary conditions
-void PopulateBoundaryVals(mfem::GridFunction& exact, mfem::Array<int>& bc_dof_list, mfem::Vector& x);
+// Set the essential boundary conditions with the exact manufactured solution values
+void SetBoundaryConditionValues(mfem::GridFunction& exact, mfem::Array<int>& bc_dof_list, mfem::Vector& x);
 
 // Compute the error between the solved-for and exact fields and store it in error
 void ComputeError(const mfem::Vector& solved, const mfem::GridFunction& exact, mfem::GridFunction& error);
@@ -42,16 +42,16 @@ void ComputeExactDisplacements(mfem::GridFunction& u_exact);
 // Compute the exact micro displacement gradient field over the domain
 void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact);
 
-// Populate the right-hand-side f_i vector with the expression to obtain the manufactured solution fields
-void Populatef(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
+// Manufacture the right-hand-side f_i vector with the expression to obtain the manufactured solution fields
+void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
 
-// Populate the right-hand-side M_ij vector with the expression to obtain the manufactured solution fields
-void PopulatePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
+// Manufacture the right-hand-side M_ij vector with the expression to obtain the manufactured solution fields
+void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
 
-// Compute the BLM residual for the 2-D manufactured solution
-void ComputeExactFiniteDeformationBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
+// Compute the BLM residual in the undeformed configuration for the 2-D manufactured solution
+void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
 
-// Compute the BAM residual for the 2-D manufactured solution
-void ComputeExactFiniteDeformationBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
+// Compute the BAM residual in the undeformed configuration for the 2-D manufactured solution
+void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);

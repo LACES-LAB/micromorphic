@@ -45,7 +45,7 @@ def RunMFEM(CommandLineInput):
 def main():
 
     CommandLineInput = [Executable]
-    CommandLineInput.extend(["--MeshFile", MeshFile])
+    CommandLineInput.extend(["--MeshFile", MeshFile1])
     CommandLineInput.extend(["--ResultDirectory", ResultDirectory])
     CommandLineInput.extend(["--index", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])

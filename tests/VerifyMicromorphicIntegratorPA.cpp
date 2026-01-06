@@ -439,15 +439,15 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiBCDOFs, x.GetBlock(1));
     x.SyncFromBlocks();
 
     for (int ii=0; ii<block_offsets[2]; ii++) {negative_x[ii] = -x[ii];}
     negative_x.SyncFromBlocks();
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
     b.SyncFromBlocks();
 
     auto a1 = mfem::BilinearForm(&u_space);
@@ -576,15 +576,15 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
     auto phi_exact = mfem::GridFunction(&phi_space);
     ComputeExactMicroDisplacementGradients(phi_exact);
 
-    PopulateBoundaryVals(u_exact, uBCDOFs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phiBCDOFs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, uBCDOFs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phiBCDOFs, x.GetBlock(1));
     x.SyncFromBlocks();
 
     for (int ii=0; ii<block_offsets[2]; ii++) {negative_x[ii] = -x[ii];}
     negative_x.SyncToBlocks();
 
-    Populatef(&u_space, MicroMat, b.GetBlock(0));
-    PopulatePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
+    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
     b.SyncFromBlocks();
 
     auto a1 = mfem::BilinearForm(&u_space);

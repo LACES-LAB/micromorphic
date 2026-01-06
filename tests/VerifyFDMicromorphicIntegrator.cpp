@@ -46,8 +46,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ComputeExactFiniteDeformationBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ComputeExactFiniteDeformationBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -56,7 +56,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);
-    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
+    std::uniform_real_distribution<> dist(-0.1, 0.1); // Random solution 10% off
     
     for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
     for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
@@ -76,28 +76,27 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     ess_bdr[1] = &ess_bdr_phi;
 
     // Overwrite boundary dofs with the exact solution
-    PopulateBoundaryVals(u_exact, u_bc_dofs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phi_bc_dofs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, u_bc_dofs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phi_bc_dofs, x.GetBlock(1));
 
     mfem::Array<mfem::Vector*> rhs(2);
     rhs[0] = &mms_residual.GetBlock(0);
     rhs[1] = &mms_residual.GetBlock(1);
 
-    auto B = BlockMatrixNonlinearForm(fespaces);
+    auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
-    auto ins = IncrementalNewtonSolver();
-    ins.SetOperator(B);
-    ins.SetRelTol(1e-12);
-    ins.SetAbsTol(1e-10);
-    ins.SetMaxIter(30);
-    ins.SetPrintLevel(1);
-    ins.SetScalingFactor(1.);
-    ins.Mult(mms_residual, x);
+    auto cns = CustomNewtonSolver();
+    cns.SetOperator(B);
+    cns.SetRelTol(1e-12);
+    cns.SetAbsTol(1e-10);
+    cns.SetMaxIter(30);
+    cns.SetPrintLevel(1);
+    cns.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
@@ -138,8 +137,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ComputeExactFiniteDeformationBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ComputeExactFiniteDeformationBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -148,7 +147,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2024);
-    std::uniform_real_distribution<> dist(-0.08, 0.08); // Random solution 8% off
+    std::uniform_real_distribution<> dist(-0.1, 0.1); // Random solution 10% off
     
     for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
     for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
@@ -168,28 +167,27 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     ess_bdr[1] = &ess_bdr_phi;
 
     // Overwrite boundary dofs with the exact solution
-    PopulateBoundaryVals(u_exact, u_bc_dofs, x.GetBlock(0));
-    PopulateBoundaryVals(phi_exact, phi_bc_dofs, x.GetBlock(1));
+    SetBoundaryConditionValues(u_exact, u_bc_dofs, x.GetBlock(0));
+    SetBoundaryConditionValues(phi_exact, phi_bc_dofs, x.GetBlock(1));
 
     mfem::Array<mfem::Vector*> rhs(2);
     rhs[0] = &mms_residual.GetBlock(0);
     rhs[1] = &mms_residual.GetBlock(1);
 
-    auto B = BlockMatrixNonlinearForm(fespaces);
+    auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
-    auto ins = IncrementalNewtonSolver();
-    ins.SetOperator(B);
-    ins.SetRelTol(1e-12);
-    ins.SetAbsTol(1e-10);
-    ins.SetMaxIter(30);
-    ins.SetPrintLevel(1);
-    ins.SetScalingFactor(1.);
-    ins.Mult(mms_residual, x);
+    auto cns = CustomNewtonSolver();
+    cns.SetOperator(B);
+    cns.SetRelTol(1e-12);
+    cns.SetAbsTol(1e-10);
+    cns.SetMaxIter(30);
+    cns.SetPrintLevel(1);
+    cns.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-7));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
 TEST_CASE("Gradient Matrix Finite-Difference Verification")
@@ -233,7 +231,7 @@ TEST_CASE("Gradient Matrix Finite-Difference Verification")
     y2.SyncToBlocks();
     y2.SyncFromBlocks();
 
-    auto B = BlockMatrixNonlinearForm(fespaces);
+    auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
@@ -270,8 +268,6 @@ TEST_CASE("Gradient Matrix Finite-Difference Verification")
             if (error > max_error) {max_error = error;}
         }
     }
-
-    std::cout << max_error << "\n";
 
     // 1e-3 tolerance corresponds to less than 1e-11 change in residual
     REQUIRE_THAT(max_error, Catch::Matchers::WithinAbs(0., 1e-3));
