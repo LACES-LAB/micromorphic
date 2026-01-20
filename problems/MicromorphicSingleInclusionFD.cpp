@@ -5,31 +5,44 @@
 #include <cmath>
 
 double r_inc = 0.001;
-double u_r = -0.33*r_inc;
+double u_r = -0.32*r_inc;
 
 double u_x(double x, double y, double z) {return u_r*x/r_inc;}
-
 double u_y(double x, double y, double z) {return u_r*y/r_inc;}
 
-double phi_xx(double x, double y, double z) {return u_r*(1./r_inc - std::pow(x, 2)/std::pow(r_inc, 3));}
+// phi functions are solution to zero couple strain at the boundary 
+double phi_xx(double x, double y, double z) 
+{
+    double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    return phi_xx;
+}
+double phi_xy(double x, double y, double z) 
+{
+    double phi_xy = r_inc*u_r*x*y;
+    phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    return phi_xy;
+}
+double phi_yy(double x, double y, double z) 
+{
+    double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    return phi_yy;
+}
 
-double phi_xy(double x, double y, double z) {return -u_r*(x*y/std::pow(r_inc, 3));}
-
-double phi_yy(double x, double y, double z) {return u_r*(1./r_inc - std::pow(y, 2)/std::pow(r_inc, 3));}
-
-int main(int argc, char *argv[])
+int main(int argc, char** argv)
 {   
-    auto lambda = mfem::ConstantCoefficient(4e6);
+    auto lambda = mfem::ConstantCoefficient(8e6);
     auto mu = mfem::ConstantCoefficient(2e6);
-    auto eta = mfem::ConstantCoefficient(0.);
+    auto eta = mfem::ConstantCoefficient(8e6);
     auto nu = mfem::ConstantCoefficient(0.);
     auto kappa = mfem::ConstantCoefficient(2e6);
     auto tau = mfem::ConstantCoefficient(0.);
     auto sigma = mfem::ConstantCoefficient(0.);
-    double ls = r_inc/4.;
+    double ls = 3.*r_inc/2.;
     auto tau1 = mfem::ConstantCoefficient(0.);
     auto tau2 = mfem::ConstantCoefficient(0.);
-    auto tau3 = mfem::ConstantCoefficient(0.);
+    auto tau3 = mfem::ConstantCoefficient(8e6*std::pow(ls,2));
     auto tau4 = mfem::ConstantCoefficient(0.);
     auto tau5 = mfem::ConstantCoefficient(0.);
     auto tau6 = mfem::ConstantCoefficient(0.);
@@ -97,7 +110,7 @@ int main(int argc, char *argv[])
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(11, b, x);
+    cns.SolveSteppedTotalLagrangian(33, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

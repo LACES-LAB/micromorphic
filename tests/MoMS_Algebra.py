@@ -246,7 +246,6 @@ elif formulation == 2:
     for i in range(0,dim):
         F[i,i] += 1
         chi[i,i] += 1
-    F_inv = F.inv() 
     
     print("\nBalance of Linear Momentum Residual Terms\n")
 

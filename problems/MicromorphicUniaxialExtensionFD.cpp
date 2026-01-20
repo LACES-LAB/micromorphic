@@ -7,23 +7,23 @@ double u_x_right(double x, double y, double z) {return 0.6;}
 
 double u_y(double x, double y, double z) {return 0.;} //-u_x_right(x, y, z)/4.*(y-0.5);}
 
-double phi_xx(double x, double y, double z) {return u_x_right(x, y, z);}
+double phi_xx(double x, double y, double z) {return 0.;} //u_x_right(x, y, z);}
 
 double phi_yy(double x, double y, double z) {return 0.;} //-u_x_right(x, y, z)/4.;}
 
 int main(int argc, char** argv)
 {
-    double ls = 0.001;
-    auto lambda = mfem::ConstantCoefficient(4e6);
+    double ls = 0.01;
+    auto lambda = mfem::ConstantCoefficient(8e6);
     auto mu = mfem::ConstantCoefficient(2e6);
-    auto eta = mfem::ConstantCoefficient(0.);
+    auto eta = mfem::ConstantCoefficient(8e6);
     auto nu = mfem::ConstantCoefficient(0.);
-    auto kappa = mfem::ConstantCoefficient(1e6);
+    auto kappa = mfem::ConstantCoefficient(2e6);
     auto tau = mfem::ConstantCoefficient(0.);
     auto sigma = mfem::ConstantCoefficient(0.);
     auto tau1 = mfem::ConstantCoefficient(0.);
     auto tau2 = mfem::ConstantCoefficient(0.);
-    auto tau3 = mfem::ConstantCoefficient(0.);
+    auto tau3 = mfem::ConstantCoefficient(8e6*std::pow(ls,2));
     auto tau4 = mfem::ConstantCoefficient(0.);
     auto tau5 = mfem::ConstantCoefficient(0.);
     auto tau6 = mfem::ConstantCoefficient(0.);
@@ -40,10 +40,6 @@ int main(int argc, char** argv)
     std::string mesh_file = "../meshes/UnitSquare_8.msh";       
     mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
-
-    mfem::IntegrationPoint ip;
-    auto tr = mesh.GetElementTransformation(0);
-    MicroMat.CheckPositiveDefinite(*tr, ip);
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
     auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
@@ -95,7 +91,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(40);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(20, b, x);
+    cns.SolveSteppedTotalLagrangian(60, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

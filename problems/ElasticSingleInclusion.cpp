@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.SpaceDimension();
 
-    auto u_ec = mfem::H1_FECollection(3, dim, mfem::BasisType::GaussLobatto);
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
     auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
 
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    std::string filename = ResultDirectory + "elastic_result.vtk";
+    std::string filename = ResultDirectory + "single_inclusion_elastic_result.vtk";
     std::ofstream file(filename);
     file.precision(16);
     mesh.PrintVTK(file, 0);
