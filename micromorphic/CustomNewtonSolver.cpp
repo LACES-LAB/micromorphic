@@ -84,7 +84,7 @@ void CNS::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& 
     for (int i=0; i<steps; i++)
     {
         converged = false;
-        mfem::out << "solving step " << (i+1.) << " out of " << steps << "\n";
+        if (print_options.iterations) {mfem::out << "solving step " << (i+1) << " out of " << steps << "\n";}
         for (int j=0; j<fespaces.Size(); j++)
         {
             for (int k=0; k<ess_bcs.size(); k++)
@@ -105,6 +105,6 @@ void CNS::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& 
             }
         }
         Mult(b, x);
-        if (!converged) {break;}
+        if (!converged) {MFEM_ABORT("Load stepping failed at step" + std::to_string(i+1) + " out of " + std::to_string(steps));}
     }
 }
