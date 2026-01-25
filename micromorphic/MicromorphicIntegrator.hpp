@@ -48,6 +48,39 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
         std::unique_ptr<mfem::CoefficientVector> A5_cvec_, A8_cvec_, A10_cvec_, A11_cvec_;
         std::unique_ptr<mfem::CoefficientVector> A13_cvec_, A14_cvec_, A15_cvec_;
 
+        // Material property values
+        double lambda_, mu_;
+        double b1_, b2_, b3_, g1_, g2_; // Mindlin only
+        double A1_, A2_, A3_, A4_, A5_, A8_; // Mindlin only
+        double A10_, A11_, A13_, A14_, A15_; // Mindlin only
+        double eta_, nu_, kappa_, tau_, sigma_; // Eringen only
+        double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_; // Eringen only
+        double tau7_, tau8_, tau9_, tau10_, tau11_; // Eringen only
+
+        void AssembleMindlinTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
+
+        void AssembleEringenTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
+
+        void AssembleMindlinBottomRightElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                                        mfem::DenseMatrix& elmat);
+        
+        void AssembleEringenBottomRightElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                                        mfem::DenseMatrix& elmat);
+        
+        void AssembleMindlinTopRightElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+
+        void AssembleEringenTopRightElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        
+        void AssembleMindlinBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        
+        void AssembleEringenBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+
     public:
 
         MicromorphicIntegrator(MicromorphicMaterial& material, Block block);
@@ -79,7 +112,49 @@ class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormI
         
         // Houses the micromorphic material properties (Eringen's formulation only)
         MicromorphicMaterial* material_;
+
+        // Matrices, vectors, and tensors used to compute the element matrices
+        mfem::DenseMatrix Gradu_, phi_, F_, chi_, S_, dSdu_, dSdphi_, dMdu_, dMdphi_;
+        mfem::DenseMatrix dNdeta_u_, dNdx_u_, dNdeta_phi_, dNdx_phi_;
+        mfem::DenseMatrix tmp1_, tmp2_, tmp3_, tmp4_, tmp5_, tmp6_;
+        mfem::Vector N_phi_;
+        mfem::DenseTensor Gradphi_, M_, tmp7_, tmp8_;
+
+        // Material property values
+        double lambda_, mu_, eta_, nu_, kappa_, tau_, sigma_;
+        double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_;
+        double tau7_, tau8_, tau9_, tau10_, tau11_;
+
+        void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::Vector& elresvec);
+
+        void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    const mfem::Array<const mfem::Vector*>& elfun, 
+                                                    mfem::Vector& elresvec);
         
+        void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+
+        void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+
+        void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+
+        void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+    
     public:
 
         FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material);
