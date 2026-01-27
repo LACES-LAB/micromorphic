@@ -32,31 +32,68 @@ double phi_yy(double x, double y, double z)
 
 int main(int argc, char** argv)
 {   
-    auto lambda = mfem::ConstantCoefficient(8e6);
-    auto mu = mfem::ConstantCoefficient(2e6);
-    auto eta = mfem::ConstantCoefficient(8e6);
-    auto nu = mfem::ConstantCoefficient(0.);
-    auto kappa = mfem::ConstantCoefficient(2e6);
-    auto tau = mfem::ConstantCoefficient(0.);
-    auto sigma = mfem::ConstantCoefficient(0.);
-    double ls = 3.*r_inc/2.;
-    auto tau1 = mfem::ConstantCoefficient(0.);
-    auto tau2 = mfem::ConstantCoefficient(0.);
-    auto tau3 = mfem::ConstantCoefficient(8e6*std::pow(ls,2));
-    auto tau4 = mfem::ConstantCoefficient(0.);
-    auto tau5 = mfem::ConstantCoefficient(0.);
-    auto tau6 = mfem::ConstantCoefficient(0.);
-    auto tau7 = mfem::ConstantCoefficient(2e6*std::pow(ls,2));
-    auto tau8 = mfem::ConstantCoefficient(0.);
-    auto tau9 = mfem::ConstantCoefficient(0.);
-    auto tau10 = mfem::ConstantCoefficient(0.);
-    auto tau11 = mfem::ConstantCoefficient(0.);
+    // Material Parameters
+    double lambda, mu, eta, nu, kappa, tau, sigma;
+    double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
+    
+    // I/O parameters
+    std::string MeshFile, ResultDirectory;
+    int II = 0;
+
+    mfem::OptionsParser args(argc, argv);
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
+    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
+    args.AddOption(&mu, "-mu", "--mu", "mu");
+    args.AddOption(&eta, "-eta", "--eta", "eta");
+    args.AddOption(&nu, "-nu", "--nu", "nu");
+    args.AddOption(&kappa, "-kappa", "--kappa", "kappa");
+    args.AddOption(&tau, "-tau", "--tau", "tau");
+    args.AddOption(&sigma, "-sigma", "--sigma", "sigma");
+    args.AddOption(&tau1, "-tau1", "--tau1", "tau1");
+    args.AddOption(&tau2, "-tau2", "--tau2", "tau2");
+    args.AddOption(&tau3, "-tau3", "--tau3", "tau3");
+    args.AddOption(&tau4, "-tau4", "--tau4", "tau4");
+    args.AddOption(&tau5, "-tau5", "--tau5", "tau5");
+    args.AddOption(&tau6, "-tau6", "--tau6", "tau6");
+    args.AddOption(&tau7, "-tau7", "--tau7", "tau7");
+    args.AddOption(&tau8, "-tau8", "--tau8", "tau8");
+    args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
+    args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
+    args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
+    args.Parse();
+    if (!args.Good())
+    {
+       args.PrintUsage(std::cout);
+       return 1;
+    }
+
+    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
+    auto mu_coeff = mfem::ConstantCoefficient(mu);
+    auto eta_coeff = mfem::ConstantCoefficient(eta);
+    auto nu_coeff = mfem::ConstantCoefficient(nu);
+    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
+    auto tau_coeff = mfem::ConstantCoefficient(tau);
+    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
+    auto tau1_coeff = mfem::ConstantCoefficient(tau1);
+    auto tau2_coeff = mfem::ConstantCoefficient(tau2);
+    auto tau3_coeff = mfem::ConstantCoefficient(tau3);
+    auto tau4_coeff = mfem::ConstantCoefficient(tau4);
+    auto tau5_coeff = mfem::ConstantCoefficient(tau5);
+    auto tau6_coeff = mfem::ConstantCoefficient(tau6);
+    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
+    auto tau8_coeff = mfem::ConstantCoefficient(tau8);
+    auto tau9_coeff = mfem::ConstantCoefficient(tau9);
+    auto tau10_coeff = mfem::ConstantCoefficient(tau10);
+    auto tau11_coeff = mfem::ConstantCoefficient(tau11);
 
     MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
-                                    tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+    MicroMat.SetEringenProperties(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
+                                    tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
+                                    tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
+                                    tau_coeff, tau10_coeff, tau11_coeff);
 
-    std::string MeshFile = "../meshes/CoarseSingleInclusionFarField.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -109,19 +146,19 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-10);
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
-    cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(33, b, x);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(16, b, x);
 
-    mfem::GridFunction u, phi;
+    mfem::GridFunction u;//, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
-    phi.MakeRef(&phi_space, x.GetBlock(1), 0);
+    //phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    std::string filename = "../results/FiniteDeformation/single_inclusion_micromorphic_result.vtk";
+    std::string filename = ResultDirectory + "FD_micromorphic_result_" + std::to_string(II) + ".vtk";
     std::ofstream file(filename);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
-    phi.SaveVTK(file, "phi", 0);
+    //phi.SaveVTK(file, "phi", 0);
     file.close();
     
     return 0;

@@ -18,8 +18,6 @@ results/SizeEffects/*
 !results/SizeEffects/.gitkeep
 results/Sensitivities/*
 !results/Sensitivities/.gitkeep
-results/FiniteDeformation/*
-!results/FiniteDeformation/.gitkeep
 
 # All python caches
 *__pycache__*

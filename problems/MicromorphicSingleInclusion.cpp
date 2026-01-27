@@ -9,14 +9,10 @@ int main(int argc, char *argv[])
     double lambda, mu, b1, b2, b3, g1, g2;
     double A1, A2, A3, A4, A5, A8, A10, A11, A13, A14, A15;
 
-    // Simulation parameters
+    // I/O Parameters
     std::string MeshFile, ResultDirectory;
     int II = 0;   
-    double InclusionRadius = 0.001;
-    double RadialDisplacement = 0.;
-    double tol = 1e-12;
 
-    // Parse command line inputs
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
     args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
@@ -39,9 +35,6 @@ int main(int argc, char *argv[])
     args.AddOption(&A13, "-A13", "--A13", "A13");
     args.AddOption(&A14, "-A14", "--A14", "A14");
     args.AddOption(&A15, "-A15", "--A15", "A15");
-    args.AddOption(&InclusionRadius, "-ir", "--InclusionRadius", "Inclusion Radius");
-    args.AddOption(&RadialDisplacement, "-d", "--RadialDisplacement", "Radial Inclusion Displacement");
-    args.Parse();
     args.Parse();
     if (!args.Good())
     {
@@ -77,10 +70,10 @@ int main(int argc, char *argv[])
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
-    auto u_ec = mfem::H1_FECollection(3, dim, mfem::BasisType::GaussLobatto);
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
     auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
 
-    auto phi_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
     auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
 
     mfem::Array<int> block_offsets(3); 
@@ -106,7 +99,10 @@ int main(int argc, char *argv[])
     phi_space.GetEssentialTrueDofs(FarField, phiDirichletBCDOFs);
 
     mfem::Array<int> vdofs;
-    mfem::DenseMatrix NodeCoords;
+    mfem::DenseMatrix coords;
+    double r_inc = 0.001;
+    double u_r = 0.03*r_inc;
+    double tol = 1e-12;
 
     // Radial contraction boundary condition for u
     for(int bdr_el=0; bdr_el<u_space.GetNBE(); bdr_el++)
@@ -114,23 +110,23 @@ int main(int argc, char *argv[])
         const mfem::FiniteElement *BE = u_space.GetBE(bdr_el);
         int dof = BE->GetDof();
         
-        NodeCoords.SetSize(dim, dof);
-        NodeCoords = 0.;
+        coords.SetSize(dim, dof);
+        coords = 0.;
         
         mfem::ElementTransformation *Tr = u_space.GetBdrElementTransformation(bdr_el);
         const mfem::IntegrationRule nodes = BE->GetNodes(); 
-        Tr->Transform(nodes, NodeCoords);
+        Tr->Transform(nodes, coords);
 
         vdofs.SetSize(dim*dof);
         u_space.GetBdrElementVDofs(bdr_el, vdofs);
 
         for(int ii=0; ii<dof; ii++)
         { 
-            double r = std::sqrt(std::pow(NodeCoords(0, ii), 2) + std::pow(NodeCoords(1, ii), 2));
-            if (std::abs(r - InclusionRadius) < tol)
+            double r = std::sqrt(std::pow(coords(0, ii), 2) + std::pow(coords(1, ii), 2));
+            if (std::abs(r - r_inc) < tol)
             {
-                x.GetBlock(0)[vdofs[ii]] = RadialDisplacement * NodeCoords(0, ii) / r;
-                x.GetBlock(0)[vdofs[ii+dof]] = RadialDisplacement * NodeCoords(1,ii) / r;
+                x.GetBlock(0)[vdofs[ii]] = u_r * coords(0, ii) / r;
+                x.GetBlock(0)[vdofs[ii+dof]] = u_r * coords(1,ii) / r;
                 uDirichletBCDOFs.Append(vdofs[ii]);
                 uDirichletBCDOFs.Append(vdofs[ii+dof]);
             }
@@ -138,31 +134,31 @@ int main(int argc, char *argv[])
     }
     uDirichletBCDOFs.Sort();
 
-    // Radial contraction boundary condition for phi
+    // Radial displacement gradient boundary condition for phi
     for(int bdr_el=0; bdr_el<phi_space.GetNBE(); bdr_el++)
     {
         const mfem::FiniteElement *BE = phi_space.GetBE(bdr_el);
         int dof = BE->GetDof();
         
-        NodeCoords.SetSize(dim, dof);
-        NodeCoords = 0.;
+        coords.SetSize(dim, dof);
+        coords = 0.;
         
         mfem::ElementTransformation *Tr = phi_space.GetBdrElementTransformation(bdr_el);
         const mfem::IntegrationRule nodes = BE->GetNodes(); 
-        Tr->Transform(nodes, NodeCoords);
+        Tr->Transform(nodes, coords);
 
         vdofs.SetSize(dim*dof);
         phi_space.GetBdrElementVDofs(bdr_el, vdofs);
 
         for(int ii=0; ii<dof; ii++)
         { 
-            double r = std::sqrt(std::pow(NodeCoords(0,ii), 2) + std::pow(NodeCoords(1,ii), 2));
-            if (std::abs(r - InclusionRadius) < tol)
+            double r = std::sqrt(std::pow(coords(0,ii), 2) + std::pow(coords(1,ii), 2));
+            if (std::abs(r - r_inc) < tol)
             {
-                x.GetBlock(1)[vdofs[ii]] = RadialDisplacement * (1./r - std::pow(NodeCoords(0, ii), 2) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+2*dof]] = RadialDisplacement * -(NodeCoords(0, ii) * NodeCoords(1, ii) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+3*dof]] = RadialDisplacement * (1./r - std::pow(NodeCoords(1, ii), 2) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii]] = u_r * (1./r - std::pow(coords(0, ii), 2) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+dof]] = u_r * -(coords(0, ii) * coords(1, ii) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+2*dof]] = u_r * -(coords(0, ii) * coords(1, ii) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[ii+3*dof]] = u_r * (1./r - std::pow(coords(1, ii), 2) / std::pow(r, 3));
 
                 phiDirichletBCDOFs.Append(vdofs[ii]);
                 phiDirichletBCDOFs.Append(vdofs[ii+dof]);
@@ -211,7 +207,7 @@ int main(int argc, char *argv[])
     UMF.Mult(GSC.GetRightHandSideVector(), GSC.GetSolutionVector());
     GSC.RecoverGlobalSolution();
 
-    mfem::GridFunction u; //, phi;
+    mfem::GridFunction u;//, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     //phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 

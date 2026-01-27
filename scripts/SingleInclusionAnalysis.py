@@ -1,15 +1,15 @@
 import numpy as np
 import matplotlib.pyplot as plt 
 import AuxFuncs as af
-from MicromorphicSingleInclusion import ResultDirectory, InclusionRadius, ContractionPercent
-from MicromorphicSingleInclusion import LengthScaleIndices, CommandLineIndices
+from SingleInclusionMesh import InclusionRadius
+from MicromorphicSingleInclusion import ResultDirectory, LengthScaleIndices, CommandLineIndices
 from MicromorphicSingleInclusion import LengthScales, mu, b2, g2 
 
 # Get node data and transform to polar coordinates (all results have the same mesh)
 Nodes = af.GetArray(ResultDirectory + "micromorphic_result_0.vtk", "nodes")
 r = af.ConvertNodesToPolarCoordinates(Nodes)[:,0]
 r_s = np.sort(r)
-ElasticSolution = af.ElasticFunc(r_s, (ContractionPercent/100.0)*InclusionRadius**2, 1.0)
+ElasticSolution = af.ElasticFunc(r_s, (3./100.0)*InclusionRadius**2, 1.)
 
 # Fit data out to FitFactor*LengthScale^FitExponent away from the inclusion
 FitFactor = 4.
@@ -98,7 +98,7 @@ NormalizedLengthScales = [LengthScale/InclusionRadius for LengthScale in LengthS
 fig1 = plt.figure() # Displacement fields that match the best fit exponent of 0.52
 if fig1:
     plt.scatter(r, u_r_match[0], marker="8", s=af.MarkerSize, color="royalblue", label="$g_2/\\mu=0.3, l/r_{inc}=0.52$")
-    plt.scatter(r, u_r_match[1], marker="8", s=af.MarkerSize, color="forestgreen", label="$g_2/\\mu=0.5, l/r_{inc}=0.27$")
+    #plt.scatter(r, u_r_match[1], marker="8", s=af.MarkerSize, color="forestgreen", label="$g_2/\\mu=0.5, l/r_{inc}=0.27$")
     plt.plot(r_s, ElasticSolution, linestyle="dashed", color="black", linewidth=af.LineWidth, markersize=af.MarkerSize)
 
     # Nonlocal slope triangle
@@ -129,7 +129,7 @@ if fig1:
     plt.xlabel("$r/r_{inc}$", fontsize=af.FontSize)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
-    plt.ylim([(ContractionPercent/2000.0), (ContractionPercent/100.0)])
+    plt.ylim([(3./2000.0), (3./100.0)])
     plt.ylabel("$u_{r}/r_{inc}$", fontsize=af.FontSize)
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)
@@ -171,7 +171,7 @@ if fig2:
     plt.xlabel("$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
-    plt.ylim([(ContractionPercent/1000.0), (ContractionPercent/100.0)])
+    plt.ylim([(3./1000.0), (3./100.0)])
     plt.ylabel("$u_{r}/r_{inc}$", fontsize=af.FontSize+2)
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)
@@ -191,7 +191,7 @@ if fig3:
     ax3[0].set_xlabel("$r/r_{inc}$", fontsize=af.FontSize)
     ax3[0].set_yscale("log")
     ax3[0].set_ylim([af.ElasticFunc((InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[0]]**FitExponent), 
-                    InclusionRadius*(ContractionPercent/100.0), 1.), (ContractionPercent/100.0)]) # Normalized    
+                    InclusionRadius*(3./100.0), 1.), (3./100.0)]) # Normalized    
     ax3[0].set_ylabel("$u_r/r_{inc}$", fontsize=af.FontSize)
     ax3[0].tick_params(axis="both", which="major", labelsize=af.FontSize)
 
@@ -206,7 +206,7 @@ if fig3:
     ax3[1].set_xlabel("$r/r_{inc}$", fontsize=af.FontSize)
     ax3[1].set_yscale("log")
     ax3[1].set_ylim([af.ElasticFunc((InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[1]]**FitExponent), 
-                    InclusionRadius*(ContractionPercent/100.0), 1.), (ContractionPercent/100.0)]) # Normalized
+                    InclusionRadius*(3./100.0), 1.), (3./100.0)]) # Normalized
     ax3[1].set_ylabel("$u_r/r_{inc}$", fontsize=af.FontSize)
     ax3[1].tick_params(axis="both", which="major", labelsize=af.FontSize)
 
@@ -221,7 +221,7 @@ if fig3:
     ax3[2].set_xlabel("$r/r_{inc}$", fontsize=af.FontSize)
     ax3[2].set_yscale("log")
     ax3[2].set_ylim([af.ElasticFunc((InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[2]]**FitExponent), 
-                    InclusionRadius*(ContractionPercent/100.), 1.), (ContractionPercent/100.0)]) # Normalized
+                    InclusionRadius*(3./100.), 1.), (3./100.0)]) # Normalized
     ax3[2].set_ylabel("$u_r/r_{inc}$", fontsize=af.FontSize)
     ax3[2].tick_params(axis="both", which="major", labelsize=af.FontSize)
 
@@ -284,7 +284,7 @@ if fig5:
     plt.xlabel("$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
-    plt.ylim([(ContractionPercent/150.), (ContractionPercent/100.)])
+    plt.ylim([(3./150.), (3./100.)])
     plt.ylabel("$u_{r}/r_{inc}$", fontsize=af.FontSize+2)
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)
@@ -346,7 +346,7 @@ if fig7:
     plt.xlabel("$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
-    plt.ylim([(ContractionPercent/300.), (ContractionPercent/100.)])
+    plt.ylim([(3./300.), (3./100.)])
     plt.ylabel("$u_{r}/r_{inc}$", fontsize=af.FontSize+2)
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)

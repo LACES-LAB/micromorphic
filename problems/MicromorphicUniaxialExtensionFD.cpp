@@ -90,14 +90,14 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-10);
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(40);
-    cns.SetPrintLevel(1);
+    cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(60, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    std::string filename = "../results/FiniteDeformation/uniaxial_micromorphic_result.vtk";
+    std::string filename = "../results/UniaxialExtension/FD_micromorphic_result.vtk";
     std::ofstream file(filename);
     file.precision(16);
     mesh.PrintVTK(file, 0);

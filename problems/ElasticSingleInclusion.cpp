@@ -88,6 +88,7 @@ int main(int argc, char *argv[])
     UMF_solver.Mult(B, X);
     a.RecoverFEMSolution(X, f, u);
 
+    /*
     mfem::GridFunction disp_grad(&dg_space);
     mfem::DenseMatrix dNdeta, dNdx; 
     int NE = u_space.GetNE();
@@ -127,13 +128,14 @@ int main(int argc, char *argv[])
             }
         }
     }
+    */
 
-    std::string filename = ResultDirectory + "single_inclusion_elastic_result.vtk";
+    std::string filename = ResultDirectory + "elastic_result.vtk";
     std::ofstream file(filename);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
-    disp_grad.SaveVTK(file, "disp_grad", 0);
+    //disp_grad.SaveVTK(file, "disp_grad", 0);
     file.close();
 
     return 0;

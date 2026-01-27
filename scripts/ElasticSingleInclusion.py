@@ -3,7 +3,7 @@ import AuxFuncs as af
 from time import sleep
 
 Executable = "../build/ElasticSingleInclusion"
-ResultDirectory = "../results/FiniteDeformation/"
+ResultDirectory = "../results/SingleInclusion/"
 MeshFile = "../meshes/CoarseSingleInclusionFarField.msh"
 
 # Material parameters
@@ -27,5 +27,5 @@ CommandLineInput.extend(["--RadialDisplacement", str(RadialDisplacement)])
 _ = subprocess.run(CommandLineInput)
 sleep(4) # Delay to allow file system to write to disk 
 
-Filename = ResultDirectory + "single_inclusion_elastic_result.vtk"
-af.Create3DTensorFrom2DComponents(Filename, "disp_grad")
+#Filename = ResultDirectory + "elastic_result.vtk"
+#af.Create3DTensorFrom2DComponents(Filename, "disp_grad")
