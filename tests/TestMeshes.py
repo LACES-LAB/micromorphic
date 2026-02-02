@@ -4,6 +4,33 @@ ElementsPerEdge = 4
 
 gmsh.initialize()
 
+gmsh.model.add("SingleUnitQuad")
+p1 = gmsh.model.geo.addPoint(0., 0., 0., 1.)
+p2 = gmsh.model.geo.addPoint(1., 0., 0., 1.)
+p3 = gmsh.model.geo.addPoint(1., 1., 0., 1.)
+p4 = gmsh.model.geo.addPoint(0., 1., 0., 1.)
+l1 = gmsh.model.geo.addLine(p1, p2)
+l2 = gmsh.model.geo.addLine(p2, p3)
+l3 = gmsh.model.geo.addLine(p3, p4)
+l4 = gmsh.model.geo.addLine(p4, p1)
+cl = gmsh.model.geo.addCurveLoop([l1, l2, l3, l4])
+s  = gmsh.model.geo.addPlaneSurface([cl])
+gmsh.model.geo.mesh.setTransfiniteCurve(l1, 2)
+gmsh.model.geo.mesh.setTransfiniteCurve(l2, 2)
+gmsh.model.geo.mesh.setTransfiniteCurve(l3, 2)
+gmsh.model.geo.mesh.setTransfiniteCurve(l4, 2)
+gmsh.model.geo.mesh.setTransfiniteSurface(s)
+gmsh.model.geo.mesh.setRecombine(2, s)
+gmsh.model.geo.synchronize()
+QuadSquareSurface = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
+gmsh.model.addPhysicalGroup(2, QuadSquareSurface, tag=1, name="Surface")
+gmsh.option.setNumber("Mesh.ElementOrder", 1)
+gmsh.model.mesh.generate(dim=2)
+gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
+gmsh.write("meshes/SingleUnitQuad.msh")
+
+gmsh.clear()
+
 gmsh.model.add("QuadrilateralUnitSquare")
 QuadSquare = gmsh.model.occ.addRectangle(0., 0., 0., 1., 1.)
 gmsh.model.occ.synchronize()
@@ -54,7 +81,7 @@ gmsh.write("meshes/TriangleUnitSquare.msh")
 gmsh.clear()
 
 gmsh.model.add("HexehedralUnitCube")
-QuadCube = gmsh.model.occ.addBox(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+HexCube = gmsh.model.occ.addBox(0., 0., 0., 1., 1., 1.)
 gmsh.model.occ.synchronize()
 
 for dim, tag in gmsh.model.getEntities(1): 
@@ -81,7 +108,7 @@ gmsh.write("meshes/HexehedralUnitCube.msh")
 gmsh.clear()
 
 gmsh.model.add("TetrahedralUnitCube")
-TetCube = gmsh.model.occ.addBox(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+TetCube = gmsh.model.occ.addBox(0., 0., 0., 1., 1., 1.)
 gmsh.model.occ.synchronize()
 
 for i, (dim, tag) in enumerate(gmsh.model.getEntities(2), start=1):
@@ -99,7 +126,7 @@ gmsh.option.setNumber("Mesh.SubdivisionAlgorithm", 0)
 #gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)
 #gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
 gmsh.option.setNumber("Mesh.CharacteristicLengthMin", 0.99/ElementsPerEdge)
-gmsh.option.setNumber("Mesh.CharacteristicLengthMax", 1.01/ElementsPerEdge)
+gmsh.option.setNumber("Mesh.CharacteristicLengthMax", 1.1/ElementsPerEdge)
 gmsh.model.mesh.generate(dim=3)
 gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
 gmsh.write("meshes/TetrahedralUnitCube.msh")

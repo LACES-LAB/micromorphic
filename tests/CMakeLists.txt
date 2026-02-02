@@ -18,3 +18,8 @@ add_executable(VerifyFDMicromorphicIntegrator VerifyFDMicromorphicIntegrator.cpp
 target_link_libraries(VerifyFDMicromorphicIntegrator PUBLIC mfem micromorphic MoMS)
 target_link_libraries(VerifyFDMicromorphicIntegrator PRIVATE Catch2::Catch2WithMain)
 catch_discover_tests(VerifyFDMicromorphicIntegrator)
+
+add_executable(VerifyMicromorphicStressStrain VerifyMicromorphicStressStrain.cpp)
+target_link_libraries(VerifyMicromorphicStressStrain PUBLIC mfem micromorphic MoMS)
+target_link_libraries(VerifyMicromorphicStressStrain PRIVATE Catch2::Catch2WithMain)
+catch_discover_tests(VerifyMicromorphicStressStrain)
