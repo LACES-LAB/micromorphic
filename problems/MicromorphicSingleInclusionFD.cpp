@@ -4,10 +4,10 @@
 #include "micromorphic.hpp"
 #include <cmath>
 
-double r_inc = 0.001;
-double u_r = -0.32*r_inc;
+double r_inc, u_r;
 
 double u_x(double x, double y, double z) {return u_r*x/r_inc;}
+
 double u_y(double x, double y, double z) {return u_r*y/r_inc;}
 
 // phi functions are solution to zero couple strain at the boundary 
@@ -17,12 +17,14 @@ double phi_xx(double x, double y, double z)
     phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
     return phi_xx;
 }
+
 double phi_xy(double x, double y, double z) 
 {
     double phi_xy = r_inc*u_r*x*y;
     phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
     return phi_xy;
 }
+
 double phi_yy(double x, double y, double z) 
 {
     double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
@@ -62,6 +64,8 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion Radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial Displacement");
     args.Parse();
     if (!args.Good())
     {

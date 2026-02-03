@@ -8,10 +8,9 @@ from SingleInclusionMesh import InclusionRadius, MeshFile2
 # Result files 30-39 (batch = 4) correspond to kappa = mu/2. and eta = Lambda/2.
 # Result files 40-49 (batch = 5) correspond to kappa = mu*3./8. and eta = Lambda*3./8.
 
-batch = 4
+batch = 1
 Executable = "../build/MicromorphicSingleInclusionFD"
 ResultDirectory = "../results/SingleInclusion/"
-
 LengthScales = [InclusionRadius*i/5. for i in range(1,11)]
 E = 5.6e6
 nu = 0.4
@@ -42,6 +41,8 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
+    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
+    CommandLineInput.extend(["--RadialDisplacement", str(-0.32*InclusionRadius)])
 
     if batch != 0:
         if batch == 1:

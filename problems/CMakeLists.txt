@@ -30,6 +30,9 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MicromorphicUniaxialExtensionFD MicromorphicUniaxialExtensionFD.cpp)
     target_link_libraries(MicromorphicUniaxialExtensionFD PUBLIC mfem micromorphic)
 
+    add_executable(MicromorphicDoubleInclusionFD MicromorphicDoubleInclusionFD.cpp)
+    target_link_libraries(MicromorphicDoubleInclusionFD PUBLIC mfem micromorphic)
+
 else()
 
     find_package(CUDAToolkit REQUIRED)

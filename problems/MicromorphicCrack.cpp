@@ -173,8 +173,8 @@ int main(int argc, char *argv[])
     auto sigma = mfem::GridFunction(&dg_tensor_space);
 
     CalcStrain(u, eps);
-    CalcCoupleStrain(u, phi, e);
-    CalcCauchyStress(eps, e, MicroMat, sigma);
+    CalcMindlinCoupleStrain(u, phi, e);
+    CalcMindlinCauchyStress(eps, e, MicroMat, sigma);
 
     std::string filename = ResultDirectory + "micromorphic_result_" + std::to_string(II) + ".vtk";
     std::ofstream file(filename);

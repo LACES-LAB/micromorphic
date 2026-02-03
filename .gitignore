@@ -18,6 +18,8 @@ results/SizeEffects/*
 !results/SizeEffects/.gitkeep
 results/Sensitivities/*
 !results/Sensitivities/.gitkeep
+results/DoubleInclusion/*
+!results/DoubleInclusion/.gitkeep
 
 # All python caches
 *__pycache__*
