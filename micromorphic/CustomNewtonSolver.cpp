@@ -1,9 +1,6 @@
 #include "CustomNewtonSolver.hpp"
 
-using CNS = CustomNewtonSolver;
-using CBNF = CustomBlockNonlinearForm;
-
-void CNS::Mult(const mfem::Vector& b, mfem::Vector& x) const
+void CustomNewtonSolver::Mult(const mfem::Vector& b, mfem::Vector& x) const
 {
     MFEM_VERIFY(oper != nullptr, "the Operator is not set (use SetOperator).");
     const bool have_b = (b.Size() == Height());
@@ -70,41 +67,29 @@ void CNS::Mult(const mfem::Vector& b, mfem::Vector& x) const
     }
 }
 
-void CNS::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, mfem::BlockVector& x)
+void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, 
+                                                        mfem::BlockVector& x)
 {
-    auto* cbnf = dynamic_cast<const CBNF*>(oper);
-    auto ess_bcs = cbnf->GetEssentialBoundaryConditions();
-    auto fespaces = cbnf->GetFiniteElementSpaces();
-
-    int n_attrs = fespaces[0]->GetMesh()->bdr_attributes.Max();
-    mfem::Array<int> bdr_attrs(n_attrs);
-    mfem::Array<int> temp_vdofs;
+    MFEM_VERIFY(steps > 0, "Steps must be greater than 0.");
     
-    double factor;
+    auto* cbnf = dynamic_cast<const CustomBlockNonlinearForm*>(oper);
+
     for (int i=0; i<steps; i++)
     {
-        converged = false;
-        if (print_options.iterations) {mfem::out << "solving step " << (i+1) << " out of " << steps << "\n";}
-        for (int j=0; j<fespaces.Size(); j++)
+        if (print_options.iterations) 
         {
-            for (int k=0; k<ess_bcs.size(); k++)
-            {
-                if (ess_bcs[k].GetFiniteElementSpace() == j)
-                {
-                    bdr_attrs = 0;
-                    bdr_attrs[ess_bcs[k].GetBoundaryAttribute()] = 1;
-                    fespaces[j]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, ess_bcs[k].GetComponent());
-                    factor = (i+1.)/static_cast<double>(steps);
-                    
-                    // Set the value(s) of the essential boundary condition
-                    if (ess_bcs[k].IsConstantOnBoundaryAttribute()) 
-                    {x.GetBlock(j).SetSubVector(temp_vdofs, ess_bcs[k].GetValue());}
-                    else 
-                    {cbnf->EvalEssentialBoundaryConditionFunc(ess_bcs[k], temp_vdofs, x, factor);}
-                }
-            }
+            mfem::out << "solving step " << (i+1) << " out of " << steps << "\n";
         }
+        
+        converged = false;
+        double factor = (i+1.)/static_cast<double>(steps);
+        cbnf->UpdateEssentialBoundaryConditions(factor, x);
+        cbnf->UpdateTractionBoundaryConditions(factor);
         Mult(b, x);
-        if (!converged) {MFEM_ABORT("Load stepping failed at step" + std::to_string(i+1) + " out of " + std::to_string(steps));}
+        
+        if (!converged) 
+        {
+            MFEM_ABORT("Load stepping failed at step " + std::to_string(i+1) + " out of " + std::to_string(steps));
+        }
     }
 }

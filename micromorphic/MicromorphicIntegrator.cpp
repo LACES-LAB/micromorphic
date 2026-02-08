@@ -1367,7 +1367,7 @@ void FDMI::ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::Fi
             }
         }
 
-        // Part C of the gradient formulation
+        // Part D of the gradient formulation
         tmp8_ = 0.;
         for (int i=0; i<dim; i++)
         {
@@ -1383,7 +1383,7 @@ void FDMI::ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::Fi
             }
         }
 
-        // Part D of the gradient formulation
+        // Part F of the gradient formulation
         tmp1_ = 0.;
         for (int k=0; k<dim; k++)
         {
@@ -1419,10 +1419,10 @@ void FDMI::ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::Fi
             }
         }
 
-        // Part F of the gradient formulation
+        // Part G of the gradient formulation
         mfem::MultABt(S_, F_, tmp3_);
 
-        // Part G of the gradient formulation
+        // Part H of the gradient formulation
         tmp4_ = 0.;
         for (int j=0; j<dim; j++)
         {
@@ -1452,7 +1452,7 @@ void FDMI::ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::Fi
             }
         }
 
-        // Part H of the gradient formulation
+        // Part L of the gradient formulation
         mfem::Mult(F_, S_, tmp6_);
 
         for (int i=0; i<dim; i++)
@@ -1515,7 +1515,7 @@ void FDMI::ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::
     tmp3_.SetSize(dim*dim, dof_phi*dim*dim);
     tmp4_.SetSize(dim*dim, dof_phi*dim*dim);
     tmp7_.SetSize(dim, dim, dim);
-    elgradmat.SetSize(dof_phi*dim*dim, dof_phi*dim*dim);
+    elgradmat.SetSize(dof_phi*dim*dim);
 
     int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
@@ -1830,4 +1830,461 @@ void FDMI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el
     ComputeFiniteDeformationBLMphiGradient(el, Tr, elfun, *elmats(0,1));
     ComputeFiniteDeformationBAMuGradient(el, Tr, elfun, *elmats(1,0));
     ComputeFiniteDeformationBAMphiGradient(el, Tr, elfun, *elmats(1,1));
+}
+
+using FDMTI = FDMicromorphicTractionIntegrator;
+
+void FDMTI::ComputeCauchyTractionResidual(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                            const mfem::Vector& u_fun, mfem::Vector& el_trac_vec)
+{
+    int I; // Aux index
+    int dof_u = el.GetDof();
+    int dim = Tr.GetSpaceDim();
+
+    dNdeta_u_.SetSize(dof_u, dim);
+    dNdx_u_.SetSize(dof_u, dim);
+    N_u_.SetSize(dof_u);
+    T_vec_.SetSize(dim);
+    F_.SetSize(dim);
+    el_trac_vec.SetSize(dof_u*dim);
+    
+    const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el.GetGeomType(), 2*el.GetOrder());
+
+    el_trac_vec = 0.;
+    if (T_ == nullptr) {return;} // return with null vector if T_ is not set
+
+    for (int ip=0; ip<ir->GetNPoints(); ip++)
+    {
+        const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
+        Tr.SetIntPoint(&int_point);
+        el.CalcShape(int_point, N_u_);
+        el.CalcDShape(int_point, dNdeta_u_);
+        mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
+        
+        // Compute nominal Cauchy traction vector
+        T_->Eval(T_vec_, Tr, int_point);
+        T_vec_ *= Tr.Weight() * int_point.weight;
+
+        // Compute deformation gradient
+        F_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int C=0; C<dof_u; C++)
+                {
+                    F_(i,j) += dNdx_u_(C,j)*u_fun[i*dof_u+C];
+                }
+                F_(i,j) += static_cast<double>(i==j);
+            }
+        }
+ 
+        for (int i=0; i<dim; i++)
+        {
+            for (int B=0; B<dof_u; B++)
+            {
+                I = i*dof_u+B;
+                for (int m=0; m<dim; m++) // Push forward Cauchy traction vector
+                {
+                    el_trac_vec[I] -= N_u_[B]*F_(i,m)*T_vec_[m];
+                }
+            }
+        }
+    }
+}
+
+void FDMTI::ComputeDoubleTractionResidual(const mfem::Array<const mfem::FiniteElement*>& el,
+                                            mfem::ElementTransformation& Tr,
+                                            const mfem::Array<const mfem::Vector*>& elfun,
+                                            mfem::Vector& el_dub_trac_vec)
+{
+    int I; // Aux index
+    int dof_u = el[0]->GetDof();
+    int dof_phi = el[1]->GetDof();
+    int dim = Tr.GetSpaceDim();
+
+    dNdeta_u_.SetSize(dof_u, dim);
+    dNdx_u_.SetSize(dof_u, dim);
+    N_phi_.SetSize(dof_phi);
+    DT_vec_.SetSize(dim*dim);
+    tmp1_.SetSize(dim*dim);
+    tmp2_.SetSize(dim*dim);
+    F_.SetSize(dim);
+    chi_.SetSize(dim);
+    el_dub_trac_vec.SetSize(dof_phi*dim*dim);
+
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el[1]->GetGeomType(), 2*order);
+
+    el_dub_trac_vec = 0.;
+    if (DT_ == nullptr) {return;} // return with null vector if DT_ is not set
+
+    for (int ip=0; ip<ir->GetNPoints(); ip++)
+    {
+        const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
+        Tr.SetIntPoint(&int_point);
+        el[0]->CalcDShape(int_point, dNdeta_u_);
+        mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
+        el[1]->CalcShape(int_point, N_phi_);
+        
+        // Compute nominal double traction vector
+        DT_->Eval(DT_vec_, Tr, int_point);
+        DT_vec_ *= Tr.Weight() * int_point.weight;
+
+        // Compute macro and micro deformation gradients
+        F_ = 0.;
+        chi_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int C=0; C<dof_u; C++)
+                {
+                    F_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
+                }
+                for (int D=0; D<dof_phi; D++)
+                {
+                    chi_(i,j) += N_phi_[D]*(*elfun[1])[(dim*i+j)*dof_phi+D];
+                }
+                F_(i,j) += static_cast<double>(i==j);
+                chi_(i,j) += static_cast<double>(i==j);
+            }
+        }
+
+        // Push forward the double traction vector
+        tmp1_ = 0.;
+        for (int n=0; n<dim; n++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int p=0; p<dim; p++)
+                {
+                    tmp1_[dim*n+j] += chi_(j,p)*DT_vec_[dim*n+p];
+                }
+            }
+        }
+
+        tmp2_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int n=0; n<dim; n++)
+                {
+                    tmp2_[dim*i+j] += F_(i,n)*tmp1_[dim*n+j];
+                }
+            }
+        }
+
+        for(int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int B=0; B<dof_phi; B++)
+                {
+                    I = (dim*i+j)*dof_phi+B;
+                    el_dub_trac_vec[I] -= N_phi_[B]* tmp2_[dim*i+j];
+                }
+            }
+        }
+    }
+}
+
+void FDMTI::ComputeCauchyTractionuGradient(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                            mfem::DenseMatrix& elgradmat)
+{
+    int I, J; // Aux indices
+    int dof_u = el.GetDof();
+    int dim = Tr.GetSpaceDim();
+
+    dNdeta_u_.SetSize(dof_u, dim);
+    dNdx_u_.SetSize(dof_u, dim);
+    N_u_.SetSize(dof_u);
+    T_vec_.SetSize(dim);
+    elgradmat.SetSize(dof_u*dim);
+    
+    const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el.GetGeomType(), 2*el.GetOrder());
+
+    elgradmat = 0.;
+    if (T_ == nullptr) {return;} // return with null matrix if T_ is not set
+
+    for (int ip=0; ip<ir->GetNPoints(); ip++)
+    {
+        const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
+        Tr.SetIntPoint(&int_point);
+        el.CalcShape(int_point, N_u_);
+        el.CalcDShape(int_point, dNdeta_u_);
+        mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
+        
+        // Compute traction vector
+        T_->Eval(T_vec_, Tr, int_point);
+        T_vec_ *= Tr.Weight() * int_point.weight;
+
+        for (int i=0; i<dim; i++)
+        {
+            for (int B=0; B<dof_u; B++)
+            {
+                I = i*dof_u+B;
+                for (int v=0; v<dim; v++)
+                {
+                    for (int H=0; H<dof_u; H++)
+                    {
+                        J = v*dof_u+H;
+                        for (int m=0; m<dim; m++)
+                        {
+                            elgradmat(I,J) -= N_u_[B]*dNdx_u_(H,m)*(i==v)*T_vec_[m];
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void FDMTI::ComputeCauchyTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr, 
+                                                mfem::DenseMatrix& elgradmat)
+{
+    int dof_u = el[0]->GetDof();
+    int dof_phi = el[1]->GetDof();
+    int dim = Tr.GetSpaceDim();
+    elgradmat.SetSize(dof_phi*dim*dim, dof_u*dim);
+    elgradmat = 0.;
+}
+
+void FDMTI::ComputeDoubleTractionuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                            mfem::ElementTransformation& Tr,
+                                            const mfem::Array<const mfem::Vector*>& elfun,
+                                            mfem::DenseMatrix& elgradmat)
+{
+    int I, J; // Aux indices
+    int dof_u = el[0]->GetDof();
+    int dof_phi = el[1]->GetDof();
+    int dim = Tr.GetSpaceDim();
+
+    dNdeta_u_.SetSize(dof_u, dim);
+    dNdx_u_.SetSize(dof_u, dim);
+    N_phi_.SetSize(dof_phi);
+    DT_vec_.SetSize(dim*dim);
+    tmp1_.SetSize(dim*dim);
+    chi_.SetSize(dim);
+    elgradmat.SetSize(dof_u*dim, dof_phi*dim*dim);
+    
+    elgradmat = 0.;
+    if (DT_ == nullptr) {return;} // return with null matrix if DT_ is not set
+
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el[1]->GetGeomType(), 2*order);
+
+    for (int ip=0; ip<ir->GetNPoints(); ip++)
+    {
+        const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
+        Tr.SetIntPoint(&int_point);
+        el[0]->CalcDShape(int_point, dNdeta_u_);
+        mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
+        el[1]->CalcShape(int_point, N_phi_);
+        
+        // Compute nominal double traction vector
+        DT_->Eval(DT_vec_, Tr, int_point);
+        DT_vec_ *= Tr.Weight() * int_point.weight;
+
+        // Compute macro and micro deformation gradients
+        F_ = 0.;
+        chi_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int C=0; C<dof_u; C++)
+                {
+                    F_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
+                }
+                for (int D=0; D<dof_phi; D++)
+                {
+                    chi_(i,j) += N_phi_[D]*(*elfun[1])[(dim*i+j)*dof_phi+D];
+                }
+                F_(i,j) += static_cast<double>(i==j);
+                chi_(i,j) += static_cast<double>(i==j);
+            }
+        }
+
+        // Push forward the double traction vector
+        tmp1_ = 0.;
+        for (int n=0; n<dim; n++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int p=0; p<dim; p++)
+                {
+                    tmp1_[dim*n+j] += chi_(j,p)*DT_vec_[dim*n+p];
+                }
+            }
+        }
+
+        for(int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int B=0; B<dof_phi; B++)
+                {
+                    I = (dim*i+j)*dof_phi+B;
+                    for (int v=0; v<dim; v++)
+                    {
+                        for (int H=0; H<dof_u; H++)
+                        {
+                            J = v*dof_u+H;
+                            for (int n=0; n<dim; n++)
+                            {
+                                elgradmat(I,J) -= N_phi_[B]*dNdx_u_(H,n)*(i==v)*tmp1_[dim*n+j];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void FDMTI::ComputeDoubleTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr,
+                                                const mfem::Array<const mfem::Vector*>& elfun,
+                                                mfem::DenseMatrix& elgradmat)
+{
+    int I, J; 
+    int dof_u = el[0]->GetDof();
+    int dof_phi = el[1]->GetDof();
+    int dim = Tr.GetSpaceDim();
+
+    dNdeta_u_.SetSize(dof_u, dim);
+    dNdx_u_.SetSize(dof_u, dim);
+    N_phi_.SetSize(dof_phi);
+    DT_vec_.SetSize(dim*dim);
+    tmp1_.SetSize(dim*dim);
+    F_.SetSize(dim);
+    elgradmat.SetSize(dof_phi*dim*dim);
+    
+    elgradmat = 0.;
+    if (DT_ == nullptr) {return;} // return with null matrix if DT_ is not set
+
+    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el[1]->GetGeomType(), 2*order);
+
+    for (int ip=0; ip<ir->GetNPoints(); ip++)
+    {
+        const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
+        Tr.SetIntPoint(&int_point);
+        el[0]->CalcDShape(int_point, dNdeta_u_);
+        mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
+        el[1]->CalcShape(int_point, N_phi_);
+        
+        // Compute nominal double traction vector
+        DT_->Eval(DT_vec_, Tr, int_point);
+        DT_vec_ *= Tr.Weight() * int_point.weight;
+
+        // Compute macro and micro deformation gradients
+        F_ = 0.;
+        chi_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int C=0; C<dof_u; C++)
+                {
+                    F_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
+                }
+                for (int D=0; D<dof_phi; D++)
+                {
+                    chi_(i,j) += N_phi_[D]*(*elfun[1])[(dim*i+j)*dof_phi+D];
+                }
+                F_(i,j) += static_cast<double>(i==j);
+                chi_(i,j) += static_cast<double>(i==j);
+            }
+        }
+
+        // Push forward the double traction vector
+        tmp1_ = 0.;
+        for (int i=0; i<dim; i++)
+        {
+            for (int p=0; p<dim; p++)
+            {
+                for (int n=0; n<dim; n++)
+                {
+                    tmp1_[dim*i+p] += F_(i,n)*DT_vec_[dim*n+p];
+                }
+            }
+        }
+
+        for(int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for (int B=0; B<dof_phi; B++)
+                {
+                    I = (dim*i+j)*dof_phi+B;
+                    for (int v=0; v<dim; v++)
+                    {
+                        for (int w=0; w<dim; w++)
+                        {
+                            for (int H=0; H<dof_phi; H++)
+                            {
+                                J = (dim*v+w)*dof_phi+H;
+                                elgradmat(I,J) -= N_phi_[B]*N_phi_[H]*(j==v)*tmp1_[dim*i+w];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+FDMTI::FDMicromorphicTractionIntegrator()
+{
+    T_ = nullptr;
+    DT_ = nullptr;
+    owns_T_ = false;
+    owns_DT_ = false;
+}
+
+void FDMTI::SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, const bool owns_T)
+{
+    if (space == 0)
+    {
+        if ((T_ != nullptr) && owns_T) {delete T_;}
+        T_ = T;
+        owns_T_ = owns_T;
+    }
+    else if (space == 1)
+    {
+        if ((DT_ != nullptr) && owns_T) {delete DT_;}
+        DT_ = T;
+        owns_DT_ = owns_T;
+    }
+    else {MFEM_ABORT("Traction space must be 0 or 1.");}
+}
+
+void FDMTI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array<mfem::Vector*>& elvec)
+{
+    ComputeCauchyTractionResidual(*el[0], Tr, *elfun[0], *elvec[0]);
+    ComputeDoubleTractionResidual(el, Tr, elfun, *elvec[1]);
+}
+
+void FDMTI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
+                                    mfem::ElementTransformation& Tr,
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats)
+{ 
+    ComputeCauchyTractionuGradient(*el[0], Tr, *elmats(0,0));
+    ComputeCauchyTractionphiGradient(el, Tr, *elmats(0,1));
+    ComputeDoubleTractionuGradient(el, Tr, elfun, *elmats(1,0));
+    ComputeDoubleTractionphiGradient(el, Tr, elfun, *elmats(1,1));
+}
+
+FDMTI::~FDMicromorphicTractionIntegrator()
+{
+    if (owns_T_) {delete T_;}
+    if (owns_DT_) {delete DT_;}
 }

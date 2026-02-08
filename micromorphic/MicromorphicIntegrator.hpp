@@ -57,29 +57,41 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
         double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_; // Eringen only
         double tau7_, tau8_, tau9_, tau10_, tau11_; // Eringen only
 
-        void AssembleMindlinTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+        void AssembleMindlinTopLeftElementMatrix(const mfem::FiniteElement& el, 
+                                                    mfem::ElementTransformation& Tr, 
                                                     mfem::DenseMatrix& elmat);
 
-        void AssembleEringenTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+        void AssembleEringenTopLeftElementMatrix(const mfem::FiniteElement& el, 
+                                                    mfem::ElementTransformation& Tr, 
                                                     mfem::DenseMatrix& elmat);
 
-        void AssembleMindlinBottomRightElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+        void AssembleMindlinBottomRightElementMatrix(const mfem::FiniteElement& el, 
+                                                        mfem::ElementTransformation& Tr, 
                                                         mfem::DenseMatrix& elmat);
         
-        void AssembleEringenBottomRightElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+        void AssembleEringenBottomRightElementMatrix(const mfem::FiniteElement& el, 
+                                                        mfem::ElementTransformation& Tr, 
                                                         mfem::DenseMatrix& elmat);
         
-        void AssembleMindlinTopRightElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        void AssembleMindlinTopRightElementMatrix(const mfem::FiniteElement& trial_fe, 
+                                                    const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
 
-        void AssembleEringenTopRightElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        void AssembleEringenTopRightElementMatrix(const mfem::FiniteElement& trial_fe, 
+                                                    const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
         
-        void AssembleMindlinBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        void AssembleMindlinBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, 
+                                                    const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
         
-        void AssembleEringenBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
+        void AssembleEringenBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, 
+                                                    const mfem::FiniteElement& test_fe, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    mfem::DenseMatrix& elmat);
 
     public:
 
@@ -170,6 +182,67 @@ class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormI
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
+};
+
+class FDMicromorphicTractionIntegrator : public mfem::BlockNonlinearFormIntegrator
+{
+    private:
+
+        // Matrices, vectors, and tensors used to compute the element matrices
+        mfem::DenseMatrix Gradu_, phi_, F_, chi_, dNdeta_u_, dNdx_u_;
+        mfem::Vector N_u_, N_phi_, T_vec_, DT_vec_, tmp1_, tmp2_;
+
+        // Traction Coefficients
+        mfem::VectorCoefficient* T_; // Cauchy-type tractions
+        mfem::VectorCoefficient* DT_; // Double tractions
+        bool owns_T_, owns_DT_; // Ownership flags
+
+        void ComputeCauchyTractionResidual(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                            const mfem::Vector& u_fun, mfem::Vector& el_dub_trac_vec);
+
+        void ComputeDoubleTractionResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                            mfem::ElementTransformation& Tr, 
+                                            const mfem::Array<const mfem::Vector*>& elfun, 
+                                            mfem::Vector& el_dub_trac_vec);
+        
+        void ComputeCauchyTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr, 
+                                                mfem::DenseMatrix& elgradmat);
+
+        void ComputeCauchyTractionuGradient(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                            mfem::DenseMatrix& elgradmat);
+
+        void ComputeDoubleTractionuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                            mfem::ElementTransformation& Tr,
+                                            const mfem::Array<const mfem::Vector*>& elfun,
+                                            mfem::DenseMatrix& elgradmat);
+        
+        void ComputeDoubleTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr,
+                                                const mfem::Array<const mfem::Vector*>& elfun,
+                                                mfem::DenseMatrix& elgradmat);
+    
+    public:
+
+        FDMicromorphicTractionIntegrator();
+
+        // Set the Cauchy (space = 0) or double (space = 1) traction vector coefficient
+        void SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, 
+                                    const bool owns_T = true);
+        
+        // Assemble the total lagrangian Cauchy and double traction residuals
+        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array<mfem::Vector*>& elvec) override;
+
+        // Assemble the total lagrangian Cauchy and double traction gradients 
+        void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
+                                    mfem::ElementTransformation& Tr,
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
+
+        ~FDMicromorphicTractionIntegrator();
 };
 
 #endif

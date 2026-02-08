@@ -2,7 +2,7 @@
 #define CUSTOMBLOCKNONLINEARFORM_HPP
 
 #include "mfem.hpp"
-#include "EssentialBoundaryCondition.hpp"
+#include "BoundaryCondition.hpp"
 #include "MicromorphicIntegrator.hpp"
 #include <vector>
 #include <algorithm>
@@ -16,34 +16,43 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         mutable mfem::BlockMatrix* GradBlockMat_;
         mutable mfem::SparseMatrix* GradMonoMat_;
         
-        // Vector of boundary conditions to be incrementally applied
+        // Vectors of essential and traction boundary conditions to be incrementally applied
         const std::vector<EssentialBoundaryCondition>* ess_bcs_;
+        const std::vector<TractionBoundaryCondition>* tr_bcs_;
+
+        // Flag to determine whether to append to ess_tdofs
+        bool ess_tdofs_set_ = false;
+
+        // Evaluate the and apply spatially dependent essential boundary condition function multiplied by
+        // factor at bc_vdofs within the solution vector x
+        void ApplyFuncEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
+                                                    const mfem::Array<int>& bc_vdofs, 
+                                                    mfem::BlockVector& x, const double factor = 1.) const;
+        
+        // Evaluate an essential boundary condition defined at a point 
+        // Returns the VDof of the applied boundary essential boundary condition
+        const int ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
+                                                        mfem::BlockVector& x, const double factor = 1.) const;
 
     public:
         
         CustomBlockNonlinearForm(mfem::Array<mfem::FiniteElementSpace*> &fespaces);
 
-        // Creates and returns a SparseMatrix operator to enable use of UMFPack direct solvers
+        // Creates and returns a SparseMatrix operator to enable use of UMFPack direct solver
         [[nodiscard]] mfem::Operator& GetGradient(const mfem::Vector& x) const override;
-
-        // Modified from BlockNonlinearForm::Mult to enable use of hybrid Lagrangian scheme
-        // Does not support prologation or the use of face-type integrators
-        void Mult(const mfem::Vector &x, mfem::Vector &y) const override;
 
         // Set the essential boundary conditions 
         void SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCondition>& ess_bcs, 
                                                 mfem::BlockVector& b, mfem::BlockVector& x);
-        
-        // Evaluate the and apply spatially dependent essential boundary condition function multiplied by
-        // factor at bc_vdofs within the solution vector x
-        void EvalEssentialBoundaryConditionFunc(const EssentialBoundaryCondition& bc, const mfem::Array<int>& bc_vdofs, 
-                                                mfem::BlockVector& x, const double factor = 1.) const;
 
-        // Get the applied essential boundary conditions
-        [[nodiscard]] const std::vector<EssentialBoundaryCondition>& GetEssentialBoundaryConditions() const;
+        // Set the traction boundary conditions
+        void SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondition>& tr_bcs);
 
-        // Get the finite element spaces 
-        [[nodiscard]] const mfem::Array<mfem::FiniteElementSpace*>& GetFiniteElementSpaces() const {return fes;}
+        // Update the essential boundary conditions
+        void UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVector& x) const;
+
+        // Update the coefficients that define the boundary conditions in the FDMicromorphicTractionIntegrator
+        void UpdateTractionBoundaryConditions(const double factor) const;
 };
 
 #endif 

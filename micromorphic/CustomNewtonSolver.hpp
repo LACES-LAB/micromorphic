@@ -8,7 +8,7 @@ class CustomNewtonSolver : public mfem::NewtonSolver
 {
     private:
 
-        mutable mfem::real_t scaling_factor_ = 1.;
+        mutable mfem::real_t scaling_factor_ = 1.; // Used for damping Newton updates
 
     public:
 
@@ -22,8 +22,8 @@ class CustomNewtonSolver : public mfem::NewtonSolver
         [[nodiscard]] mfem::real_t ComputeScalingFactor(const mfem::Vector& x, const mfem::Vector& b) const override 
         {return scaling_factor_;}
         
-        // Similar to NewtonSolver::Mult but does not abort for infinite norm and always 
-        // uses x as the initial guess
+        // Similar to NewtonSolver::Mult but does not abort for infinite norm,
+        // always uses x as the initial guess, and damps update if Newton overshoots
         void Mult(const mfem::Vector& b, mfem::Vector& x) const override;
 
         // Applies displacement steps (for non-zero essential boundary conditions) to improve convergence

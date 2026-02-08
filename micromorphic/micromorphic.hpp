@@ -7,6 +7,6 @@
 #include "GlobalStaticCondensation.hpp"
 #include "CustomBlockNonlinearForm.hpp"
 #include "CustomNewtonSolver.hpp"
-#include "EssentialBoundaryCondition.hpp"
+#include "BoundaryCondition.hpp"
 
 #endif
