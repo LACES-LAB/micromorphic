@@ -7,13 +7,16 @@ from MicromorphicSingleInclusionFD import ResultDirectory, LengthScales, batch
 # Fit data out to FitFactor*LengthScale
 FitFactor = 4.
 
+# Which batch to pull data from
+b = batch[4]
+
 # Mesh data
 nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 r = af.ConvertNodesToPolarCoordinates(nodes)[:,0]
 
 RadialDisplacements, C = [], []
 for i in range(0,len(LengthScales)):
-    filename = ResultDirectory + "FD_micromorphic_result_" + str(int(batch*len(LengthScales)+i)) + ".vtk"
+    filename = ResultDirectory + "FD_micromorphic_result_" + str(int(b*len(LengthScales)+i)) + ".vtk"
     u = af.GetArray(filename, "u")
     u_r = np.abs(af.GetRadialProjection(nodes,u))
     RadialDisplacements.append(u_r)

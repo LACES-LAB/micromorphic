@@ -281,6 +281,7 @@ int main(int argc, char *argv[])
     auto end_fe = std::chrono::system_clock::now(); // End the finite element solve timer 
     std::chrono::duration<double> elapsed_fe_time = end_fe - start_fe;
 
+    /*
     if (ResultDirectory == "../results/Timing/")
     {
         if (II == 0)
@@ -297,65 +298,68 @@ int main(int argc, char *argv[])
             File.close();
         }
     }
-    else if (ResultDirectory == "../results/SizeEffects/")
+    else if (ResultDirectory == "../results/UniaxialExtension/")
     {
-        if (BoundaryConditionType == 0)
-        {  
-            // Determine the average edge displacement
-            u_space.GetEssentialTrueDofs(RightEdge, RightEdgeDirichletBCDOFs, 0);
-            double EdgeDisplacementSum = 0.;
-            for (unsigned int jj=0; jj<RightEdgeDirichletBCDOFs.Size(); jj++)
-            {
-                EdgeDisplacementSum += u[RightEdgeDirichletBCDOFs[jj]];
-            }
-            double AverageEdgeDisplacement = EdgeDisplacementSum / (double)(RightEdgeDirichletBCDOFs.Size());
+    */
 
-            // Write or append the average edge displacement to file
-            if (II == 0)
-            {
-                std::ofstream File(ResultDirectory + "u_micromorphic.txt");
-                File << "# Edge displacement for an equivalent force boundary condition.\n";
-                File << AverageEdgeDisplacement << "\n";
-                File.close();
-            }
-            else
-            {
-                std::ofstream File(ResultDirectory + "u_micromorphic.txt", std::ios::app);
-                File << AverageEdgeDisplacement << "\n";
-                File.close();
-            }
-        }
-        else if (BoundaryConditionType == 1)
+    if (BoundaryConditionType == 0)
+    {  
+        // Determine the average edge displacement
+        u_space.GetEssentialTrueDofs(RightEdge, RightEdgeDirichletBCDOFs, 0);
+        double EdgeDisplacementSum = 0.;
+        for (unsigned int jj=0; jj<RightEdgeDirichletBCDOFs.Size(); jj++)
         {
-            mfem::GridFunction f(&u_space);
-            f = 0.;
-            A.GetBlock(0,0).AddMult(u, f);
-            A.GetBlock(0,1).AddMult(phi, f);
+            EdgeDisplacementSum += u[RightEdgeDirichletBCDOFs[jj]];
+        }
+        double AverageEdgeDisplacement = EdgeDisplacementSum / (double)(RightEdgeDirichletBCDOFs.Size());
 
-            // Get total edge force
-            u_space.GetEssentialTrueDofs(RightEdge, RightEdgeDirichletBCDOFs, 0);
-            double TotalForce = 0.;
-            for (unsigned int jj=0; jj<RightEdgeDirichletBCDOFs.Size(); jj++)
-            {
-                TotalForce += f[RightEdgeDirichletBCDOFs[jj]];
-            }
-
-            // Write or append total edge force to file
-            if (II == 0)
-            {
-                std::ofstream File(ResultDirectory + "f_micromorphic.txt");
-                File << "# Edge reaction force for an equivalent displacement boundary condition.\n";
-                File << TotalForce << "\n";
-                File.close();
-            }
-            else
-            {
-                std::ofstream File(ResultDirectory + "f_micromorphic.txt", std::ios::app);
-                File << TotalForce << "\n";
-                File.close();
-            }
+        // Write or append the average edge displacement to file
+        if (II == 0)
+        {
+            std::ofstream File(ResultDirectory + "u_micromorphic.txt");
+            File << "# Edge displacement for an equivalent force boundary condition.\n";
+            File << AverageEdgeDisplacement << "\n";
+            File.close();
+        }
+        else
+        {
+            std::ofstream File(ResultDirectory + "u_micromorphic.txt", std::ios::app);
+            File << AverageEdgeDisplacement << "\n";
+            File.close();
         }
     }
+    else if (BoundaryConditionType == 1)
+    {
+        mfem::GridFunction f(&u_space);
+        f = 0.;
+        A.GetBlock(0,0).AddMult(u, f);
+        A.GetBlock(0,1).AddMult(phi, f);
+
+        // Get total edge force
+        u_space.GetEssentialTrueDofs(RightEdge, RightEdgeDirichletBCDOFs, 0);
+        double TotalForce = 0.;
+        for (unsigned int jj=0; jj<RightEdgeDirichletBCDOFs.Size(); jj++)
+        {
+            TotalForce += f[RightEdgeDirichletBCDOFs[jj]];
+        }
+
+        // Write or append total edge force to file
+        if (II == 0)
+        {
+            std::ofstream File(ResultDirectory + "f_micromorphic.txt");
+            File << "# Edge reaction force for an equivalent displacement boundary condition.\n";
+            File << TotalForce << "\n";
+            File.close();
+        }
+        else
+        {
+            std::ofstream File(ResultDirectory + "f_micromorphic.txt", std::ios::app);
+            File << TotalForce << "\n";
+            File.close();
+        }
+    }
+    
+    //}
 
     return 0;
 }

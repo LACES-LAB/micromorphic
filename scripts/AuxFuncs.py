@@ -190,8 +190,7 @@ def PopulateListFromFile(filename):
 def ComputeEquivalentModulus(E0, NumElements, DistributionFunction, DomainLength=1.):
     """Compute the equivalent modulus over a 1D domain."""
     ReciprocalSum = 0.
-    for ii in range(0,NumElements):
-        x = (DomainLength/(2.*NumElements)) + DomainLength*(ii/NumElements)
-        ElementStiffness = E0*NumElements
-        ReciprocalSum += 1./(ElementStiffness * DistributionFunction(x))
+    for i in range(0,NumElements):
+        x = (DomainLength/NumElements)*(float(i) + 1./2.) # x at element midpoint
+        ReciprocalSum += 1./(E0*NumElements * DistributionFunction(x))
     return 1./ReciprocalSum

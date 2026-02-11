@@ -3,7 +3,7 @@ import AuxFuncs as af
 from UnitSquareMesh import NumberOfElements
 from time import sleep
 
-ResultDirectory = "../results/Timing/"
+ResultDirectory = "../results/UniaxialExtension/"
 Executable = "../build/MicromorphicUniaxialExtensionPA" # Switch between global and PA
 E = 1e6
 nu = 0.05

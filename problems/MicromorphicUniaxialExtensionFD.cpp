@@ -3,42 +3,48 @@
 #include <string>
 #include <fstream>
 
-double u_x_right(double x, double y, double z) {return 0.6;}
-
-double u_y(double x, double y, double z) {return 0.;} //-u_x_right(x, y, z)/4.*(y-0.5);}
-
-double phi_xx(double x, double y, double z) {return 0.;} //u_x_right(x, y, z);}
-
-double phi_yy(double x, double y, double z) {return 0.;} //-u_x_right(x, y, z)/4.;}
-
 int main(int argc, char** argv)
 {
-    double ls = 0.01;
-    auto lambda = mfem::ConstantCoefficient(8e6);
-    auto mu = mfem::ConstantCoefficient(2e6);
-    auto eta = mfem::ConstantCoefficient(8e6);
-    auto nu = mfem::ConstantCoefficient(0.);
-    auto kappa = mfem::ConstantCoefficient(2e6);
-    auto tau = mfem::ConstantCoefficient(0.);
-    auto sigma = mfem::ConstantCoefficient(0.);
-    auto tau1 = mfem::ConstantCoefficient(0.);
-    auto tau2 = mfem::ConstantCoefficient(0.);
-    auto tau3 = mfem::ConstantCoefficient(8e6*std::pow(ls,2));
-    auto tau4 = mfem::ConstantCoefficient(0.);
-    auto tau5 = mfem::ConstantCoefficient(0.);
-    auto tau6 = mfem::ConstantCoefficient(0.);
-    auto tau7 = mfem::ConstantCoefficient(2e6*std::pow(ls,2));
-    auto tau8 = mfem::ConstantCoefficient(0.);
-    auto tau9 = mfem::ConstantCoefficient(0.);
-    auto tau10 = mfem::ConstantCoefficient(0.);
-    auto tau11 = mfem::ConstantCoefficient(0.);
+    // Material Parameters
+    double lambda, mu, eta, nu, kappa, tau, sigma;
+    double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
+    
+    // Displacement boundary condition for right edge
+    double u_right = 0.;
+    
+    // I/O parameters
+    std::string MeshFile, ResultFile;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
-                                    tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+    mfem::OptionsParser args(argc, argv);
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
+    args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
+    args.AddOption(&mu, "-mu", "--mu", "mu");
+    args.AddOption(&eta, "-eta", "--eta", "eta");
+    args.AddOption(&nu, "-nu", "--nu", "nu");
+    args.AddOption(&kappa, "-kappa", "--kappa", "kappa");
+    args.AddOption(&tau, "-tau", "--tau", "tau");
+    args.AddOption(&sigma, "-sigma", "--sigma", "sigma");
+    args.AddOption(&tau1, "-tau1", "--tau1", "tau1");
+    args.AddOption(&tau2, "-tau2", "--tau2", "tau2");
+    args.AddOption(&tau3, "-tau3", "--tau3", "tau3");
+    args.AddOption(&tau4, "-tau4", "--tau4", "tau4");
+    args.AddOption(&tau5, "-tau5", "--tau5", "tau5");
+    args.AddOption(&tau6, "-tau6", "--tau6", "tau6");
+    args.AddOption(&tau7, "-tau7", "--tau7", "tau7");
+    args.AddOption(&tau8, "-tau8", "--tau8", "tau8");
+    args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
+    args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
+    args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
+    args.AddOption(&u_right, "-u", "--Displacement", "Displacement");
+    args.Parse();
+    if (!args.Good())
+    {
+       args.PrintUsage(std::cout);
+       return 1;
+    }
 
-    std::string mesh_file = "../meshes/UnitSquare_8.msh";       
-    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -67,19 +73,47 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
+    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
+    auto mu_coeff = mfem::ConstantCoefficient(mu);
+    auto eta_coeff = mfem::ConstantCoefficient(eta);
+    auto nu_coeff = mfem::ConstantCoefficient(nu);
+    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
+    auto tau_coeff = mfem::ConstantCoefficient(tau);
+    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
+    auto tau1_coeff = mfem::ConstantCoefficient(tau1);
+    auto tau2_coeff = mfem::ConstantCoefficient(tau2);
+    auto tau3_coeff = mfem::ConstantCoefficient(tau3);
+    auto tau4_coeff = mfem::ConstantCoefficient(tau4);
+    auto tau5_coeff = mfem::ConstantCoefficient(tau5);
+    auto tau6_coeff = mfem::ConstantCoefficient(tau6);
+    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
+    auto tau8_coeff = mfem::ConstantCoefficient(tau8);
+    auto tau9_coeff = mfem::ConstantCoefficient(tau9);
+    auto tau10_coeff = mfem::ConstantCoefficient(tau10);
+    auto tau11_coeff = mfem::ConstantCoefficient(tau11);
+
+    MicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProperties(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
+                                    tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
+                                    tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
+                                    tau_coeff, tau10_coeff, tau11_coeff);
+
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, &u_x_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, &u_y));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 1, &u_y));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, &phi_xx));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, 0.));
+
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, &phi_yy));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, &phi_xx));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
+
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 1, 0.));
+
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, &phi_yy));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
@@ -89,20 +123,32 @@ int main(int argc, char** argv)
     cns.SetOperator(B);
     cns.SetRelTol(1e-10);
     cns.SetAbsTol(1e-6);
-    cns.SetMaxIter(40);
-    cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(60, b, x);
+    cns.SetMaxIter(100);
+    cns.SetPrintLevel(1);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(u_right/0.01), b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    std::string filename = "../results/UniaxialExtension/FD_micromorphic_result.vtk";
-    std::ofstream file(filename);
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    mfem::GridFunction E(&dg_space);
+    CalcGreenLagrangeStrain(u, E);
+
+    mfem::GridFunction Eps(&dg_space);
+    CalcEringenFDCoupleStrain(u, phi, Eps);
+
+    mfem::GridFunction s(&dg_space);
+    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, s);
+
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    s.SaveVTK(file, "s", 0);
     file.close();
     
     return 0;

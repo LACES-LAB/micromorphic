@@ -8,18 +8,16 @@ meshes/*
 # All results files
 results/Plots/*
 !results/Plots/.gitkeep
-results/SingleInclusion/*
-!results/SingleInclusion/.gitkeep
 results/Crack/*
 !results/Crack/.gitkeep
-results/Timing/*
-!results/Timing/.gitkeep
-results/SizeEffects/*
-!results/SizeEffects/.gitkeep
-results/Sensitivities/*
-!results/Sensitivities/.gitkeep
+results/SingleInclusion/*
+!results/SingleInclusion/.gitkeep
 results/DoubleInclusion/*
 !results/DoubleInclusion/.gitkeep
+results/UniaxialExtension/*
+!results/UniaxialExtension/.gitkeep
+results/SizeEffects/*
+!results/SizeEffects/.gitkeep
 
 # All python caches
 *__pycache__*

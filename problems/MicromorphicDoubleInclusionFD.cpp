@@ -68,13 +68,11 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // I/O parameters
-    std::string MeshFile, ResultDirectory;
-    int II = 0;
+    std::string MeshFile, ResultFile;
 
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
-    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "ResultFile");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -95,7 +93,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion Radius");
     args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial Displacement");
-    args.AddOption(&inc_spacing, "-inc_spacing", "--InclusionSpacing", "Inclusion Spacing");
+    args.AddOption(&inc_spacing, "-inc_sp", "--InclusionSpacing", "Inclusion Spacing");
     args.Parse();
     if (!args.Good())
     {
@@ -199,8 +197,7 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_space);
     CalcGreenLagrangeStrain(u, E);
 
-    std::string filename = ResultDirectory + "FD_micromorphic_result_" + std::to_string(II) + ".vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

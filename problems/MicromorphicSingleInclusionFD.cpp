@@ -4,6 +4,7 @@
 #include "micromorphic.hpp"
 #include <cmath>
 
+// Inclusion radius and radial displacement 
 double r_inc, u_r;
 
 double u_x(double x, double y, double z) {return u_r*x/r_inc;}
@@ -39,13 +40,11 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // I/O parameters
-    std::string MeshFile, ResultDirectory;
-    int II = 0;
+    std::string MeshFile, ResultFile;
 
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
-    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -153,16 +152,15 @@ int main(int argc, char** argv)
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(16, b, x);
 
-    mfem::GridFunction u;//, phi;
+    mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
-    //phi.MakeRef(&phi_space, x.GetBlock(1), 0);
+    phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    std::string filename = ResultDirectory + "FD_micromorphic_result_" + std::to_string(II) + ".vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
-    //phi.SaveVTK(file, "phi", 0);
+    phi.SaveVTK(file, "phi", 0);
     file.close();
     
     return 0;

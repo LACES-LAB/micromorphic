@@ -14,8 +14,7 @@ def main():
 
     CommandLineInput = [Executable]
     CommandLineInput.extend(["--MeshFile", MeshFile])
-    CommandLineInput.extend(["--ResultDirectory", ResultDirectory])
-    CommandLineInput.extend(["--index", " "])
+    CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])
     CommandLineInput.extend(["-mu", str(mu)])
     CommandLineInput.extend(["-eta", str(Lambda)])
@@ -40,9 +39,9 @@ def main():
 
     processes = []
     for i in range(0,len(LengthScales)):
-        CommandLineInput[6] = str(i)
-        CommandLineInput[26] = str(Lambda*LengthScales[i]**2)
-        CommandLineInput[34] = str(mu*LengthScales[i]**2)
+        CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
+        CommandLineInput[24] = str(Lambda*LengthScales[i]**2)
+        CommandLineInput[32] = str(mu*LengthScales[i]**2)
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

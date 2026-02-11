@@ -33,6 +33,9 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MicromorphicDoubleInclusionFD MicromorphicDoubleInclusionFD.cpp)
     target_link_libraries(MicromorphicDoubleInclusionFD PUBLIC mfem micromorphic)
 
+    add_executable(MicromorphicSizeEffectsFD MicromorphicSizeEffectsFD.cpp)
+    target_link_libraries(MicromorphicSizeEffectsFD PUBLIC mfem micromorphic)
+
 else()
 
     find_package(CUDAToolkit REQUIRED)
