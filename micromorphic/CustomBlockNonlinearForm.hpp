@@ -23,16 +23,18 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         // Flag to determine whether to append to ess_tdofs
         bool ess_tdofs_set_ = false;
 
-        // Evaluate the and apply spatially dependent essential boundary condition function multiplied by
-        // factor at bc_vdofs within the solution vector x
+        // Evaluate the and apply spatially dependent essential boundary condition function
+        // multiplied by factor at bc_vdofs within the solution vector x
         void ApplyFuncEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
                                                     const mfem::Array<int>& bc_vdofs, 
-                                                    mfem::BlockVector& x, const double factor = 1.) const;
+                                                    mfem::BlockVector& x, 
+                                                    const double factor = 1.) const;
         
-        // Evaluate an essential boundary condition defined at a point 
+        // Apply an essential boundary condition defined at a point 
         // Returns the VDof of the applied boundary essential boundary condition
         const int ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
-                                                        mfem::BlockVector& x, const double factor = 1.) const;
+                                                        mfem::BlockVector& x, 
+                                                        const double factor = 1.) const;
 
     public:
         
@@ -51,7 +53,8 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         // Update the essential boundary conditions
         void UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVector& x) const;
 
-        // Update the coefficients that define the boundary conditions in the FDMicromorphicTractionIntegrator
+        // Update the coefficients that define the boundary conditions 
+        // in the FDMicromorphicTractionIntegrator
         void UpdateTractionBoundaryConditions(const double factor) const;
 };
 

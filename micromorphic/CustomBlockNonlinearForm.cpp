@@ -288,47 +288,49 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
 
 void CBNF::UpdateTractionBoundaryConditions(const double factor) const
 {
-    MFEM_VERIFY(tr_bcs_ != nullptr, "Must set traction boundary conditions before updating.");
-    MFEM_VERIFY(bnfi.Size(), "Boundary integrator must be added to set traction BCs.");
-
-    const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
-    auto* fdmti = dynamic_cast<FDMicromorphicTractionIntegrator*>(bnfi[0]);
-    mfem::Vector trac_comp(n_attrs);
-    mfem::VectorArrayCoefficient* tractions;
-
-    for (int i=0; i<fes.Size(); i++)
+    if (tr_bcs_)
     {
-        // Check which type of tractions are applied
-        bool in_fespace = false;
-        for (int j=0; j<tr_bcs_->size(); j++)
-        {
-            if ((*tr_bcs_)[j].GetFiniteElementSpace() == i)
-            {
-                in_fespace = true; 
-                break;
-            }
-        }
+        MFEM_VERIFY(bnfi.Size(), "Boundary integrator must be added to set traction BCs.");
 
-        if (in_fespace)
+        const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
+        auto* fdmti = dynamic_cast<FDMicromorphicTractionIntegrator*>(bnfi[0]);
+        mfem::Vector trac_comp(n_attrs);
+        mfem::VectorArrayCoefficient* tractions;
+
+        for (int i=0; i<fes.Size(); i++)
         {
-            int vdim = fes[i]->GetVDim();
-            tractions = new mfem::VectorArrayCoefficient(vdim);
-            for (int c=0; c<vdim; c++)
+            // Check which type of tractions are applied
+            bool in_fespace = false;
+            for (int j=0; j<tr_bcs_->size(); j++)
             {
-                trac_comp = 0.;
-                for (int j=0; j<(*tr_bcs_).size(); j++)
+                if ((*tr_bcs_)[j].GetFiniteElementSpace() == i)
                 {
-                    MFEM_VERIFY((*tr_bcs_)[j].GetFiniteElementSpace() < fes.Size(), 
-                                "Unrecognized finite element space in traction boundary condition.");
-
-                    if (((*tr_bcs_)[j].GetFiniteElementSpace() == i) && ((*tr_bcs_)[j].GetComponent() == c))
-                    {
-                        trac_comp[(*tr_bcs_)[j].GetBoundaryAttribute()] = factor*(*tr_bcs_)[j].GetValue();
-                    }
+                    in_fespace = true; 
+                    break;
                 }
-                tractions->Set(c, new mfem::PWConstCoefficient(trac_comp));
             }
-            fdmti->SetTractionCoefficient(tractions, i, true);
+
+            if (in_fespace)
+            {
+                int vdim = fes[i]->GetVDim();
+                tractions = new mfem::VectorArrayCoefficient(vdim);
+                for (int c=0; c<vdim; c++)
+                {
+                    trac_comp = 0.;
+                    for (int j=0; j<(*tr_bcs_).size(); j++)
+                    {
+                        MFEM_VERIFY((*tr_bcs_)[j].GetFiniteElementSpace() < fes.Size(), 
+                                    "Unrecognized finite element space in traction boundary condition.");
+
+                        if (((*tr_bcs_)[j].GetFiniteElementSpace() == i) && ((*tr_bcs_)[j].GetComponent() == c))
+                        {
+                            trac_comp[(*tr_bcs_)[j].GetBoundaryAttribute()] = factor*(*tr_bcs_)[j].GetValue();
+                        }
+                    }
+                    tractions->Set(c, new mfem::PWConstCoefficient(trac_comp));
+                }
+                fdmti->SetTractionCoefficient(tractions, i, true);
+            }
         }
     }
 }

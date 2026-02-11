@@ -84,7 +84,7 @@ void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem
         converged = false;
         double factor = (i+1.)/static_cast<double>(steps);
         cbnf->UpdateEssentialBoundaryConditions(factor, x);
-        cbnf->UpdateTractionBoundaryConditions(factor);
+        cbnf->UpdateTractionBoundaryConditions(factor); // Does nothing if no traction boundary conditions are set
         Mult(b, x);
         
         if (!converged) 
