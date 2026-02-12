@@ -188,9 +188,18 @@ def PopulateListFromFile(filename):
     return list
 
 def ComputeEquivalentModulus(E0, NumElements, DistributionFunction, DomainLength=1.):
-    """Compute the equivalent modulus over a 1D domain."""
+    """Compute the equivalent modulus for gradient material over a 1D domain."""
     ReciprocalSum = 0.
     for i in range(0,NumElements):
         x = (DomainLength/NumElements)*(float(i) + 1./2.) # x at element midpoint
         ReciprocalSum += 1./(E0*NumElements * DistributionFunction(x))
-    return 1./ReciprocalSum
+    return (1./ReciprocalSum)
+
+def GetSquareRightEdgeTraction(nodes, s0, edge_x=1.):
+    trac_sum = 0.
+    trac_count = 0
+    for i in range(0,nodes.shape[0]):
+        if abs(nodes[i,0] - edge_x) < 1e-8:
+            trac_sum += s0[i] 
+            trac_count += 1
+    return (trac_sum/trac_count)

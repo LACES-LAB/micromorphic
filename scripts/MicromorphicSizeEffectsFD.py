@@ -37,9 +37,11 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
+    CommandLineInput.extend(["-u", str(u_eq)])
     CommandLineInput.extend(["-f", str(f_eq)])
-
+    
     # Equivalent force runs
+    CommandLineInput.extend(["-b", "0"])
     processes = []
     for i in range(0, len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
@@ -52,8 +54,8 @@ def main():
         assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
 
     # Equivalent displacement runs
+    CommandLineInput[46] = "1"
     processes = []
-    CommandLineInput[41:43] = ["-u", str(u_eq)]
     for i in range(0, len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(LengthScales)) + ".vtk")
         CommandLineInput[32] = str(mu*LengthScales[i]**2)

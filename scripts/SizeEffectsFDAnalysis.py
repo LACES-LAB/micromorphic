@@ -3,6 +3,8 @@ import AuxFuncs as af
 from MicromorphicSizeEffectsFD import u_eq, f_eq, E
 from MicromorphicSizeEffectsFD import SizeRatios, ResultDirectory
 
+nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
+
 Reuss_bound_data = []
 # Compute ratio of displacement to equivalent for applied force BC
 for i in range(0, len(SizeRatios)):
@@ -14,7 +16,8 @@ Voigt_bound_data = []
 # Compute ratio of force to equivalent for applied displacement BC
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(SizeRatios)) + ".vtk")
-    f_sim = max(af.GetArray(FileName, "s0"))
+    s0 = af.GetArray(FileName, "s0")
+    f_sim = af.GetSquareRightEdgeTraction(nodes, s0)
     Voigt_bound_data.append((f_sim/(1.+u_eq)/(u_eq + (u_eq**2)/2.))/(2.*E))
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds

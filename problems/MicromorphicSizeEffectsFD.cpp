@@ -11,6 +11,7 @@ int main(int argc, char** argv)
     
     // Boundary conditions for outer edge
     double u_bdr = 0., f_bdr = 0.;
+    int bc_type;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -38,6 +39,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&u_bdr, "-u", "--Displacement", "Displacement");
     args.AddOption(&f_bdr, "-f", "--Force", "Force");
+    args.AddOption(&bc_type, "-b", "--BCType", "Boundary condition type");
     args.Parse();
     if (!args.Good())
     {
@@ -106,14 +108,21 @@ int main(int argc, char** argv)
     
     // Zero micro displacement at the center point
     mfem::Vector center({0.5, 0.5});
-    ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 0, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 0, -6.*u_bdr));
     ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 1, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 3, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 3, -6.*u_bdr));
 
     std::vector<TractionBoundaryCondition> tr_bcs;
 
-    if (u_bdr != 0. && f_bdr == 0.)
+    if (bc_type == 0)
+    {
+        tr_bcs.emplace_back(TractionBoundaryCondition(0, 0, 1, -f_bdr)); // Bottom edge has downward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, 0, f_bdr)); // Right edge has rightward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, 1, f_bdr)); // Top edge has upward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, 0, -f_bdr)); // Left edge has leftward force 
+    }
+    else if (bc_type == 1)
     {
         ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 1, -u_bdr)); // Bottom edge is displaced downwards
         ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_bdr)); // Right edge is displaced rightwards 
@@ -124,28 +133,20 @@ int main(int argc, char** argv)
         ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 0, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 1, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 2, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, 0.));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 1, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 2, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 3, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, 0.));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 3, 0.));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
         ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, 0.));
     }
-    else if (u_bdr == 0. && f_bdr != 0.)
-    {
-        tr_bcs.emplace_back(TractionBoundaryCondition(0, 0, 1, -f_bdr)); // Bottom edge has downward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, 0, f_bdr)); // Right edge has rightward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, 1, f_bdr)); // Top edge has upward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, 0, -f_bdr)); // Left edge has leftward force 
-    }
-    else {MFEM_ABORT("Force and displacement boundary conditions applied.");}
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
@@ -156,7 +157,7 @@ int main(int argc, char** argv)
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
     cns.SetRelTol(1e-10);
-    cns.SetAbsTol(1e-6);
+    cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
     cns.Mult(b,x);
