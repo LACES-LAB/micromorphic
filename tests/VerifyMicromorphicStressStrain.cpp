@@ -283,8 +283,8 @@ TEST_CASE("Mindlin Cauchy Stress")
     double g1_c = g1.constant;
     double g2_c = g2.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     double delta = 0.01;
@@ -326,8 +326,8 @@ TEST_CASE("Mindlin Couple Stress")
     double g1_c = g1.constant;
     double g2_c = g2.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     double delta = 0.01;
@@ -375,8 +375,8 @@ TEST_CASE("Mindlin Micro Stress")
     double A14_c = A14.constant;
     double A15_c = A15.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
     double dphi= 0.02;
     mfem::GridFunction K(&dg_space);
@@ -509,8 +509,8 @@ TEST_CASE("Eringen Unsymmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.01;
@@ -559,8 +559,8 @@ TEST_CASE("Eringen Symmetric Couple Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.01;
@@ -613,8 +613,8 @@ TEST_CASE("Eringen Micro Stress")
     double tau10_c = tau10.constant;
     double tau11_c = tau11.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
     
     double dphi = 0.02;
@@ -763,8 +763,8 @@ TEST_CASE("Eringen Finite Deformation Unsymmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -820,8 +820,8 @@ TEST_CASE("Eringen Finite Deformation Symmetric Couple Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -884,8 +884,8 @@ TEST_CASE("Eringen Finite Deformation Micro Stress")
     double tau10_c = tau10.constant;
     double tau11_c = tau11.constant;
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;

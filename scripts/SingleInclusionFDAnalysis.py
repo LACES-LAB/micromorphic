@@ -27,6 +27,16 @@ fig1 = plt.figure()
 if fig1:
     for i in range(0,len(LengthScales)):
         plt.scatter(r/InclusionRadius, RadialDisplacements[i]/InclusionRadius, s=2)
+    
+    x3_start = 1e1
+    x3_end = 10.*x3_start
+    y3_start = 3e-3
+    y3_end = 10.*y3_start
+    plt.plot([x3_start, x3_start], [y3_start, y3_end], color="black", linewidth=af.LineWidth)
+    plt.plot([x3_start, x3_end], [y3_start, y3_start], color="black", linewidth=af.LineWidth)
+    plt.plot([x3_start, x3_end], [y3_end, y3_start], color="black", linewidth=af.LineWidth)
+    plt.text(x3_start*1.3, y3_start*1.6, "-1.0", fontsize=20)
+    
     plt.xscale("log")
     plt.xlabel(r"$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)

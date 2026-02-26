@@ -14,23 +14,26 @@ double u_y(double x, double y, double z) {return u_r*y/r_inc;}
 // phi functions are solution to zero couple strain at the boundary 
 double phi_xx(double x, double y, double z) 
 {
-    double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
-    phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    return phi_xx;
+    //double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    //phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_xx;
+    return u_r * (1./r_inc - std::pow(x, 2) / std::pow(r_inc, 3));
 }
 
 double phi_xy(double x, double y, double z) 
 {
-    double phi_xy = r_inc*u_r*x*y;
-    phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    return phi_xy;
+    //double phi_xy = r_inc*u_r*x*y;
+    //phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_xy;
+    return u_r * -(x * y / std::pow(r_inc, 3));
 }
 
 double phi_yy(double x, double y, double z) 
 {
-    double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
-    phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    return phi_yy;
+    //double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    //phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_yy;
+    return u_r * (1./r_inc - std::pow(y, 2) / std::pow(r_inc, 3));
 }
 
 int main(int argc, char** argv)
@@ -91,11 +94,11 @@ int main(int argc, char** argv)
     auto tau10_coeff = mfem::ConstantCoefficient(tau10);
     auto tau11_coeff = mfem::ConstantCoefficient(tau11);
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
-                                    tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
-                                    tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                    tau_coeff, tau10_coeff, tau11_coeff);
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
+                                tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
+                                tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
+                                tau_coeff, tau10_coeff, tau11_coeff);
 
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
@@ -141,7 +144,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();

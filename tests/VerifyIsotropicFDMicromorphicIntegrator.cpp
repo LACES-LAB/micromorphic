@@ -10,8 +10,8 @@
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -56,10 +56,10 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);
-    std::uniform_real_distribution<> dist(-0.1, 0.1); // Random solution 10% off
+    std::uniform_real_distribution<> dist(0.9, 1.1); // Random solution 10% off
     
-    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
-    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*dist(gen);}
+    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*dist(gen);}
 
     mfem::Array<int> ess_bdr_u(mesh.bdr_attributes.Max());
     ess_bdr_u = 1;
@@ -84,7 +84,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -101,8 +101,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -146,11 +146,11 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     x.SyncFromBlocks();
 
     // Create the initial guess based on the perturbed exact solution
-    std::mt19937 gen(2024);
-    std::uniform_real_distribution<> dist(-0.1, 0.1); // Random solution 10% off
+    std::mt19937 gen(2025);
+    std::uniform_real_distribution<> dist(0.9, 1.1); // Random solution 10% off
     
-    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*(1.+dist(gen));}
-    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*(1.+dist(gen));}
+    for (int i=0; i<u_exact.Size(); i++) {x.GetBlock(0)[i] = u_exact[i]*dist(gen);}
+    for (int j=0; j<phi_exact.Size(); j++) {x.GetBlock(1)[j] = phi_exact[j]*dist(gen);}
 
     mfem::Array<int> ess_bdr_u(mesh.bdr_attributes.Max());
     ess_bdr_u = 1;
@@ -175,7 +175,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -190,13 +190,14 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Gradient Matrix Finite-Difference Verification")
+TEST_CASE("Isotropic 2-D Gradient Matrix Finite-Difference Verification")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
-    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";      
+    // Use micro quad to avoid integration error
+    std::string MeshFile = "../../tests/meshes/SingleMicroQuad.msh";      
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -232,7 +233,7 @@ TEST_CASE("Gradient Matrix Finite-Difference Verification")
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     mfem::Operator& grad = B.GetGradient(x); // Gradient from analytical method
@@ -257,18 +258,19 @@ TEST_CASE("Gradient Matrix Finite-Difference Verification")
     mfem::DenseMatrix dense_grad;
     sparse_grad.ToDenseMatrix(dense_grad);
 
-    double error, max_error = 0.;
-    mfem::Array<int> idxs(2);
-
+    double error, max_error = 0., max_error_mat_entry;
     for (int i=0; i<fd_grad.Height(); i++)
     {
         for (int j=0; j<fd_grad.Width(); j++)
         {
             error = std::abs(dense_grad(i,j) - fd_grad(i,j));
-            if (error > max_error) {max_error = error;}
+            if (error > max_error) 
+            {
+                max_error = error;
+                max_error_mat_entry = std::abs(fd_grad(i,j));
+            }
         }
     }
 
-    // 1e-3 tolerance corresponds to less than 1e-11 change in residual
-    REQUIRE_THAT(max_error, Catch::Matchers::WithinAbs(0., 1e-3));
+    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-5));
 }

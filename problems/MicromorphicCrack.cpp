@@ -65,11 +65,11 @@ int main(int argc, char *argv[])
     auto A14_coeff = mfem::ConstantCoefficient(A14);
     auto A15_coeff = mfem::ConstantCoefficient(A15);
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda_coeff, mu_coeff, b1_coeff, b2_coeff, b3_coeff,
-                                    g1_coeff, g2_coeff, A1_coeff, A2_coeff, A3_coeff,
-                                    A4_coeff, A5_coeff, A8_coeff, A10_coeff, A11_coeff,
-                                    A13_coeff, A14_coeff, A15_coeff);
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda_coeff, mu_coeff, b1_coeff, b2_coeff, b3_coeff,
+                                g1_coeff, g2_coeff, A1_coeff, A2_coeff, A3_coeff,
+                                A4_coeff, A5_coeff, A8_coeff, A10_coeff, A11_coeff,
+                                A13_coeff, A14_coeff, A15_coeff);
 
     auto mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.SpaceDimension();

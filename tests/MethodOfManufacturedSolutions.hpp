@@ -43,15 +43,15 @@ void ComputeExactDisplacements(mfem::GridFunction& u_exact);
 void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact);
 
 // Manufacture the right-hand-side f_i vector with the expression to obtain the manufactured solution fields
-void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
+void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& b);
 
 // Manufacture the right-hand-side M_ij vector with the expression to obtain the manufactured solution fields
-void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicMaterial& MicroMat, mfem::Vector& b);
+void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& b);
 
 // Compute the BLM residual in the undeformed configuration for the 2-D manufactured solution
 void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
+                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
 
 // Compute the BAM residual in the undeformed configuration for the 2-D manufactured solution
 void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
+                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);

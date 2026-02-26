@@ -12,8 +12,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -57,8 +57,8 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -106,8 +106,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -155,8 +155,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -200,8 +200,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -245,8 +245,8 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -293,8 +293,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -342,8 +342,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3D")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -387,8 +387,8 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -524,8 +524,8 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
 {
     mfem::Device device("cpu");
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";

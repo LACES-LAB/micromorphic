@@ -20,10 +20,10 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
     private:
 
         // Houses the micromorphic material properties 
-        MicromorphicMaterial* material_;
+        IsotropicMicromorphicMaterial* material_;
 
-        // Formulation used
-        Formulation form_;
+        // Material description (formulation)
+        MaterialDescription mat_des_;
         
         // Block of the matrix 
         Block block_;
@@ -95,7 +95,7 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
 
     public:
 
-        MicromorphicIntegrator(MicromorphicMaterial& material, Block block);
+        MicromorphicIntegrator(IsotropicMicromorphicMaterial& material, Block block);
 
         // Assemble the micromorphic element matrix for a given BilinearForm
         void AssembleElementMatrix(const mfem::FiniteElement& el,mfem::ElementTransformation& Tr, 
@@ -118,9 +118,9 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
         void AssembleDiagonalPA(mfem::Vector& diag);
 };
 
-class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegrator
+class IsotropicFDMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegrator
 {
-    private:
+    protected:
         
         // Houses the micromorphic material properties (Eringen's formulation only)
         MicromorphicMaterial* material_;
@@ -137,39 +137,40 @@ class FiniteDeformationMicromorphicIntegrator : public mfem::BlockNonlinearFormI
         double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_;
         double tau7_, tau8_, tau9_, tau10_, tau11_;
 
-        void ComputeFiniteDeformationBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::Vector& elresvec);
+        void ComputeFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    mfem::Vector& elresvec);
 
-        void ComputeFiniteDeformationBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    const mfem::Array<const mfem::Vector*>& elfun, 
-                                                    mfem::Vector& elresvec);
+        void ComputeFDBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector*>& elfun, 
+                                    mfem::Vector& elresvec);
         
-        void ComputeFiniteDeformationBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
+        void ComputeFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                        mfem::ElementTransformation& Tr,
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::DenseMatrix& elgradmat);
 
-        void ComputeFiniteDeformationBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
+        void ComputeFDBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                        mfem::ElementTransformation& Tr,
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::DenseMatrix& elgradmat);
 
-        void ComputeFiniteDeformationBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
+        void ComputeFDBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                    mfem::ElementTransformation& Tr,
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    mfem::DenseMatrix& elgradmat);
 
-        void ComputeFiniteDeformationBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
+        void ComputeFDBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                        mfem::ElementTransformation& Tr,
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::DenseMatrix& elgradmat);
     
     public:
 
-        FiniteDeformationMicromorphicIntegrator(MicromorphicMaterial& material);
+        // Requires an IsotropicMicromorphicMaterial with Eringen material parameters
+        IsotropicFDMicromorphicIntegrator(MicromorphicMaterial& material) : material_(&material) {}
 
         // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
@@ -243,6 +244,67 @@ class FDMicromorphicTractionIntegrator : public mfem::BlockNonlinearFormIntegrat
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 
         ~FDMicromorphicTractionIntegrator();
+};
+
+class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
+{
+    private:
+
+        mfem::DenseMatrix E_, A_, dLambdadE_;
+        
+        double Lambda_; // Energy exponent
+        
+        // Material parameters
+        double a_, A1_, A2_, A3_, A4_, A5_, A6_, A7_, A8_, A9_, A10_, A11_;
+        double A12_, A13_, A14_, A15_, A16_, A17_, A18_, A19_, A20_, A21_;
+
+        int MapVoigt(const int i, const int j);
+
+        // Computes the Green-Langrange strain
+        // Uses current values stored in Gradu_
+        // The result is stored in E_ (does not set the size)
+        void ComputeE();
+
+        // Gets the energy exponent Lambda = E_kl A_klmn E_mn
+        // Uses the current values in E_ in computation
+        // Result is stored in Lambda_
+        void ComputeLambda();
+
+        // Computes d Lambda / d E_kl
+        // Uses the current values in E_ in computation
+        // Result is stored in dLambdadE_ (does not set the size)
+        void ComputedLambdadE();
+
+        // Computes A_klmn and returns it as a 9x9 matrix
+        // Uses current values in A1_-A21_ in computation
+        // Result is stored in A_ (does not set the size)
+        void ComputeA();
+
+        void ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                        mfem::ElementTransformation& Tr, 
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::Vector& elresvec);
+
+        void ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+                                        mfem::ElementTransformation& Tr,
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::DenseMatrix& elgradmat);
+
+    public:
+
+        FungFDMicromorphicIntegrator(MicromorphicMaterial& material) : IsotropicFDMicromorphicIntegrator(material) {}
+        
+        // Assemble the total lagrangian element residual vectors
+        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                    mfem::ElementTransformation& Tr, 
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array<mfem::Vector*>& elvec) override;
+
+        // Assemble the total lagrangian element gradient matrices
+        void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
+                                    mfem::ElementTransformation& Tr,
+                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 };
 
 #endif

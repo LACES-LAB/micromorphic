@@ -142,11 +142,11 @@ int main(int argc, char *argv[])
     auto A14_coeff = mfem::GridFunctionCoefficient(&A14_gridfunc);
     auto A15_coeff = mfem::GridFunctionCoefficient(&A15_gridfunc);
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda_coeff, mu_coeff, b1_coeff, b2_coeff, b3_coeff,
-                                    g1_coeff, g2_coeff, A1_coeff, A2_coeff, A3_coeff,
-                                    A4_coeff, A5_coeff, A8_coeff, A10_coeff, A11_coeff,
-                                    A13_coeff, A14_coeff, A15_coeff);
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda_coeff, mu_coeff, b1_coeff, b2_coeff, b3_coeff,
+                                g1_coeff, g2_coeff, A1_coeff, A2_coeff, A3_coeff,
+                                A4_coeff, A5_coeff, A8_coeff, A10_coeff, A11_coeff,
+                                A13_coeff, A14_coeff, A15_coeff);
 
     mfem::Array<int> block_offsets(3); 
     block_offsets[0] = 0;

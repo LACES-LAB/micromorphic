@@ -1,68 +1,70 @@
 #include "MicromorphicMaterial.hpp"
 
-void MicromorphicMaterial::SetMindlinProperties(mfem::Coefficient &lambda, mfem::Coefficient& mu, mfem::Coefficient& b1, 
-                                                mfem::Coefficient& b2, mfem::Coefficient& b3, mfem::Coefficient & g1,
-                                                mfem::Coefficient& g2, mfem::Coefficient& A1, mfem::Coefficient& A2, 
-                                                mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5, 
-                                                mfem::Coefficient& A8, mfem::Coefficient& A10, mfem::Coefficient& A11, 
-                                                mfem::Coefficient& A13, mfem::Coefficient& A14, mfem::Coefficient& A15)
+using IMM = IsotropicMicromorphicMaterial;
+
+void IMM::SetMindlinProps(mfem::Coefficient &lambda, mfem::Coefficient& mu, mfem::Coefficient& b1, 
+                                mfem::Coefficient& b2, mfem::Coefficient& b3, mfem::Coefficient & g1,
+                                mfem::Coefficient& g2, mfem::Coefficient& A1, mfem::Coefficient& A2, 
+                                mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5, 
+                                mfem::Coefficient& A8, mfem::Coefficient& A10, mfem::Coefficient& A11, 
+                                mfem::Coefficient& A13, mfem::Coefficient& A14, mfem::Coefficient& A15)
 {
-    form_ = Formulation::Mindlin;
-    parameters[0] = &lambda;
-    parameters[1] = &mu;
-    parameters[2] = &b1;
-    parameters[3] = &b2;
-    parameters[4] = &b3;
-    parameters[5] = &g1;
-    parameters[6] = &g2;
-    parameters[7] = &A1;
-    parameters[8] = &A2;
-    parameters[9] = &A3;
-    parameters[10] = &A4;
-    parameters[11] = &A5;
-    parameters[12] = &A8;
-    parameters[13] = &A10;
-    parameters[14] = &A11;
-    parameters[15] = &A13;
-    parameters[16] = &A14;
-    parameters[17] = &A15;
+    mat_des_ = MaterialDescription::IsotropicMindlin;
+    params_.insert({"lambda", &lambda});
+    params_.insert({"mu", &mu});
+    params_.insert({"b1", &b1});
+    params_.insert({"b2", &b2});
+    params_.insert({"b3", &b3});
+    params_.insert({"g1", &g1});
+    params_.insert({"g2", &g2});
+    params_.insert({"A1", &A1});
+    params_.insert({"A2", &A2});
+    params_.insert({"A3", &A3});
+    params_.insert({"A4", &A4});
+    params_.insert({"A5", &A5});
+    params_.insert({"A8", &A8});
+    params_.insert({"A10", &A10});
+    params_.insert({"A11", &A11});
+    params_.insert({"A13", &A13});
+    params_.insert({"A14", &A14});
+    params_.insert({"A15", &A15});
 }
 
-void MicromorphicMaterial::SetEringenProperties(mfem::Coefficient& lambda, mfem::Coefficient& mu, mfem::Coefficient& eta, 
-                                                mfem::Coefficient& nu, mfem::Coefficient& kappa, mfem::Coefficient& tau, 
-                                                mfem::Coefficient& sigma, mfem::Coefficient& tau1, mfem::Coefficient& tau2, 
-                                                mfem::Coefficient& tau3, mfem::Coefficient& tau4, mfem::Coefficient& tau5, 
-                                                mfem::Coefficient& tau6, mfem::Coefficient& tau7, mfem::Coefficient& tau8, 
-                                                mfem::Coefficient& tau9, mfem::Coefficient& tau10, mfem::Coefficient& tau11)
+void IMM::SetEringenProps(mfem::Coefficient& lambda, mfem::Coefficient& mu, mfem::Coefficient& eta, 
+                            mfem::Coefficient& nu, mfem::Coefficient& kappa, mfem::Coefficient& tau, 
+                            mfem::Coefficient& sigma, mfem::Coefficient& tau1, mfem::Coefficient& tau2, 
+                            mfem::Coefficient& tau3, mfem::Coefficient& tau4, mfem::Coefficient& tau5, 
+                            mfem::Coefficient& tau6, mfem::Coefficient& tau7, mfem::Coefficient& tau8, 
+                            mfem::Coefficient& tau9, mfem::Coefficient& tau10, mfem::Coefficient& tau11)
 {
-    form_ = Formulation::Eringen;
-    parameters[0] = &lambda;
-    parameters[1] = &mu;
-    parameters[2] = &eta;
-    parameters[3] = &nu;
-    parameters[4] = &kappa;
-    parameters[5] = &tau;
-    parameters[6] = &sigma;
-    parameters[7] = &tau1;
-    parameters[8] = &tau2;
-    parameters[9] = &tau3;
-    parameters[10] = &tau4;
-    parameters[11] = &tau5;
-    parameters[12] = &tau6;
-    parameters[13] = &tau7;
-    parameters[14] = &tau8;
-    parameters[15] = &tau9;
-    parameters[16] = &tau10;
-    parameters[17] = &tau11;
+    mat_des_ = MaterialDescription::IsotropicEringen;
+    params_.insert({"lambda", &lambda});
+    params_.insert({"mu", &mu});
+    params_.insert({"eta", &eta});
+    params_.insert({"nu", &nu});
+    params_.insert({"kappa", &kappa});
+    params_.insert({"tau", &tau});
+    params_.insert({"sigma", &sigma});
+    params_.insert({"tau1", &tau1});
+    params_.insert({"tau2", &tau2});
+    params_.insert({"tau3", &tau3});
+    params_.insert({"tau4", &tau4});
+    params_.insert({"tau5", &tau5});
+    params_.insert({"tau6", &tau6});
+    params_.insert({"tau7", &tau7});
+    params_.insert({"tau8", &tau8});
+    params_.insert({"tau9", &tau9});
+    params_.insert({"tau10", &tau10});
+    params_.insert({"tau11", &tau11});
 }
 
-void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr, const mfem::IntegrationPoint &ip)
+void IMM::CheckPositiveDefinite(mfem::ElementTransformation &Tr, const mfem::IntegrationPoint &ip)
 {
     std::array<int, 12> flags;
     flags.fill(0);
 
-    double lambda = parameters[0]->Eval(Tr, ip);
-    double mu = parameters[1]->Eval(Tr, ip);
+    double lambda = params_["lambda"]->Eval(Tr, ip);
+    double mu = params_["mu"]->Eval(Tr, ip);
 
     // Condition 1
     if ((3.*lambda + 2.*mu) < 0.) {flags[0]++;}
@@ -72,24 +74,24 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
 
     mfem::DenseMatrix T(3,3); // Matrix for some inequalities 
 
-    if (form_ == Formulation::Mindlin)
+    if (mat_des_ == MaterialDescription::IsotropicMindlin)
     {
-        double b1 = parameters[2]->Eval(Tr, ip);  
-        double b2 = parameters[3]->Eval(Tr, ip);  
-        double b3 = parameters[4]->Eval(Tr, ip);  
-        double g1 = parameters[5]->Eval(Tr, ip);  
-        double g2 = parameters[6]->Eval(Tr, ip);  
-        double A1 = parameters[7]->Eval(Tr, ip);  
-        double A2 = parameters[8]->Eval(Tr, ip);  
-        double A3 = parameters[9]->Eval(Tr, ip);  
-        double A4 = parameters[10]->Eval(Tr, ip);  
-        double A5 = parameters[11]->Eval(Tr, ip);  
-        double A8 = parameters[12]->Eval(Tr, ip);  
-        double A10 = parameters[13]->Eval(Tr, ip);
-        double A11 = parameters[14]->Eval(Tr, ip);
-        double A13 = parameters[15]->Eval(Tr, ip);
-        double A14 = parameters[16]->Eval(Tr, ip);    
-        double A15 = parameters[17]->Eval(Tr, ip);
+        double b1 = params_["b1"]->Eval(Tr, ip);  
+        double b2 = params_["b2"]->Eval(Tr, ip);  
+        double b3 = params_["b3"]->Eval(Tr, ip);  
+        double g1 = params_["g1"]->Eval(Tr, ip);  
+        double g2 = params_["g2"]->Eval(Tr, ip);  
+        double A1 = params_["A1"]->Eval(Tr, ip);  
+        double A2 = params_["A2"]->Eval(Tr, ip);  
+        double A3 = params_["A3"]->Eval(Tr, ip);  
+        double A4 = params_["A4"]->Eval(Tr, ip);  
+        double A5 = params_["A5"]->Eval(Tr, ip);  
+        double A8 = params_["A8"]->Eval(Tr, ip);  
+        double A10 = params_["A10"]->Eval(Tr, ip);
+        double A11 = params_["A11"]->Eval(Tr, ip);
+        double A13 = params_["A13"]->Eval(Tr, ip);
+        double A14 = params_["A14"]->Eval(Tr, ip);    
+        double A15 = params_["A15"]->Eval(Tr, ip);
         
         // Condition 3
         if (b2 < b3) {flags[2]++;}
@@ -127,24 +129,24 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
         T(2,1) = A1 + A4 + 3.*A5 + A11 + A14;
         T(2,2) = A2 + A5 + 3.*A8 + A10 + A15;
     }
-    else if (form_ == Formulation::Eringen)
+    else if (mat_des_ == MaterialDescription::IsotropicEringen)
     {
-        double eta = parameters[2]->Eval(Tr, ip);
-        double nu =  parameters[3]->Eval(Tr, ip);
-        double kappa = parameters[4]->Eval(Tr, ip);
-        double tau = parameters[5]->Eval(Tr, ip);
-        double sigma = parameters[6]->Eval(Tr, ip);
-        double tau1 = parameters[7]->Eval(Tr, ip);
-        double tau2 = parameters[8]->Eval(Tr, ip);
-        double tau3 = parameters[9]->Eval(Tr, ip);
-        double tau4 = parameters[10]->Eval(Tr, ip);
-        double tau5 = parameters[11]->Eval(Tr, ip);
-        double tau6 = parameters[12]->Eval(Tr, ip);
-        double tau7 = parameters[13]->Eval(Tr, ip);
-        double tau8 = parameters[14]->Eval(Tr, ip);
-        double tau9 = parameters[15]->Eval(Tr, ip);
-        double tau10 = parameters[16]->Eval(Tr, ip);
-        double tau11 = parameters[17]->Eval(Tr, ip);
+        double eta = params_["eta"]->Eval(Tr, ip);
+        double nu =  params_["nu"]->Eval(Tr, ip);
+        double kappa = params_["kappa"]->Eval(Tr, ip);
+        double tau = params_["tau"]->Eval(Tr, ip);
+        double sigma = params_["sigma"]->Eval(Tr, ip);
+        double tau1 = params_["tau1"]->Eval(Tr, ip);
+        double tau2 = params_["tau2"]->Eval(Tr, ip);
+        double tau3 = params_["tau3"]->Eval(Tr, ip);
+        double tau4 = params_["tau4"]->Eval(Tr, ip);
+        double tau5 = params_["tau5"]->Eval(Tr, ip);
+        double tau6 = params_["tau6"]->Eval(Tr, ip);
+        double tau7 = params_["tau7"]->Eval(Tr, ip);
+        double tau8 = params_["tau8"]->Eval(Tr, ip);
+        double tau9 = params_["tau9"]->Eval(Tr, ip);
+        double tau10 = params_["tau10"]->Eval(Tr, ip);
+        double tau11 = params_["tau11"]->Eval(Tr, ip);
 
         // Condition 3
         if (kappa < nu) {flags[2]++;}
@@ -208,19 +210,94 @@ void MicromorphicMaterial::CheckPositiveDefinite(mfem::ElementTransformation &Tr
         mfem::out << "of the strain energy function have not been met: ";
         
         int count = 0;
-        for (int ii=0; ii<flags.size(); ii++)
+        for (int i=0; i<flags.size(); i++)
         {
-            if (flags[ii] == 1 && count == 0)
+            if (flags[i] == 1 && count == 0)
             {
-                mfem::out << (ii+1);
+                mfem::out << (i+1);
                 count++;
             }
-            else if (flags[ii] == 1 && count > 0)
+            else if (flags[i] == 1 && count > 0)
             {
-                mfem::out << ", " << (ii+1);
+                mfem::out << ", " << (i+1);
                 count++;
             }
         }
         mfem::out << "\n";
     }
+}
+
+using FMM = FungMicromorphicMaterial;
+
+void FMM::Set2DFungProps(mfem::Coefficient& a, mfem::Coefficient& A1, mfem::Coefficient& A2, 
+                            mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5, 
+                            mfem::Coefficient& A6)
+{
+    mat_des_ = MaterialDescription::FungEringen2D;
+    params_.insert({"a", &a});
+    params_.insert({"A1", &A1});
+    params_.insert({"A2", &A2});
+    params_.insert({"A3", &A3});
+    params_.insert({"A4", &A4});
+    params_.insert({"A5", &A5});
+    params_.insert({"A6", &A6});
+}
+
+void FMM::Set3DFungProps(mfem::Coefficient& a, mfem::Coefficient& A1, mfem::Coefficient& A2, 
+                            mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5, 
+                            mfem::Coefficient& A6, mfem::Coefficient& A7, mfem::Coefficient& A8, 
+                            mfem::Coefficient& A9, mfem::Coefficient& A10, mfem::Coefficient& A11, 
+                            mfem::Coefficient& A12, mfem::Coefficient& A13, mfem::Coefficient& A14, 
+                            mfem::Coefficient& A15, mfem::Coefficient& A16, mfem::Coefficient& A17, 
+                            mfem::Coefficient& A18, mfem::Coefficient& A19, mfem::Coefficient& A20, 
+                            mfem::Coefficient& A21)
+{
+    mat_des_ = MaterialDescription::FungEringen3D;
+    params_.insert({"a", &a});
+    params_.insert({"A1", &A1});
+    params_.insert({"A2", &A2});
+    params_.insert({"A3", &A3});
+    params_.insert({"A4", &A4});
+    params_.insert({"A5", &A5});
+    params_.insert({"A6", &A6});
+    params_.insert({"A7", &A7});
+    params_.insert({"A8", &A8});
+    params_.insert({"A9", &A9});
+    params_.insert({"A10", &A10});
+    params_.insert({"A11", &A11});
+    params_.insert({"A12", &A12});
+    params_.insert({"A13", &A13});
+    params_.insert({"A14", &A14});
+    params_.insert({"A15", &A15});
+    params_.insert({"A16", &A16});
+    params_.insert({"A17", &A17});
+    params_.insert({"A18", &A18});
+    params_.insert({"A19", &A19});
+    params_.insert({"A20", &A20});
+    params_.insert({"A21", &A21});
+}
+
+void FMM::SetEringenProps(mfem::Coefficient& eta, mfem::Coefficient& nu, mfem::Coefficient& kappa, 
+                                mfem::Coefficient& tau, mfem::Coefficient& sigma, mfem::Coefficient& tau1, 
+                                mfem::Coefficient& tau2, mfem::Coefficient& tau3, mfem::Coefficient& tau4, 
+                                mfem::Coefficient& tau5, mfem::Coefficient& tau6, mfem::Coefficient& tau7, 
+                                mfem::Coefficient& tau8, mfem::Coefficient& tau9, mfem::Coefficient& tau10, 
+                                mfem::Coefficient& tau11)
+{
+    params_.insert({"eta", &eta});
+    params_.insert({"nu", &nu});
+    params_.insert({"kappa", &kappa});
+    params_.insert({"tau", &tau});
+    params_.insert({"sigma", &sigma});
+    params_.insert({"tau1", &tau1});
+    params_.insert({"tau2", &tau2});
+    params_.insert({"tau3", &tau3});
+    params_.insert({"tau4", &tau4});
+    params_.insert({"tau5", &tau5});
+    params_.insert({"tau6", &tau6});
+    params_.insert({"tau7", &tau7});
+    params_.insert({"tau8", &tau8});
+    params_.insert({"tau9", &tau9});
+    params_.insert({"tau10", &tau10});
+    params_.insert({"tau11", &tau11});
 }

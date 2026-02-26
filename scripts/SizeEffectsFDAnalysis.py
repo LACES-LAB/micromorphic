@@ -1,24 +1,38 @@
 import matplotlib.pyplot as plt
 import AuxFuncs as af
-from MicromorphicSizeEffectsFD import u_eq, f_eq, E
+from MicromorphicSizeEffectsFD import E, u_eq, T_eq
 from MicromorphicSizeEffectsFD import SizeRatios, ResultDirectory
 
+# Mesh is identical for all results
 nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 
-Reuss_bound_data = []
-# Compute ratio of displacement to equivalent for applied force BC
+# Compute ratio of force to equivalent for applied displacement BC
+Voigt_bound_data = []
+avg_trac, avg_dub_trac = [], []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
-    u_sim = max(af.GetArray(FileName, "u")[:,0])
-    Reuss_bound_data.append((f_eq/(u_sim + (u_sim**2)/2.))/(2.*E))
+    s0 = af.GetArray(FileName, "s0")
+    s3 = af.GetArray(FileName, "s3")
+    T_avg = af.GetSquareBoundaryNormalTraction(nodes, s0, s3)
+    avg_trac.append(T_avg)
+    avg_dub_trac.append(float(af.GetSquareEdgeTangentDoubleTraction(nodes, af.GetArray(FileName, "m0"))))
+    Voigt_bound_data.append((T_avg/(u_eq + (u_eq**2)/2.))/(2.*E)) # Use last value of u_avg
 
-Voigt_bound_data = []
-# Compute ratio of force to equivalent for applied displacement BC
+print("Average tractions:")
+for t in avg_trac: # Print traction values
+    print(f"{t:.3f},", end=" ")
+print("\nAverage double tractions:")
+for adt in avg_dub_trac: # Print double traction values
+    print(f"{adt:.3f},", end=" ")
+print()
+
+# Compute ratio of displacement to equivalent for applied force BC
+Reuss_bound_data = []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(SizeRatios)) + ".vtk")
-    s0 = af.GetArray(FileName, "s0")
-    f_sim = af.GetSquareRightEdgeTraction(nodes, s0)
-    Voigt_bound_data.append((f_sim/(1.+u_eq)/(u_eq + (u_eq**2)/2.))/(2.*E))
+    u = af.GetArray(FileName, "u")
+    u_avg = af.GetSquareBoundaryAvgDisp(nodes, u)
+    Reuss_bound_data.append((T_eq/(u_avg + (u_avg**2)/2.))/(2.*E))
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds
 if fig1:

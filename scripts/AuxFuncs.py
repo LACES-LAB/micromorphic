@@ -195,11 +195,35 @@ def ComputeEquivalentModulus(E0, NumElements, DistributionFunction, DomainLength
         ReciprocalSum += 1./(E0*NumElements * DistributionFunction(x))
     return (1./ReciprocalSum)
 
-def GetSquareRightEdgeTraction(nodes, s0, edge_x=1.):
+def GetSquareBoundaryNormalTraction(nodes, s0, s3):
     trac_sum = 0.
-    trac_count = 0
+    node_count = 0
     for i in range(0,nodes.shape[0]):
-        if abs(nodes[i,0] - edge_x) < 1e-8:
+        if abs(nodes[i,0]) < 1e-8 or abs(nodes[i,0] - 1.) < 1e-8:
             trac_sum += s0[i] 
-            trac_count += 1
-    return (trac_sum/trac_count)
+            node_count += 1
+        elif abs(nodes[i,1]) < 1e-8 or abs(nodes[i,1] - 1.) < 1e-8:
+            trac_sum += s3[i] 
+            node_count += 1
+    return (trac_sum/node_count)
+
+def GetSquareBoundaryAvgDisp(nodes, u):
+    u_sum = 0.
+    node_count = 0
+    for i in range(0,nodes.shape[0]):
+        if abs(nodes[i,0]) < 1e-8 or abs(nodes[i,0] - 1.) < 1e-8:
+            u_sum += abs(u[i,0]) 
+            node_count += 1
+        elif abs(nodes[i,1]) < 1e-8 or abs(nodes[i,1] - 1.) < 1e-8:
+            u_sum += abs(u[i,1]) 
+            node_count += 1
+    return (u_sum/node_count)
+
+def GetSquareEdgeTangentDoubleTraction(nodes, m0):
+    dub_trac_sum = 0.
+    node_count = 0
+    for i in range(0,nodes.shape[0]):
+        if abs(nodes[i,0] - 1.) < 1e-8:
+            dub_trac_sum += abs(m0[i]) 
+            node_count += 1
+    return (dub_trac_sum/node_count)

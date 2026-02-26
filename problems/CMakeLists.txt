@@ -35,6 +35,9 @@ if (NOT MFEM_USE_CUDA)
 
     add_executable(MicromorphicSizeEffectsFD MicromorphicSizeEffectsFD.cpp)
     target_link_libraries(MicromorphicSizeEffectsFD PUBLIC mfem micromorphic)
+    
+    add_executable(MicromorphicFungFDUniaxialExtension MicromorphicFungFDUniaxialExtension.cpp)
+    target_link_libraries(MicromorphicFungFDUniaxialExtension PUBLIC mfem micromorphic)
 
 else()
 

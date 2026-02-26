@@ -19,30 +19,30 @@
 
     q_space_.reset(new mfem::QuadratureSpace(*trial_fespace_->GetMesh(), *IntRule)); // Valid only when the mesh has one element type
     qvec_D_.reset(new mfem::QuadratureFunction(*q_space_, vdim*dim));
-    b1_cvec_.reset(new CV(material_->Get_b1(), *q_space_, CS::FULL));
-    b2_cvec_.reset(new CV(material_->Get_b2(), *q_space_, CS::FULL));
-    b3_cvec_.reset(new CV(material_->Get_b3(), *q_space_, CS::FULL));
+    b1_cvec_.reset(new CV(material_->GetMatProp("b1"), *q_space_, CS::FULL));
+    b2_cvec_.reset(new CV(material_->GetMatProp("b2"), *q_space_, CS::FULL));
+    b3_cvec_.reset(new CV(material_->GetMatProp("b3"), *q_space_, CS::FULL));
 
     if (block_ == Block::TopLeft)
     {
-        Lambda_cvec_.reset(new CV(material_->Get_lambda(), *q_space_, CS::FULL));
-        Mu_cvec_.reset(new CV(material_->Get_mu(), *q_space_, CS::FULL));
-        g1_cvec_.reset(new CV(material_->Get_g1(), *q_space_, CS::FULL));
-        g2_cvec_.reset(new CV(material_->Get_g2(), *q_space_, CS::FULL));
+        Lambda_cvec_.reset(new CV(material_->GetMatProp("lambda"), *q_space_, CS::FULL));
+        Mu_cvec_.reset(new CV(material_->GetMatProp("mu"), *q_space_, CS::FULL));
+        g1_cvec_.reset(new CV(material_->GetMatProp("g1"), *q_space_, CS::FULL));
+        g2_cvec_.reset(new CV(material_->GetMatProp("g2"), *q_space_, CS::FULL));
     }
     else if (block_ == Block::BottomRight)
     {
-        A1_cvec_.reset(new CV(material_->Get_A1(), *q_space_, CS::FULL));
-        A2_cvec_.reset(new CV(material_->Get_A2(), *q_space_, CS::FULL));
-        A3_cvec_.reset(new CV(material_->Get_A3(), *q_space_, CS::FULL));
-        A4_cvec_.reset(new CV(material_->Get_A4(), *q_space_, CS::FULL));
-        A5_cvec_.reset(new CV(material_->Get_A5(), *q_space_, CS::FULL));
-        A8_cvec_.reset(new CV(material_->Get_A8(), *q_space_, CS::FULL));
-        A10_cvec_.reset(new CV(material_->Get_A10(), *q_space_, CS::FULL));
-        A11_cvec_.reset(new CV(material_->Get_A11(), *q_space_, CS::FULL));
-        A13_cvec_.reset(new CV(material_->Get_A13(), *q_space_, CS::FULL));
-        A14_cvec_.reset(new CV(material_->Get_A14(), *q_space_, CS::FULL));
-        A15_cvec_.reset(new CV(material_->Get_A15(), *q_space_, CS::FULL));
+        A1_cvec_.reset(new CV(material_->GetMatProp("A1"), *q_space_, CS::FULL));
+        A2_cvec_.reset(new CV(material_->GetMatProp("A2"), *q_space_, CS::FULL));
+        A3_cvec_.reset(new CV(material_->GetMatProp("A3"), *q_space_, CS::FULL));
+        A4_cvec_.reset(new CV(material_->GetMatProp("A4"), *q_space_, CS::FULL));
+        A5_cvec_.reset(new CV(material_->GetMatProp("A5"), *q_space_, CS::FULL));
+        A8_cvec_.reset(new CV(material_->GetMatProp("A8"), *q_space_, CS::FULL));
+        A10_cvec_.reset(new CV(material_->GetMatProp("A10"), *q_space_, CS::FULL));
+        A11_cvec_.reset(new CV(material_->GetMatProp("A11"), *q_space_, CS::FULL));
+        A13_cvec_.reset(new CV(material_->GetMatProp("A13"), *q_space_, CS::FULL));
+        A14_cvec_.reset(new CV(material_->GetMatProp("A14"), *q_space_, CS::FULL));
+        A15_cvec_.reset(new CV(material_->GetMatProp("A15"), *q_space_, CS::FULL));
 
         qvec_N_.reset(new mfem::QuadratureFunction(*q_space_, vdim));
     }
@@ -74,11 +74,11 @@
     using CV = mfem::CoefficientVector;
     using CS = mfem::CoefficientStorage;
 
-    b1_cvec_.reset(new CV(material_->Get_b1(), *q_space_, CS::FULL));
-    b2_cvec_.reset(new CV(material_->Get_b2(), *q_space_, CS::FULL));
-    b3_cvec_.reset(new CV(material_->Get_b3(), *q_space_, CS::FULL));
-    g1_cvec_.reset(new CV(material_->Get_g1(), *q_space_, CS::FULL));
-    g2_cvec_.reset(new CV(material_->Get_g2(), *q_space_, CS::FULL));
+    b1_cvec_.reset(new CV(material_->GetMatProp("b1"), *q_space_, CS::FULL));
+    b2_cvec_.reset(new CV(material_->GetMatProp("b2"), *q_space_, CS::FULL));
+    b3_cvec_.reset(new CV(material_->GetMatProp("b3"), *q_space_, CS::FULL));
+    g1_cvec_.reset(new CV(material_->GetMatProp("g1"), *q_space_, CS::FULL));
+    g2_cvec_.reset(new CV(material_->GetMatProp("g2"), *q_space_, CS::FULL));
 
     const int vdim = trial_fespace_->GetVDim();
     const int dim = trial_fespace_->GetMesh()->SpaceDimension();

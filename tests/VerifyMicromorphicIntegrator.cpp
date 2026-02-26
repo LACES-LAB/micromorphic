@@ -8,8 +8,8 @@
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
     
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -100,8 +100,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -192,8 +192,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -284,8 +284,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProperties(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/TetrahedralUnitCube.msh";
@@ -376,8 +376,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
         
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
@@ -468,8 +468,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -560,8 +560,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -652,8 +652,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Global Assembly Solve")
 {
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TetrahedralUnitCube.msh";

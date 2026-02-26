@@ -5,7 +5,7 @@ Executable = "../build/MicromorphicUniaxialExtensionFD"
 MeshFile = "../meshes/Square_8.msh" # 8 corresponds to 2116 elements
 ResultFile = "../results/UniaxialExtension/FD_micromorphic_result.vtk"
 
-E = 5.6e6
+E = 500.
 nu = 0.4
 ls = 0.01
 Lambda= af.ComputeLambda(E, nu)
@@ -14,7 +14,7 @@ eta = Lambda
 kappa = mu
 tau3 = Lambda*ls**2
 tau7 = mu*ls**2
-u_right = 0.4
+u_right = 0.2
 
 def main():
  

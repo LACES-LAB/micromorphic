@@ -31,14 +31,14 @@ void CalcMindlinMicroStrain(const mfem::GridFunction& phi, mfem::GridFunction& K
 
 // Compute the element-wise Cauchy stress for Mindlin's linear formulation
 void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,  
-                                MicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
 
 // Compute the element-wise couple stress for Mindlin's linear formulation
 void CalcMindlinCoupleStress(const mfem::GridFunction& eps, const mfem::GridFunction& e, 
-                                MicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
     
 // Compute the element-wise micro stress for Mindlin's linear formulation
-void CalcMindlinMicroStress(const mfem::GridFunction& K, MicromorphicMaterial& MicroMat, 
+void CalcMindlinMicroStress(const mfem::GridFunction& K, IsotropicMicromorphicMaterial& MicroMat, 
                                 mfem::GridFunction& S);
 
 // Compute the element-wise couple strain for Eringen's linear formulation
@@ -50,14 +50,14 @@ void CalcEringenMicroStrain(const mfem::GridFunction& phi, mfem::GridFunction& g
 
 // Compute the element-wise unsymmetric Cauchy stress for Eringen's linear formulation
 void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                    MicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+                                    IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
 
 // Compute the element-wise symmetric couple stress for Eringen's linear formulation
 void CalcEringenSymCoupleStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                    MicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+                                    IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
 
 // Compute the element-wise micro stress for Eringen's linear formulation
-void CalcEringenMicroStress(const mfem::GridFunction& gamma, MicromorphicMaterial& MicroMat, 
+void CalcEringenMicroStress(const mfem::GridFunction& gamma, IsotropicMicromorphicMaterial& MicroMat, 
                             mfem::GridFunction& m);
 
 // Compute the element-wise couple strain for Eringen's finite deformation formulation
@@ -70,17 +70,17 @@ void CalcEringenFDMicroStrain(const mfem::GridFunction& u, const mfem::GridFunct
 
 // Compute the element-wise unsymmetric Cauchy stress for Eringen's finite deformation formulation
 void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, MicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& sigma);
 
 // Compute the element-wise symmetric couple stress for Eringen's finite deformation formulation
 void CalcEringenFDSymCoupleStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, MicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& s);
 
 // Compute the element-wise micro stress for Eringen's finite deformation formulation
 void CalcEringenFDMicroStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                const mfem::GridFunction& Gamma, MicromorphicMaterial& MicroMat,
+                                const mfem::GridFunction& Gamma, IsotropicMicromorphicMaterial& MicroMat,
                                 mfem::GridFunction& m);
 
 #endif

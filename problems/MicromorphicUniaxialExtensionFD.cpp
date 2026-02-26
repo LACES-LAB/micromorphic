@@ -92,11 +92,11 @@ int main(int argc, char** argv)
     auto tau10_coeff = mfem::ConstantCoefficient(tau10);
     auto tau11_coeff = mfem::ConstantCoefficient(tau11);
 
-    MicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProperties(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
-                                    tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
-                                    tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                    tau_coeff, tau10_coeff, tau11_coeff);
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
+                                tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
+                                tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
+                                tau_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
@@ -116,7 +116,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FiniteDeformationMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     auto cns = CustomNewtonSolver();

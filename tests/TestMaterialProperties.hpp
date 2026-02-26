@@ -45,4 +45,13 @@ auto tau9 = mfem::ConstantCoefficient(12.);
 auto tau10 = mfem::ConstantCoefficient(15.);
 auto tau11 = mfem::ConstantCoefficient(11.);
 
+// Fung anisotropic elasticity parameters
+auto a = mfem::ConstantCoefficient(1.);
+auto A1f = mfem::ConstantCoefficient(210.);
+auto A2f = mfem::ConstantCoefficient(170.);
+auto A3f = mfem::ConstantCoefficient(90.);
+auto A4f = mfem::ConstantCoefficient(260.);
+auto A5f = mfem::ConstantCoefficient(75.);
+auto A6f = mfem::ConstantCoefficient(65.);
+
 #endif
