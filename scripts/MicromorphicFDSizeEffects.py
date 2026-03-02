@@ -2,9 +2,9 @@ import subprocess
 import AuxFuncs as af
 from math import sqrt
 
-ResultDirectory = "../results/SizeEffects/"
+Executable = "../build/MicromorphicFDSizeEffects"
 MeshFile = "../meshes/Square_8.msh" # 8 corresponds to 2116 elements 
-Executable = "../build/MicromorphicSizeEffectsFD"
+ResultDirectory = "../results/SizeEffects/"
 
 E = 1e6
 nu = 0.
@@ -14,13 +14,13 @@ mu = af.ComputeMu(E, nu)
 
 # Essential boundary condition values
 u_eq = 0.001
-phi_eq = 0.
+phi_eq = 2.*u_eq
 
 # Traction boundary conditions recovered from essential case
-T_eq = 2.016e3
-#D_eq = [226.195, 212.073, 189.525, 158.608, 123.668, 91.111, 64.812, 
-#        45.133, 30.902, 20.789, 13.699, 8.801, 5.481, 3.292, 1.899, 
-#        1.052, 0.563, 0.293, 0.150, 0.076]
+T_eq = 2.030e3
+D_eq = [452.885, 424.636, 379.511, 317.609, 247.632, 182.423, 
+        129.755, 90.353, 61.860, 41.616, 27.424, 17.619, 10.974, 
+        6.591, 3.802, 2.107, 1.127, 0.587]
 
 def main():
  
@@ -33,7 +33,7 @@ def main():
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(mu)])
     CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", str(-mu/4.)])
+    CommandLineInput.extend(["-sigma", "0."])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", "0."])
@@ -62,14 +62,14 @@ def main():
 
     # Update command line input
     CommandLineInput[41:43] = ["-T", str(T_eq)]
-    CommandLineInput[43:45] = ["-D", str(0.)]
+    CommandLineInput[43:45] = ["-D", str(D_eq[0])]
     CommandLineInput[46] = "0"
 
     processes = []
     for i in range(0, len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(LengthScales)) + ".vtk")
         CommandLineInput[32] = str(mu*LengthScales[i]**2)
-        #CommandLineInput[44] = str(D_eq[i])
+        CommandLineInput[44] = str(-D_eq[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

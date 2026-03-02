@@ -3,7 +3,6 @@
 #include <string>
 #include <fstream>
 
-
 int main(int argc, char** argv)
 {
     // Material Parameters
@@ -12,7 +11,7 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // Displacement boundary condition for right edge
-    double u_right = 0.;
+    double u_right = 0., phi_centerline = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -43,7 +42,8 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&u_right, "-u", "--Displacement", "Displacement");
+    args.AddOption(&u_right, "-u_r", "--u_r", "Right Displacement");
+    args.AddOption(&phi_centerline, "-phi_c", "--phi_c", "Centerline micro displacement gradient");
     args.Parse();
     if (!args.Good())
     {
@@ -108,25 +108,16 @@ int main(int argc, char** argv)
     MicroMat.Set2DFungProps(a_coeff, A1_coeff, A2_coeff, A3_coeff, A4_coeff, A5_coeff, A6_coeff);
     MicroMat.SetEringenProps(eta_coeff, nu_coeff, kappa_coeff, tau_coeff, sigma_coeff, 
                                 tau1_coeff, tau2_coeff, tau3_coeff, tau4_coeff, tau5_coeff, 
-                                tau6_coeff, tau7_coeff, tau8_coeff, tau_coeff, tau10_coeff, 
+                                tau6_coeff, tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, 
                                 tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, 0.));
-
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
-
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 1, 0.));
-
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 1, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, u_right));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, u_right));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 3, phi_centerline));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
@@ -138,17 +129,30 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(u_right/0.005), b, x);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_right/0.005)), b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
+    /*
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
+    mfem::GridFunction E(&dg_space);
+    CalcGreenLagrangeStrain(u, E);
+
+    mfem::GridFunction Eps(&dg_space);
+    CalcEringenFDCoupleStrain(u, phi, Eps);
+
+    mfem::GridFunction s(&dg_space);
+    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, s);
+    */
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    //s.SaveVTK(file, "s", 0);
     file.close();
 
     return 0;

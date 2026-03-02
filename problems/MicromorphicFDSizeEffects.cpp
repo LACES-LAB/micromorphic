@@ -94,8 +94,8 @@ int main(int argc, char** argv)
     {
         local_factor = dist(gen);
         mu_gridfunc[el] = mu; //*local_factor;
-        kappa_gridfunc[el] = kappa*local_factor;
-        sigma_gridfunc[el] = sigma*local_factor;
+        kappa_gridfunc[el] = kappa; //*local_factor;
+        sigma_gridfunc[el] = sigma; //*local_factor;
         tau7_gridfunc[el] = tau7; //*local_factor;
     }
 

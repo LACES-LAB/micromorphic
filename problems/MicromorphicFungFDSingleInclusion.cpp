@@ -1,8 +1,7 @@
-#include <fstream>
-#include <string>
 #include "mfem.hpp"
 #include "micromorphic.hpp"
-#include <cmath>
+#include <string>
+#include <fstream>
 
 // Inclusion radius and radial displacement 
 double r_inc, u_r;
@@ -37,10 +36,14 @@ double phi_yy(double x, double y, double z)
 }
 
 int main(int argc, char** argv)
-{   
+{
     // Material Parameters
-    double lambda, mu, eta, nu, kappa, tau, sigma;
+    double a, A1, A2, A3, A4, A5, A6;
+    double eta, nu, kappa, tau, sigma;
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
+    
+    // Displacement boundary condition for right edge
+    double u_right = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -48,8 +51,13 @@ int main(int argc, char** argv)
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
     args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
-    args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
-    args.AddOption(&mu, "-mu", "--mu", "mu");
+    args.AddOption(&a, "-a", "--a", "a");
+    args.AddOption(&A1, "-A1", "--A1", "A1");
+    args.AddOption(&A2, "-A2", "--A2", "A2");
+    args.AddOption(&A3, "-A3", "--A3", "A3");
+    args.AddOption(&A4, "-A4", "--A4", "A4");
+    args.AddOption(&A5, "-A5", "--A5", "A5");
+    args.AddOption(&A6, "-A6", "--A6", "A6");
     args.AddOption(&eta, "-eta", "--eta", "eta");
     args.AddOption(&nu, "-nu", "--nu", "nu");
     args.AddOption(&kappa, "-kappa", "--kappa", "kappa");
@@ -75,8 +83,42 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
-    auto mu_coeff = mfem::ConstantCoefficient(mu);
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.Dimension();
+
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
+
+    mfem::Array<mfem::FiniteElementSpace*> fespaces(2);
+    fespaces[0] = &u_space;
+    fespaces[1] = &phi_space;
+
+    mfem::Array<int> block_offsets(3);
+    block_offsets[0] = 0;
+    block_offsets[1] = u_space.GetVSize();
+    block_offsets[2] = phi_space.GetVSize();
+    block_offsets.PartialSum();
+
+    auto x = mfem::BlockVector(block_offsets);
+    x = 0.;
+    x.SyncToBlocks();
+    x.SyncFromBlocks();
+
+    auto b = mfem::BlockVector(block_offsets);
+    b = 0.;
+    b.SyncToBlocks();
+    b.SyncFromBlocks();
+
+    auto a_coeff = mfem::ConstantCoefficient(a);
+    auto A1_coeff = mfem::ConstantCoefficient(A1);
+    auto A2_coeff = mfem::ConstantCoefficient(A2);
+    auto A3_coeff = mfem::ConstantCoefficient(A3);
+    auto A4_coeff = mfem::ConstantCoefficient(A4);
+    auto A5_coeff = mfem::ConstantCoefficient(A5);
+    auto A6_coeff = mfem::ConstantCoefficient(A6);
     auto eta_coeff = mfem::ConstantCoefficient(eta);
     auto nu_coeff = mfem::ConstantCoefficient(nu);
     auto kappa_coeff = mfem::ConstantCoefficient(kappa);
@@ -94,40 +136,11 @@ int main(int argc, char** argv)
     auto tau10_coeff = mfem::ConstantCoefficient(tau10);
     auto tau11_coeff = mfem::ConstantCoefficient(tau11);
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
-                                tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
-                                tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                tau_coeff, tau10_coeff, tau11_coeff);
-
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
-    int dim = mesh.Dimension();
-
-    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
-    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
-
-    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
-    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
-
-    mfem::Array<mfem::FiniteElementSpace*> fespaces(2);
-    fespaces[0] = &u_space;
-    fespaces[1] = &phi_space;
-
-    mfem::Array<int> block_offsets(3); 
-    block_offsets[0] = 0;
-    block_offsets[1] = u_space.GetVSize();
-    block_offsets[2] = phi_space.GetVSize();
-    block_offsets.PartialSum();
-
-    auto x = mfem::BlockVector(block_offsets);
-    x = 0.;
-    x.SyncToBlocks();
-    x.SyncFromBlocks();
-
-    auto b = mfem::BlockVector(block_offsets);
-    b = 0.;
-    b.SyncToBlocks();
-    b.SyncFromBlocks();
+    FungMicromorphicMaterial MicroMat;
+    MicroMat.Set2DFungProps(a_coeff, A1_coeff, A2_coeff, A3_coeff, A4_coeff, A5_coeff, A6_coeff);
+    MicroMat.SetEringenProps(eta_coeff, nu_coeff, kappa_coeff, tau_coeff, sigma_coeff, tau1_coeff, 
+                                tau2_coeff, tau3_coeff, tau4_coeff, tau5_coeff, tau6_coeff, 
+                                tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
     ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 0, &u_x));
@@ -144,7 +157,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();
@@ -152,8 +165,8 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-10);
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
-    cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(16, b, x);
+    cns.SetPrintLevel(1);
+    cns.SolveSteppedTotalLagrangian(48, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

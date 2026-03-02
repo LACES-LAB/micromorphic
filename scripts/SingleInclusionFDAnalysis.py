@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt 
 import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius
-from MicromorphicSingleInclusionFD import ResultDirectory, LengthScales, batch
+from MicromorphicFDSingleInclusion import ResultDirectory, LengthScales, batch
 
 # Fit data out to FitFactor*LengthScale
 FitFactor = 4.

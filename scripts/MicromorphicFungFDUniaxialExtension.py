@@ -5,7 +5,7 @@ Executable = "../build/MicromorphicFungFDUniaxialExtension"
 MeshFile = "../meshes/Square_8.msh" # 8 corresponds to 2116 elements
 ResultFile = "../results/UniaxialExtension/Fung_FD_micromorphic_result.vtk"
 
-E = 500.
+E = 200.
 nu = 0.4
 ls = 0.01
 Lambda= af.ComputeLambda(E, nu)
@@ -14,7 +14,7 @@ eta = Lambda
 kappa = mu
 tau3 = Lambda*ls**2
 tau7 = mu*ls**2
-u_right = 0.2
+strains = [0.05*i for i in range(0,9)]
 
 def main():
  
@@ -44,10 +44,20 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-u", str(u_right)])
+    CommandLineInput.extend(["-u_r", str(strains[0])])
+    CommandLineInput.extend(["-phi_c", str(-nu*strains[0])])
 
-    result = subprocess.run(CommandLineInput)
-    assert int(result.returncode) == 0, "\033[31mFung Uniaxial Extension Failed\033[0m"
+    processes = []
+    for i in range(0,len(strains)):
+        CommandLineInput[4] = str("../results/UniaxialExtension/FD_micromorphic_result_" + str(i) + ".vtk")
+        CommandLineInput[42] = str(strains[i])
+        CommandLineInput[44] = str(-nu*strains[i])
+        process = subprocess.Popen(CommandLineInput)
+        processes.append(process)
+
+    for process in processes:
+        returncode = process.wait()
+        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
 
 if __name__ == "__main__":
     main()

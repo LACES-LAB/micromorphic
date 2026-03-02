@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import AuxFuncs as af
-from MicromorphicSizeEffectsFD import E, u_eq, T_eq
-from MicromorphicSizeEffectsFD import SizeRatios, ResultDirectory
+from MicromorphicFDSizeEffects import E, u_eq, T_eq
+from MicromorphicFDSizeEffects import SizeRatios, ResultDirectory
 
 # Mesh is identical for all results
 nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
@@ -36,6 +36,8 @@ for i in range(0, len(SizeRatios)):
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds
 if fig1:
+    plt.plot([SizeRatios[0], SizeRatios[-1]], [1., 1.], color="black", linestyle="dashed",
+             linewidth=af.LineWidth)
     plt.plot(SizeRatios, Voigt_bound_data, color="firebrick", 
                 label="Voigt Bound", marker="s", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot(SizeRatios, Reuss_bound_data, color="mediumpurple", 

@@ -2403,7 +2403,6 @@ void FFDMI::ComputeA()
                         A_(idx_kl, idx_mn) += A6_;
                         A_(idx_mn, idx_kl) += A6_;
                     }
-                    /*
                     else if (k == 0 && l == 1 && m == 2 && n == 2)
                     {
                         A_(idx_kl, idx_mn) += A7_;
@@ -2481,7 +2480,6 @@ void FFDMI::ComputeA()
                         A_(idx_kl, idx_mn) += A21_;
                         A_(idx_mn, idx_kl) += A21_;
                     }
-                    */
                 }
             }
         }

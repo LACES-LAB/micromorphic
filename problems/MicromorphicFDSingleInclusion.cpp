@@ -1,16 +1,46 @@
+#include <fstream>
+#include <string>
 #include "mfem.hpp"
 #include "micromorphic.hpp"
-#include <string>
-#include <fstream>
+#include <cmath>
+
+// Inclusion radius and radial displacement 
+double r_inc, u_r;
+
+double u_x(double x, double y, double z) {return u_r*x/r_inc;}
+
+double u_y(double x, double y, double z) {return u_r*y/r_inc;}
+
+// phi functions are solution to zero couple strain at the boundary 
+double phi_xx(double x, double y, double z) 
+{
+    //double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    //phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_xx;
+    return u_r * (1./r_inc - std::pow(x, 2) / std::pow(r_inc, 3));
+}
+
+double phi_xy(double x, double y, double z) 
+{
+    //double phi_xy = r_inc*u_r*x*y;
+    //phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_xy;
+    return u_r * -(x * y / std::pow(r_inc, 3));
+}
+
+double phi_yy(double x, double y, double z) 
+{
+    //double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
+    //phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
+    //return phi_yy;
+    return u_r * (1./r_inc - std::pow(y, 2) / std::pow(r_inc, 3));
+}
 
 int main(int argc, char** argv)
-{
+{   
     // Material Parameters
     double lambda, mu, eta, nu, kappa, tau, sigma;
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
-    
-    // Displacement boundary condition for right edge
-    double u_right = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -36,7 +66,8 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&u_right, "-u", "--Displacement", "Displacement");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion Radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial Displacement");
     args.Parse();
     if (!args.Good())
     {
@@ -47,7 +78,7 @@ int main(int argc, char** argv)
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
-    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
     auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
 
     auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
@@ -99,56 +130,40 @@ int main(int argc, char** argv)
                                 tau_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 0, &u_x));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 1, &u_y));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, 0.));
-
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 0, &phi_xx));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 1, &phi_xy));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 2, &phi_xy));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, &phi_yy));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 1, 0.));
-
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, 0.));
-
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
-    
+
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
     cns.SetRelTol(1e-10);
     cns.SetAbsTol(1e-6);
-    cns.SetMaxIter(100);
-    cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(u_right/0.01), b, x);
+    cns.SetMaxIter(20);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(32, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
-
-    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
-
-    mfem::GridFunction E(&dg_space);
-    CalcGreenLagrangeStrain(u, E);
-
-    mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDCoupleStrain(u, phi, Eps);
-
-    mfem::GridFunction s(&dg_space);
-    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, s);
 
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
-    s.SaveVTK(file, "s", 0);
     file.close();
     
     return 0;

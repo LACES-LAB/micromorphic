@@ -2,9 +2,10 @@ import subprocess
 import AuxFuncs as af
 from DoubleInclusionMesh import InclusionRadius, InclusionSpacing, MeshFile
 
-Executable = "../build/MicromorphicDoubleInclusionFD"
+Executable = "../build/MicromorphicFDDoubleInclusion"
 ResultDirectory = "../results/DoubleInclusion/"
 LengthScales = [InclusionRadius*i/5. for i in range(1,11)]
+
 E = 5.6e6
 nu = 0.4
 mu = af.ComputeMu(E,nu)

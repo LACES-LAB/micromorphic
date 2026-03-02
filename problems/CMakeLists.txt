@@ -21,23 +21,26 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MicromorphicSingleInclusion MicromorphicSingleInclusion.cpp)
     target_link_libraries(MicromorphicSingleInclusion PUBLIC mfem micromorphic)
 
-    add_executable(MicromorphicSingleInclusionFD MicromorphicSingleInclusionFD.cpp)
-    target_link_libraries(MicromorphicSingleInclusionFD PUBLIC mfem micromorphic)
+    add_executable(MicromorphicFDSingleInclusion MicromorphicFDSingleInclusion.cpp)
+    target_link_libraries(MicromorphicFDSingleInclusion PUBLIC mfem micromorphic)
     
     add_executable(MicromorphicUniaxialExtension MicromorphicUniaxialExtension.cpp)
     target_link_libraries(MicromorphicUniaxialExtension PUBLIC mfem micromorphic)
 
-    add_executable(MicromorphicUniaxialExtensionFD MicromorphicUniaxialExtensionFD.cpp)
-    target_link_libraries(MicromorphicUniaxialExtensionFD PUBLIC mfem micromorphic)
+    add_executable(MicromorphicFDUniaxialExtension MicromorphicFDUniaxialExtension.cpp)
+    target_link_libraries(MicromorphicFDUniaxialExtension PUBLIC mfem micromorphic)
 
-    add_executable(MicromorphicDoubleInclusionFD MicromorphicDoubleInclusionFD.cpp)
-    target_link_libraries(MicromorphicDoubleInclusionFD PUBLIC mfem micromorphic)
+    add_executable(MicromorphicFDDoubleInclusion MicromorphicFDDoubleInclusion.cpp)
+    target_link_libraries(MicromorphicFDDoubleInclusion PUBLIC mfem micromorphic)
 
-    add_executable(MicromorphicSizeEffectsFD MicromorphicSizeEffectsFD.cpp)
-    target_link_libraries(MicromorphicSizeEffectsFD PUBLIC mfem micromorphic)
+    add_executable(MicromorphicFDSizeEffects MicromorphicFDSizeEffects.cpp)
+    target_link_libraries(MicromorphicFDSizeEffects PUBLIC mfem micromorphic)
     
     add_executable(MicromorphicFungFDUniaxialExtension MicromorphicFungFDUniaxialExtension.cpp)
     target_link_libraries(MicromorphicFungFDUniaxialExtension PUBLIC mfem micromorphic)
+
+    add_executable(MicromorphicFungFDSingleInclusion MicromorphicFungFDSingleInclusion.cpp)
+    target_link_libraries(MicromorphicFungFDSingleInclusion PUBLIC mfem micromorphic)
 
 else()
 
@@ -47,9 +50,9 @@ else()
     set(CUDA_FLAGS "--expt-extended-lambda")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} ${CUDA_FLAGS}")
 
-    set_source_files_properties(MicromorphicUniaxialExtensionPA.cpp PROPERTIES LANGUAGE CUDA)
+    set_source_files_properties(MicromorphicPAUniaxialExtension.cpp PROPERTIES LANGUAGE CUDA)
 
 endif()
 
-add_executable(MicromorphicUniaxialExtensionPA MicromorphicUniaxialExtensionPA.cpp)
-target_link_libraries(MicromorphicUniaxialExtensionPA PUBLIC mfem micromorphic)
+add_executable(MicromorphicPAUniaxialExtension MicromorphicPAUniaxialExtension.cpp)
+target_link_libraries(MicromorphicPAUniaxialExtension PUBLIC mfem micromorphic)
