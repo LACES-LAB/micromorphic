@@ -53,5 +53,20 @@ auto A3f = mfem::ConstantCoefficient(90.);
 auto A4f = mfem::ConstantCoefficient(260.);
 auto A5f = mfem::ConstantCoefficient(75.);
 auto A6f = mfem::ConstantCoefficient(65.);
+auto A7f = mfem::ConstantCoefficient(85.);
+auto A8f = mfem::ConstantCoefficient(55.);
+auto A9f = mfem::ConstantCoefficient(45.);
+auto A10f = mfem::ConstantCoefficient(190.);
+auto A11f = mfem::ConstantCoefficient(95.);
+auto A12f = mfem::ConstantCoefficient(100.);
+auto A13f = mfem::ConstantCoefficient(240.); 
+auto A14f = mfem::ConstantCoefficient(70.); 
+auto A15f = mfem::ConstantCoefficient(80.);
+auto A16f = mfem::ConstantCoefficient(40.);
+auto A17f = mfem::ConstantCoefficient(20.);
+auto A18f = mfem::ConstantCoefficient(250.);
+auto A19f = mfem::ConstantCoefficient(50.);
+auto A20f = mfem::ConstantCoefficient(60.); 
+auto A21f = mfem::ConstantCoefficient(35.);
 
 #endif

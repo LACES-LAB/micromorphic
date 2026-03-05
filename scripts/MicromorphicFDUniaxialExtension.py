@@ -1,36 +1,25 @@
 import subprocess
 import AuxFuncs as af
+from MicromorphicFungFDUniaxialExtension import MeshFile, ResultDirectory
+from MicromorphicFungFDUniaxialExtension import nu, Lambda, mu, kappa, tau7, strains
 
 Executable = "../build/MicromorphicFDUniaxialExtension"
-MeshFile = "../meshes/Square_8.msh" # 8 corresponds to 2116 elements
-ResultFile = "../results/UniaxialExtension/FD_micromorphic_result.vtk"
-
-E = 200.
-nu = 0.4
-ls = 0.01
-Lambda= af.ComputeLambda(E, nu)
-mu = af.ComputeMu(E, nu)
-eta = Lambda
-kappa = mu
-tau3 = Lambda*ls**2
-tau7 = mu*ls**2
-strains = [0.05*i for i in range(0,9)]
 
 def main():
  
     CommandLineInput = [Executable]
     CommandLineInput.extend(["--MeshFile", MeshFile])
-    CommandLineInput.extend(["--ResultFile", ResultFile])
+    CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])
     CommandLineInput.extend(["-mu", str(mu)])
-    CommandLineInput.extend(["-eta", str(eta)])
+    CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
     CommandLineInput.extend(["-sigma", "0."])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
-    CommandLineInput.extend(["-tau3", str(tau3)])
+    CommandLineInput.extend(["-tau3", "0."])
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
@@ -40,11 +29,11 @@ def main():
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u_r", str(strains[0])])
-    CommandLineInput.extend(["-phi_c", str(-nu*strains[0])])
+    CommandLineInput.extend(["-phi_e", str(-nu*strains[0])])
 
     processes = []
     for i in range(0,len(strains)):
-        CommandLineInput[4] = str("../results/UniaxialExtension/FD_micromorphic_result_" + str(i) + ".vtk")
+        CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
         CommandLineInput[42] = str(strains[i])
         CommandLineInput[44] = str(-nu*strains[i])
         process = subprocess.Popen(CommandLineInput)

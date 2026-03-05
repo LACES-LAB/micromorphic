@@ -2273,13 +2273,26 @@ FDMTI::~FDMicromorphicTractionIntegrator()
 
 using FFDMI = FungFDMicromorphicIntegrator;
 
+template<int dim>
 int FFDMI::MapVoigt(const int i, const int j)
 {
-    if ((i == 1 && j == 2) || (i == 2 && j == 1)) {return 3;} // 23
-    if ((i == 0 && j == 2) || (i == 2 && j == 0)) {return 4;} // 13
-    if ((i == 0 && j == 1) || (i == 1 && j == 0)) {return 5;} // 12
-    return i; // for 11, 22, and 33
+    if constexpr (dim == 2)
+    {
+        if ((i == 0 && j == 1) || (i == 1 && j == 0)) {return 2;} // 12
+        return i; // For 11 and 22
+    }
+    else if constexpr (dim == 3)
+    {
+        if ((i == 1 && j == 2) || (i == 2 && j == 1)) {return 3;} // 23
+        if ((i == 0 && j == 2) || (i == 2 && j == 0)) {return 4;} // 13
+        if ((i == 0 && j == 1) || (i == 1 && j == 0)) {return 5;} // 12
+        return i; // For 11, 22, and 33
+    }
 }
+
+// Explicit instantiations of 2-D and 3-D cases
+template int FFDMI::MapVoigt<2>(const int i, const int j);
+template int FFDMI::MapVoigt<3>(const int i, const int j);
 
 void FFDMI::ComputeE()
 {   
@@ -2294,21 +2307,21 @@ void FFDMI::ComputeE()
     }
 }
 
+template<int dim>
 void FFDMI::ComputeLambda()
 {   
-    Lambda_ = 0.;
-    if (material_->GetMaterialDescription() == MaterialDescription::FungEringen2D)
+    if constexpr (dim == 2)
     {
-        Lambda_ += A1_*std::pow(E_(0,0), 2);
+        Lambda_ = A1_*std::pow(E_(0,0), 2);
         Lambda_ += A2_*std::pow(E_(1,1), 2);
         Lambda_ += 2.*A3_*E_(0,0)*E_(1,1);
         Lambda_ += A4_*std::pow(E_(0,1), 2);
         Lambda_ += 2.*A5_*E_(0,1)*E_(0,0);
         Lambda_ += 2.*A6_*E_(0,1)*E_(1,1);
     }
-    else if (material_->GetMaterialDescription() == MaterialDescription::FungEringen3D)
+    else if constexpr (dim == 3)
     {
-        Lambda_ += A1_*std::pow(E_(0,0), 2);
+        Lambda_ = A1_*std::pow(E_(0,0), 2);
         Lambda_ += A2_*std::pow(E_(1,1), 2);
         Lambda_ += 2.*A3_*E_(0,0)*E_(1,1);
         Lambda_ += A4_*std::pow(E_(0,1), 2);
@@ -2330,162 +2343,103 @@ void FFDMI::ComputeLambda()
         Lambda_ += 2.*A20_*E_(1,2)*E_(1,1);
         Lambda_ += 2.*A21_*E_(1,2)*E_(2,2);
     }
-    else{MFEM_ABORT("Invalid material description encountered.");}
 }
+
+// Explicit instantiations of 2-D and 3-D cases 
+template void FFDMI::ComputeLambda<2>();
+template void FFDMI::ComputeLambda<3>();
       
+template<int dim>
 void FFDMI::ComputedLambdadE()
 {
-    if (material_->GetMaterialDescription() == MaterialDescription::FungEringen2D)
+    if constexpr (dim == 2)
     {
-        dLambdadE_(0,0) = A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1);
-        dLambdadE_(0,1) = A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1);
-        dLambdadE_(1,0) = dLambdadE_(0,1); 
-        dLambdadE_(1,1) = A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1);
+        dLambdadE_(0,0) = 4.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1));
+        dLambdadE_(0,1) = 4.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1));
+        dLambdadE_(1,0) = dLambdadE_(0,1);
+        dLambdadE_(1,1) = 4.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1));
     }
-    else if (material_->GetMaterialDescription() == MaterialDescription::FungEringen3D)
+    else if constexpr (dim == 3)
     {
-        dLambdadE_(0,0) = A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1) + A11_*E_(2,2) + A14_*E_(0,2) + A19_*E_(1,2);
-        dLambdadE_(0,1) = A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1) + A7_*E_(2,2) + A8_*E_(1,2) + A9_*E_(0,2);
-        dLambdadE_(0,2) = A9_*E_(0,1) + A13_*E_(0,2) + A14_*E_(0,0) + A15_*E_(1,1) + A16_*E_(2,2) + A17_*E_(1,2);
-        dLambdadE_(1,0) = dLambdadE_(0,1); 
-        dLambdadE_(1,1) = A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1) + A12_*E_(2,2) + A15_*E_(0,2) + A20_*E_(1,2);
-        dLambdadE_(1,2) = A8_*E_(0,1) + A17_*E_(0,2) + A18_*E_(1,2) + A19_*E_(0,0) + A20_*E_(1,1) + A21_*E_(2,2);
+        dLambdadE_(0,0) = 4.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1) + A11_*E_(2,2) + A14_*E_(0,2) + A19_*E_(1,2));
+        dLambdadE_(0,1) = 4.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1) + A7_*E_(2,2) + A8_*E_(1,2) + A9_*E_(0,2));
+        dLambdadE_(0,2) = 4.*(A9_*E_(0,1) + A13_*E_(0,2) + A14_*E_(0,0) + A15_*E_(1,1) + A16_*E_(2,2) + A17_*E_(1,2));
+        dLambdadE_(1,0) = dLambdadE_(0,1);
+        dLambdadE_(1,1) = 4.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1) + A12_*E_(2,2) + A15_*E_(0,2) + A20_*E_(1,2));
+        dLambdadE_(1,2) = 4.*(A8_*E_(0,1) + A17_*E_(0,2) + A18_*E_(1,2) + A19_*E_(0,0) + A20_*E_(1,1) + A21_*E_(2,2));
         dLambdadE_(2,0) = dLambdadE_(0,2);
         dLambdadE_(2,1) = dLambdadE_(1,2);
-        dLambdadE_(2,2) = A7_*E_(0,1) + A10_*E_(2,2) + A11_*E_(0,0) + A12_*E_(1,1) + A16_*E_(0,2) + A12_*E_(2,3);
+        dLambdadE_(2,2) = 4.*(A7_*E_(0,1) + A10_*E_(2,2) + A11_*E_(0,0) + A12_*E_(1,1) + A16_*E_(0,2) + A21_*E_(1,2));
     }
-    else{MFEM_ABORT("Invalid material description encountered.");}
-    dLambdadE_ *= 2.; // Due to product rule and symmetry
 }
 
+// Explicit instantiations of 2-D and 3-D cases 
+template void FFDMI::ComputedLambdadE<2>();
+template void FFDMI::ComputedLambdadE<3>();
+
+template<int dim>
 void FFDMI::ComputeA()
 {
-    const int dim = Gradu_.Height();
-    
-    int idx_kl, idx_mn;
-
-    A_ = 0.;
-    for (int k=0; k<dim; k++)
+    if constexpr (dim == 2)
     {
-        for (int l=0; l<dim; l++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                for (int n=0; n<dim; n++)
-                {
-                    idx_kl = dim*k+l; 
-                    idx_mn = dim*m+n;
+        A_(0,0) = 2.*A1_;
+        A_(1,1) = 2.*A2_;
+        A_(0,1) = A_(1,0) = 2.*A3_;
+        A_(2,0) = 2.*A5_;
+        A_(2,1) = 2.*A6_;
+        
+        // These entries omit a factor of 2 because the shear 
+        // strain components are looped over twice
+        A_(0,2) = A5_;
+        A_(1,2) = A6_;
+        A_(2,2) = A4_;
+    }
+    else if constexpr (dim == 3)
+    {
+        A_(0,0) = 2.*A1_;
+        A_(1,1) = 2.*A2_;
+        A_(0,1) = A_(1,0) = 2.*A3_;
+        A_(5,0) = 2.*A5_;
+        A_(5,1) = 2.*A6_;
+        A_(5,2) = 2.*A7_;
+        A_(2,2) = 2.*A10_;
+        A_(0,2) = A_(2,0) = 2.*A11_;
+        A_(1,2) = A_(2,1) = 2.*A12_;
+        A_(4,0) = 2.*A14_;
+        A_(4,1) = 2.*A15_;
+        A_(4,2) = 2.*A16_;
+        A_(3,0) = 2.*A19_;
+        A_(3,1) = 2.*A20_;
+        A_(3,2) = 2.*A21_;
 
-                    if (k == 0 && l == 0 && m == 0 && n == 0)
-                    {
-                        A_(idx_kl, idx_mn) += A1_;
-                    }
-                    else if (k == 1 && l == 1 && m == 1 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A2_;
-                    }
-                    else if (k == 0 && l == 0 && m == 1 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A3_;
-                        A_(idx_mn, idx_kl) += A3_;
-                    }
-                    else if (k == 0 && l == 1 && m == 0 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A4_;
-                    }
-                    else if (k == 0 && l == 1 && m == 0 && n == 0)
-                    {
-                        A_(idx_kl, idx_mn) += A5_;
-                        A_(idx_mn, idx_kl) += A5_;
-                    }
-                    else if (k == 0 && l == 1 && m == 1 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A6_;
-                        A_(idx_mn, idx_kl) += A6_;
-                    }
-                    else if (k == 0 && l == 1 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A7_;
-                        A_(idx_mn, idx_kl) += A7_;
-                    }
-                    else if (k == 0 && l == 1 && m == 1 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A8_;
-                        A_(idx_mn, idx_kl) += A8_;
-                    }
-                    else if (k == 0 && l == 1 && m == 0 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A9_;
-                        A_(idx_mn, idx_kl) += A9_;
-                    }
-                    else if (k == 2 && l == 2 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A10_;
-                    }
-                    else if (k == 2 && l == 2 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A10_;
-                        A_(idx_mn, idx_kl) += A10_;
-                    }
-                    else if (k == 0 && l == 0 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A11_;
-                        A_(idx_mn, idx_kl) += A11_;
-                    }
-                    else if (k == 1 && l == 1 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A12_;
-                        A_(idx_mn, idx_kl) += A12_;
-                    }
-                    else if (k == 0 && l == 2 && m == 0 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A13_;
-                    }
-                    else if (k == 0 && l == 2 && m == 0 && n == 0)
-                    {
-                        A_(idx_kl, idx_mn) += A14_;
-                        A_(idx_mn, idx_kl) += A14_;
-                    }
-                    else if (k == 0 && l == 2 && m == 1 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A15_;
-                        A_(idx_mn, idx_kl) += A15_;
-                    }
-                    else if (k == 0 && l == 2 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A16_;
-                        A_(idx_mn, idx_kl) += A16_;
-                    }
-                    else if (k == 0 && l == 2 && m == 1 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A17_;
-                        A_(idx_mn, idx_kl) += A17_;
-                    }
-                    else if (k == 1 && l == 2 && m == 1 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A18_;
-                    }
-                    else if (k == 1 && l == 2 && m == 0 && n == 0)
-                    {
-                        A_(idx_kl, idx_mn) += A19_;
-                        A_(idx_mn, idx_kl) += A19_;
-                    }
-                    else if (k == 1 && l == 2 && m == 1 && n == 1)
-                    {
-                        A_(idx_kl, idx_mn) += A20_;
-                        A_(idx_mn, idx_kl) += A20_;
-                    }
-                    else if (k == 1 && l == 2 && m == 2 && n == 2)
-                    {
-                        A_(idx_kl, idx_mn) += A21_;
-                        A_(idx_mn, idx_kl) += A21_;
-                    }
-                }
-            }
-        }
+        // These entries omit a factor of 2 because the shear 
+        // strain components are looped over twice
+        A_(0,5) = A5_;
+        A_(1,5) = A6_;
+        A_(5,5) = A4_;
+        A_(2,5) = A7_;
+        A_(3,5) = A8_;
+        A_(5,3) = A8_;
+        A_(4,5) = A9_;
+        A_(5,4) = A9_;
+        A_(4,4) = A13_;
+        A_(0,4) = A14_;
+        A_(1,4) = A15_;
+        A_(2,4) = A16_;
+        A_(3,4) = A17_;
+        A_(4,3) = A17_;
+        A_(3,3) = A18_;
+        A_(0,3) = A19_;
+        A_(1,3) = A20_;
+        A_(2,3) = A21_;
     }
 }
 
+// Explicit instantiations of 2-D and 3-D cases
+template void FFDMI::ComputeA<2>();
+template void FFDMI::ComputeA<3>();
+
+template<int dim>
 void FFDMI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                         mfem::ElementTransformation& Tr, 
                                         const mfem::Array<const mfem::Vector*>& elfun,
@@ -2494,7 +2448,6 @@ void FFDMI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement
     int I; // Aux. index;
     int dof_u = el[0]->GetDof();
     int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -2520,36 +2473,36 @@ void FFDMI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement
         mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        a_ = material_->GetMatProp("a")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A1_ = material_->GetMatProp("A1")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A2_ = material_->GetMatProp("A2")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A3_ = material_->GetMatProp("A3")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A4_ = material_->GetMatProp("A4")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A5_ = material_->GetMatProp("A5")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A6_ = material_->GetMatProp("A6")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        eta_ = material_->GetMatProp("eta")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
+        a_ = material_->GetMatProp("a")->Eval(Tr, int_point);
+        A1_ = material_->GetMatProp("A1")->Eval(Tr, int_point);
+        A2_ = material_->GetMatProp("A2")->Eval(Tr, int_point);
+        A3_ = material_->GetMatProp("A3")->Eval(Tr, int_point);
+        A4_ = material_->GetMatProp("A4")->Eval(Tr, int_point);
+        A5_ = material_->GetMatProp("A5")->Eval(Tr, int_point);
+        A6_ = material_->GetMatProp("A6")->Eval(Tr, int_point);
+        eta_ = material_->GetMatProp("eta")->Eval(Tr, int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr, int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr, int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr, int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr, int_point);
 
-        if (material_->GetMaterialDescription() == MaterialDescription::FungEringen3D)
+        if constexpr (dim == 3)
         {
-            A7_ = material_->GetMatProp("A7")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A8_ = material_->GetMatProp("A8")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A9_ = material_->GetMatProp("A9")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A10_ = material_->GetMatProp("A10")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A11_ = material_->GetMatProp("A11")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A12_ = material_->GetMatProp("A12")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A13_ = material_->GetMatProp("A13")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A14_ = material_->GetMatProp("A14")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A15_ = material_->GetMatProp("A15")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A16_ = material_->GetMatProp("A16")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A17_ = material_->GetMatProp("A17")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A18_ = material_->GetMatProp("A18")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A19_ = material_->GetMatProp("A19")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A20_ = material_->GetMatProp("A20")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A21_ = material_->GetMatProp("A21")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
+            A7_ = material_->GetMatProp("A7")->Eval(Tr, int_point);
+            A8_ = material_->GetMatProp("A8")->Eval(Tr, int_point);
+            A9_ = material_->GetMatProp("A9")->Eval(Tr, int_point);
+            A10_ = material_->GetMatProp("A10")->Eval(Tr, int_point);
+            A11_ = material_->GetMatProp("A11")->Eval(Tr, int_point);
+            A12_ = material_->GetMatProp("A12")->Eval(Tr, int_point);
+            A13_ = material_->GetMatProp("A13")->Eval(Tr, int_point);
+            A14_ = material_->GetMatProp("A14")->Eval(Tr, int_point);
+            A15_ = material_->GetMatProp("A15")->Eval(Tr, int_point);
+            A16_ = material_->GetMatProp("A16")->Eval(Tr, int_point);
+            A17_ = material_->GetMatProp("A17")->Eval(Tr, int_point);
+            A18_ = material_->GetMatProp("A18")->Eval(Tr, int_point);
+            A19_ = material_->GetMatProp("A19")->Eval(Tr, int_point);
+            A20_ = material_->GetMatProp("A20")->Eval(Tr, int_point);
+            A21_ = material_->GetMatProp("A21")->Eval(Tr, int_point);
         }
 
         // Compute phi, displacement gradient, and deformation gradient
@@ -2572,8 +2525,18 @@ void FFDMI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement
         }
 
         ComputeE(); // Green-Lagrange strain stored in E_
-        ComputeLambda(); // Exponential energy
-        ComputedLambdadE(); // Exponential energy derivative stored in dLambdadE_
+
+        if constexpr (dim == 2)
+        {
+            ComputeLambda<2>(); // Exponential energy
+            ComputedLambdadE<2>(); // Exponential energy derivative stored in dLambdadE_
+        }
+        else if constexpr (dim == 3)
+        {
+            // Same quantities as computed for dim == 2
+            ComputeLambda<3>();
+            ComputedLambdadE<3>();
+        }
 
         // Compute stress measure S
         S_ = 0.;
@@ -2614,22 +2577,32 @@ void FFDMI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement
                 I = i*dof_u+B;
                 for (int j=0; j<dim; j++)
                 {
-                    elresvec[I] += dNdx_u_(B,j)*tmp1_(j,i); // Transposed
+                    elresvec[I] += dNdx_u_(B,j) * tmp1_(j,i) * int_point.weight * Tr.Weight(); // Transposed
                 }
             }
         }
     }
 }
 
+// Explicit instantiations of 2-D and 3-D cases
+template void FFDMI::ComputeFungFDBLMResidual<2>(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::Vector& elresvec);
+template void FFDMI::ComputeFungFDBLMResidual<3>(const mfem::Array<const mfem::FiniteElement*>& el, 
+                                                    mfem::ElementTransformation& Tr, 
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::Vector& elresvec);
+
+template<int dim>
 void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat)
 {
-    int I, J, K; // Aux. indices
+    int I, J, K, L; // Aux. indices
     int dof_u = el[0]->GetDof();
     int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -2642,7 +2615,7 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
     tmp1_.SetSize(dim*dim, dof_u*dim);
     E_.SetSize(dim);
     dLambdadE_.SetSize(dim);
-    A_.SetSize(dim*dim);
+    A_.SetSize(dim*(dim+1)/2);
     elgradmat.SetSize(dof_u*dim, dof_u*dim);
 
     int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
@@ -2657,36 +2630,36 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
         mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        a_ = material_->GetMatProp("a")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A1_ = material_->GetMatProp("A1")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A2_ = material_->GetMatProp("A2")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A3_ = material_->GetMatProp("A3")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A4_ = material_->GetMatProp("A4")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A5_ = material_->GetMatProp("A5")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        A6_ = material_->GetMatProp("A6")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        eta_ = material_->GetMatProp("eta")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
+        a_ = material_->GetMatProp("a")->Eval(Tr, int_point);
+        A1_ = material_->GetMatProp("A1")->Eval(Tr, int_point);
+        A2_ = material_->GetMatProp("A2")->Eval(Tr, int_point);
+        A3_ = material_->GetMatProp("A3")->Eval(Tr, int_point);
+        A4_ = material_->GetMatProp("A4")->Eval(Tr, int_point);
+        A5_ = material_->GetMatProp("A5")->Eval(Tr, int_point);
+        A6_ = material_->GetMatProp("A6")->Eval(Tr, int_point);
+        eta_ = material_->GetMatProp("eta")->Eval(Tr, int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr, int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr, int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr, int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr, int_point);
 
-        if (material_->GetMaterialDescription() == MaterialDescription::FungEringen3D)
+        if constexpr (dim == 3)
         {
-            A7_ = material_->GetMatProp("A7")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A8_ = material_->GetMatProp("A8")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A9_ = material_->GetMatProp("A9")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A10_ = material_->GetMatProp("A10")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A11_ = material_->GetMatProp("A11")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A12_ = material_->GetMatProp("A12")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A13_ = material_->GetMatProp("A13")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A14_ = material_->GetMatProp("A14")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A15_ = material_->GetMatProp("A15")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A16_ = material_->GetMatProp("A16")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A17_ = material_->GetMatProp("A17")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A18_ = material_->GetMatProp("A18")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A19_ = material_->GetMatProp("A19")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A20_ = material_->GetMatProp("A20")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
-            A21_ = material_->GetMatProp("A21")->Eval(Tr, int_point) * int_point.weight * Tr.Weight();
+            A7_ = material_->GetMatProp("A7")->Eval(Tr, int_point);
+            A8_ = material_->GetMatProp("A8")->Eval(Tr, int_point);
+            A9_ = material_->GetMatProp("A9")->Eval(Tr, int_point);
+            A10_ = material_->GetMatProp("A10")->Eval(Tr, int_point);
+            A11_ = material_->GetMatProp("A11")->Eval(Tr, int_point);
+            A12_ = material_->GetMatProp("A12")->Eval(Tr, int_point);
+            A13_ = material_->GetMatProp("A13")->Eval(Tr, int_point);
+            A14_ = material_->GetMatProp("A14")->Eval(Tr, int_point);
+            A15_ = material_->GetMatProp("A15")->Eval(Tr, int_point);
+            A16_ = material_->GetMatProp("A16")->Eval(Tr, int_point);
+            A17_ = material_->GetMatProp("A17")->Eval(Tr, int_point);
+            A18_ = material_->GetMatProp("A18")->Eval(Tr, int_point);
+            A19_ = material_->GetMatProp("A19")->Eval(Tr, int_point);
+            A20_ = material_->GetMatProp("A20")->Eval(Tr, int_point);
+            A21_ = material_->GetMatProp("A21")->Eval(Tr, int_point);
         }
 
         // Compute phi, displacement gradient, and deformation gradient
@@ -2709,9 +2682,20 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
         }
 
         ComputeE(); // Green-Lagrange strain stored in E_
-        ComputeLambda(); // Exponential energy
-        ComputedLambdadE(); // Exponential energy derivative stored in dLambdadE_
-        ComputeA(); // Material tensor A_{klmn} stored in A_
+
+        if constexpr (dim == 2)
+        {
+            ComputeLambda<2>(); // Exponential energy
+            ComputedLambdadE<2>(); // Exponential energy derivative stored in dLambdadE_
+            ComputeA<2>(); // Material tensor A_{klmn} stored in A_
+        }
+        else if constexpr (dim == 3)
+        {
+            // Same quantities as computed for dim == 2
+            ComputeLambda<3>();;
+            ComputedLambdadE<3>();
+            ComputeA<3>();
+        }
 
         // Compute stress measure S and its derivatives dSdu
         S_ = 0.;
@@ -2741,6 +2725,9 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
                 }
 
                 I = k*dim+m;
+                if constexpr (dim == 2) {K = MapVoigt<2>(k,m);}
+                else if constexpr (dim == 3) {K = MapVoigt<3>(k,m);}
+
                 for (int v=0; v<dim; v++)
                 {
                     for (int H=0; H<dof_u; H++)
@@ -2750,18 +2737,19 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
                         {
                             for (int p=0; p<dim; p++)
                             {
-                                K = n*dim + p;
-                                dSdu_(I,J) += a_*A_(I,K)*(dNdx_u_(H,p)*(n==v)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += a_*A_(I,K)*(dNdx_u_(H,n)*(p==v)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += a_*A_(I,K)*(dNdx_u_(H,n)*Gradu_(v,p)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += a_*A_(I,K)*(dNdx_u_(H,p)*Gradu_(v,n)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(dNdx_u_(H,p)*(n==v)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(dNdx_u_(H,n)*(p==v)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(dNdx_u_(H,n)*Gradu_(v,p)/2.)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(dNdx_u_(H,p)*Gradu_(v,n)/2.)*std::exp(Lambda_);
+                                if constexpr (dim == 2) {L = MapVoigt<2>(n,p);}
+                                else if constexpr (dim == 3) {L = MapVoigt<3>(n,p);}
+
+                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);            
                             }
                         }
-
                         dSdu_(I,J) += tau_*dNdx_u_(H,v)*(k==m);
                         dSdu_(I,J) += sigma_*(dNdx_u_(H,m)*(k==v) + dNdx_u_(H,k)*(m==v));
                         dSdu_(I,J) += sigma_*(dNdx_u_(H,k)*Gradu_(v,m) + dNdx_u_(H,m)*Gradu_(v,k));
@@ -2807,10 +2795,10 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
                         for (int j=0; j<dim; j++)
                         {
                             // Note that both tmp1 and S are transposed
-                            elgradmat(I,J) += dNdx_u_(B,j)*tmp1_((j*dim+i),(v*dof_u+H));
+                            elgradmat(I,J) += dNdx_u_(B,j) * tmp1_((j*dim+i),(v*dof_u+H)) * int_point.weight * Tr.Weight();
                             for (int m=0; m<dim; m++)
                             {
-                                elgradmat(I,J) += dNdx_u_(B,j)*S_(j,m)*dNdx_u_(H,m)*(i==v);
+                                elgradmat(I,J) += dNdx_u_(B,j) * S_(j,m) * dNdx_u_(H,m) * (i==v) * int_point.weight * Tr.Weight();
                             }
                         }
                     }
@@ -2820,12 +2808,25 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
     }
 }
 
+// Explicit instantiation of 2-D and 3-D cases
+template void FFDMI::ComputeFungFDBLMuGradient<2>(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+template void FFDMI::ComputeFungFDBLMuGradient<3>(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                    mfem::ElementTransformation& Tr,
+                                                    const mfem::Array<const mfem::Vector*>& elfun,
+                                                    mfem::DenseMatrix& elgradmat);
+
 void FFDMI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                             mfem::ElementTransformation& Tr, 
                             const mfem::Array<const mfem::Vector*>& elfun,
                             const mfem::Array<mfem::Vector*>& elvec)
 {
-    ComputeFungFDBLMResidual(el, Tr, elfun, *elvec[0]);
+    const int dim = Tr.GetSpaceDim();
+    if (dim == 2) {ComputeFungFDBLMResidual<2>(el, Tr, elfun, *elvec[0]);}
+    else if (dim == 3) {ComputeFungFDBLMResidual<3>(el, Tr, elfun, *elvec[0]);}
+    else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
     ComputeFDBAMResidual(el, Tr, elfun, *elvec[1]);
 }
 
@@ -2834,7 +2835,10 @@ void FFDMI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& e
                                 const mfem::Array<const mfem::Vector*>& elfun,
                                 const mfem::Array2D<mfem::DenseMatrix*>& elmats)
 {
-    ComputeFungFDBLMuGradient(el, Tr, elfun, *elmats(0,0));
+    const int dim = Tr.GetSpaceDim();
+    if (dim == 2) {ComputeFungFDBLMuGradient<2>(el, Tr, elfun, *elmats(0,0));}
+    else if (dim == 3) {ComputeFungFDBLMuGradient<3>(el, Tr, elfun, *elmats(0,0));}
+    else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
     ComputeFDBLMphiGradient(el, Tr, elfun, *elmats(0,1));
     ComputeFDBAMuGradient(el, Tr, elfun, *elmats(1,0));
     ComputeFDBAMphiGradient(el, Tr, elfun, *elmats(1,1));

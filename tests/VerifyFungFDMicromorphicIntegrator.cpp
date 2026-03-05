@@ -15,8 +15,7 @@ TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
     MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
-    // Use micro quad to avoid integration error
-    std::string MeshFile = "../../tests/meshes/SingleMicroQuad.msh";
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -55,7 +54,92 @@ TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
+    // Approximate gradient using finite differences
+    auto fd_grad = mfem::DenseMatrix(block_offsets[2], block_offsets[2]);
+    double diff = 1e-8; 
+
+    for (int j=0; j<block_offsets[2]; j++)
+    {
+        x[j] += diff;
+        B.Mult(x, y2);
+        x[j] = 0.;
+
+        for (int i=0; i<block_offsets[2]; i++)
+        {
+            fd_grad(i,j) = (y2[i] - y1[i])/diff;
+        }
+    }
+
     mfem::Operator& grad = B.GetGradient(x); // Gradient from analytical method
+    mfem::SparseMatrix& sparse_grad = dynamic_cast<mfem::SparseMatrix&>(grad);
+    mfem::DenseMatrix dense_grad;
+    sparse_grad.ToDenseMatrix(dense_grad);
+
+    double error, max_error = 0., max_error_mat_entry;
+    int count = 0;
+    for (int i=0; i<fd_grad.Height(); i++)
+    {
+        for (int j=0; j<fd_grad.Width(); j++)
+        {
+            error = std::abs(dense_grad(i,j) - fd_grad(i,j));
+            if (error > max_error) 
+            {   
+                max_error = error;
+                max_error_mat_entry = std::abs(fd_grad(i,j));
+                count++;
+            }
+        }
+    }
+
+    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-6));
+}
+
+TEST_CASE("Fung 3-D Gradient Matrix Finite-Difference Verification")
+{
+    FungMicromorphicMaterial MicroMat;
+    MicroMat.Set3DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f, A7f, A8f, A9f, A10f, A11f, 
+                            A12f, A13f, A14f, A15f, A16f, A17f, A18f, A19f, A20f, A21f);
+    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    std::string MeshFile = "../../tests/meshes/SingleUnitHex.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.Dimension();
+
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
+
+    mfem::Array<mfem::FiniteElementSpace*> fespaces(2);
+    fespaces[0] = &u_space;
+    fespaces[1] = &phi_space;
+
+    mfem::Array<int> block_offsets(3); 
+    block_offsets[0] = 0;
+    block_offsets[1] = u_space.GetVSize();
+    block_offsets[2] = phi_space.GetVSize();
+    block_offsets.PartialSum();
+
+    auto x = mfem::BlockVector(block_offsets);
+    x = 0.;
+    x.SyncToBlocks();
+    x.SyncFromBlocks();
+
+    auto y1 = mfem::BlockVector(block_offsets);
+    y1 = 0.;
+    y1.SyncToBlocks();
+    y1.SyncFromBlocks();
+
+    auto y2 = mfem::BlockVector(block_offsets);
+    y2 = 0.;
+    y2.SyncToBlocks();
+    y2.SyncFromBlocks();
+
+    auto B = CustomBlockNonlinearForm(fespaces);
+    B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
+    B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
     auto fd_grad = mfem::DenseMatrix(block_offsets[2], block_offsets[2]);
@@ -64,8 +148,8 @@ TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
     for (int j=0; j<block_offsets[2]; j++)
     {
         x[j] += diff;
-        B.Mult(x,y2);
-        x[j] -= diff;
+        B.Mult(x, y2);
+        x[j] = 0.;
 
         for (int i=0; i<block_offsets[2]; i++)
         {
@@ -73,23 +157,26 @@ TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
         }
     }
 
+    mfem::Operator& grad = B.GetGradient(x); // Gradient from analytical method
     mfem::SparseMatrix& sparse_grad = dynamic_cast<mfem::SparseMatrix&>(grad);
     mfem::DenseMatrix dense_grad;
     sparse_grad.ToDenseMatrix(dense_grad);
 
     double error, max_error = 0., max_error_mat_entry;
+    int count = 0;
     for (int i=0; i<fd_grad.Height(); i++)
     {
         for (int j=0; j<fd_grad.Width(); j++)
         {
             error = std::abs(dense_grad(i,j) - fd_grad(i,j));
             if (error > max_error) 
-            {
+            {   
                 max_error = error;
                 max_error_mat_entry = std::abs(fd_grad(i,j));
+                count++;
             }
         }
     }
 
-    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-5));
+    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-6));
 }

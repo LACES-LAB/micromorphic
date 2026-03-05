@@ -11,7 +11,7 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // Displacement boundary condition for right edge
-    double u_right = 0., phi_centerline = 0.;
+    double u_right = 0., phi_edge = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -43,7 +43,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&u_right, "-u_r", "--u_r", "Right Displacement");
-    args.AddOption(&phi_centerline, "-phi_c", "--phi_c", "Centerline micro displacement gradient");
+    args.AddOption(&phi_edge, "-phi_e", "--phi_e", "Edge micro displacement gradient");
     args.Parse();
     if (!args.Good())
     {
@@ -116,8 +116,13 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 1, 0.));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, u_right));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, phi_edge));
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 3, phi_centerline));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, phi_edge));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
@@ -125,7 +130,7 @@ int main(int argc, char** argv)
     
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-10);
+    cns.SetRelTol(1e-14);
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
@@ -134,7 +139,7 @@ int main(int argc, char** argv)
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
-    /*
+    
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
@@ -142,17 +147,17 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDCoupleStrain(u, phi, Eps);
+    CalcEringenFDRelativeStrain(u, phi, Eps);
 
-    mfem::GridFunction s(&dg_space);
-    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, s);
-    */
+    mfem::GridFunction sigma_(&dg_space);
+    CalcFungEringenFDUnsymCauchyStress<2>(u, E, Eps, MicroMat, sigma_);
+    
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
-    //s.SaveVTK(file, "s", 0);
+    sigma_.SaveVTK(file, "sigma", 0);
     file.close();
 
     return 0;

@@ -12,10 +12,9 @@ avg_trac, avg_dub_trac = [], []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
     s0 = af.GetArray(FileName, "s0")
-    s3 = af.GetArray(FileName, "s3")
-    T_avg = af.GetSquareBoundaryNormalTraction(nodes, s0, s3)
+    T_avg = af.GetSquareEdgeFieldIntegral(nodes, s0, 1)
     avg_trac.append(T_avg)
-    avg_dub_trac.append(float(af.GetSquareEdgeTangentDoubleTraction(nodes, af.GetArray(FileName, "m0"))))
+    avg_dub_trac.append(float(af.GetSquareEdgeFieldIntegral(nodes, af.GetArray(FileName, "m0"), 1)))
     Voigt_bound_data.append((T_avg/(u_eq + (u_eq**2)/2.))/(2.*E)) # Use last value of u_avg
 
 print("Average tractions:")
@@ -30,8 +29,8 @@ print()
 Reuss_bound_data = []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(SizeRatios)) + ".vtk")
-    u = af.GetArray(FileName, "u")
-    u_avg = af.GetSquareBoundaryAvgDisp(nodes, u)
+    u_x = af.GetArray(FileName, "u")[:,0]
+    u_avg = af.GetSquareEdgeFieldIntegral(nodes, u_x, 1)
     Reuss_bound_data.append((T_eq/(u_avg + (u_avg**2)/2.))/(2.*E))
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds

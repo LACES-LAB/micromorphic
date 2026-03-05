@@ -258,6 +258,8 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
         double a_, A1_, A2_, A3_, A4_, A5_, A6_, A7_, A8_, A9_, A10_, A11_;
         double A12_, A13_, A14_, A15_, A16_, A17_, A18_, A19_, A20_, A21_;
 
+        // Map the indicies i and j to Voigt indices to index the material tensor A_
+        template<int dim>
         int MapVoigt(const int i, const int j);
 
         // Computes the Green-Langrange strain
@@ -268,23 +270,29 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
         // Gets the energy exponent Lambda = E_kl A_klmn E_mn
         // Uses the current values in E_ in computation
         // Result is stored in Lambda_
+        template<int dim>
         void ComputeLambda();
 
         // Computes d Lambda / d E_kl
         // Uses the current values in E_ in computation
         // Result is stored in dLambdadE_ (does not set the size)
+        template<int dim>
         void ComputedLambdadE();
 
-        // Computes A_klmn and returns it as a 9x9 matrix
+        // Computes A_klmn in Voigt notation but A_klmn
+        // is not the true material tensor (symmetric);WQ
         // Uses current values in A1_-A21_ in computation
         // Result is stored in A_ (does not set the size)
+        template<int dim>
         void ComputeA();
 
+        template<int dim>
         void ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                         mfem::ElementTransformation& Tr, 
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::Vector& elresvec);
 
+        template<int dim>
         void ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,

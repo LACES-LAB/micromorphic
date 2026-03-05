@@ -5,7 +5,7 @@ from SingleInclusionMesh import InclusionRadius, MeshFile2
 Executable = "../build/MicromorphicFungFDSingleInclusion"
 ResultDirectory = "../results/SingleInclusion/"
 
-E = 200.
+E = 20.
 nu = 0.4
 LengthScales = [InclusionRadius*i/10. for i in range(1,16)]
 mu = af.ComputeMu(E,nu)

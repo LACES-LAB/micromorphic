@@ -334,3 +334,9 @@ void CBNF::UpdateTractionBoundaryConditions(const double factor) const
         }
     }
 }
+
+CBNF::~CustomBlockNonlinearForm()
+{
+    if (GradBlockMat_) {delete GradBlockMat_;}
+    if (GradMonoMat_) {delete GradMonoMat_;}
+}

@@ -56,6 +56,8 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         // Update the coefficients that define the boundary conditions 
         // in the FDMicromorphicTractionIntegrator
         void UpdateTractionBoundaryConditions(const double factor) const;
+
+        ~CustomBlockNonlinearForm();
 };
 
 #endif 

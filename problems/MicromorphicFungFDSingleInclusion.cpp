@@ -166,7 +166,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(48, b, x);
+    cns.SolveSteppedTotalLagrangian(96, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

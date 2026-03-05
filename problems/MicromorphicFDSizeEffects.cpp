@@ -207,16 +207,16 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_2_space);
-    CalcEringenFDCoupleStrain(u, phi, Eps);
+    CalcEringenFDRelativeStrain(u, phi, Eps);
 
     mfem::GridFunction s(&dg_2_space);
     CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, s);
 
     mfem::GridFunction Gamma(&dg_3_space);
-    CalcEringenFDMicroStrain(u, phi, Gamma);
+    CalcEringenFDDoubleStrain(u, phi, Gamma);
 
     mfem::GridFunction m(&dg_3_space);
-    CalcEringenFDMicroStress(u, phi, Gamma, MicroMat, m);
+    CalcEringenFDDoubleStress(u, phi, Gamma, MicroMat, m);
 
     std::ofstream file(ResultFile);
     file.precision(16);

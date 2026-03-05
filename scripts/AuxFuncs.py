@@ -187,43 +187,42 @@ def PopulateListFromFile(filename):
             list.append(float(line))
     return list
 
-def ComputeEquivalentModulus(E0, NumElements, DistributionFunction, DomainLength=1.):
-    """Compute the equivalent modulus for gradient material over a 1D domain."""
-    ReciprocalSum = 0.
-    for i in range(0,NumElements):
-        x = (DomainLength/NumElements)*(float(i) + 1./2.) # x at element midpoint
-        ReciprocalSum += 1./(E0*NumElements * DistributionFunction(x))
-    return (1./ReciprocalSum)
-
-def GetSquareBoundaryNormalTraction(nodes, s0, s3):
-    trac_sum = 0.
+def GetSquareEdgeFieldIntegral(nodes, field, bdr):
+    """
+    Get the traction acting on face defined by bdr.
+    bdr = 0 = bottom face
+    bdr = 1 = right face
+    bdr = 2 = top face 
+    bdr = 3 = left face
+    """
     node_count = 0
-    for i in range(0,nodes.shape[0]):
-        if abs(nodes[i,0]) < 1e-8 or abs(nodes[i,0] - 1.) < 1e-8:
-            trac_sum += s0[i] 
-            node_count += 1
-        elif abs(nodes[i,1]) < 1e-8 or abs(nodes[i,1] - 1.) < 1e-8:
-            trac_sum += s3[i] 
-            node_count += 1
-    return (trac_sum/node_count)
+    field_value_sum = 0.
+    
+    if bdr == 0:
+        for i in range(0,nodes.shape[0]):
+            if abs(nodes[i,1]) < 1e-8:
+                field_value_sum += abs(field[i]) 
+                node_count += 1
 
-def GetSquareBoundaryAvgDisp(nodes, u):
-    u_sum = 0.
-    node_count = 0
-    for i in range(0,nodes.shape[0]):
-        if abs(nodes[i,0]) < 1e-8 or abs(nodes[i,0] - 1.) < 1e-8:
-            u_sum += abs(u[i,0]) 
-            node_count += 1
-        elif abs(nodes[i,1]) < 1e-8 or abs(nodes[i,1] - 1.) < 1e-8:
-            u_sum += abs(u[i,1]) 
-            node_count += 1
-    return (u_sum/node_count)
+    elif bdr == 1:
+        for i in range(0,nodes.shape[0]):
+            if abs(nodes[i,0] - 1.) < 1e-8:
+                field_value_sum += abs(field[i]) 
+                node_count += 1
 
-def GetSquareEdgeTangentDoubleTraction(nodes, m0):
-    dub_trac_sum = 0.
-    node_count = 0
-    for i in range(0,nodes.shape[0]):
-        if abs(nodes[i,0] - 1.) < 1e-8:
-            dub_trac_sum += abs(m0[i]) 
-            node_count += 1
-    return (dub_trac_sum/node_count)
+    elif bdr == 2:
+        for i in range(0,nodes.shape[0]):
+            if abs(nodes[i,1] - 1.) < 1e-8:
+                field_value_sum += abs(field[i]) 
+                node_count += 1
+
+    elif bdr == 3:
+        for i in range(0,nodes.shape[0]):
+            if abs(nodes[i,0]) < 1e-8:
+                field_value_sum += abs(field[i]) 
+                node_count += 1
+    
+    else:
+        raise NotImplementedError("bdr must be 0-3")
+
+    return (field_value_sum/node_count)
