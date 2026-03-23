@@ -2,127 +2,84 @@
 #define BOUNDARYCONDITION_HPP
 
 #include "mfem.hpp"
+#include <functional>
 
-typedef double (*FunctionPtr)(double x, double y, double z);
+typedef std::function<void(const mfem::Vector&, double factor, mfem::Vector&)> BCFunction;
 
-class EssentialBoundaryCondition
+enum BCType
 {
-    private:
+    Constant,
+    Function,
+    Point
+};
 
-        // Metadata 
+class BoundaryCondition
+{
+    protected:
+
+        // Boundary condition metadata
         int bdr_attr_;
         int fespace_;
         int comp_;
-        mfem::Vector location_;
-
-        // Value definition
+        BCType bc_type_;
         double val_;
-        FunctionPtr val_func_;
+        BCFunction val_func_;
 
-        // Application information
-        bool const_val_;
-        bool at_point_;
-    
+        void VerifyAndSetInputs(const int bdr_attr, const int fespace, const int comp);
+
     public:
-
-        EssentialBoundaryCondition(const int bdr_attr, const int fespace, const int comp, const double val)
-        {
-            MFEM_VERIFY(bdr_attr >= 0, "Essential boundary condition boundary attribute must be >= 0.");
-            MFEM_VERIFY(fespace >= 0, "Essential boundary condition space must be >= 0.");
-            MFEM_VERIFY(comp >= 0, "Essential boundary condition component must be >= 0.");
-            
-            bdr_attr_ = bdr_attr;
-            fespace_ = fespace;
-            comp_ = comp;
-            val_ = val;
-            const_val_ = true;
-            at_point_ = false;
-        } 
-        
-        EssentialBoundaryCondition(const int bdr_attr, const int fespace, const int comp, FunctionPtr val_func)
-        {
-            MFEM_VERIFY(bdr_attr >= 0, "Essential boundary condition boundary attribute must be >= 0.");
-            MFEM_VERIFY(fespace >= 0, "Essential boundary condition space must be >= 0.");
-            MFEM_VERIFY(comp >= 0, "Essential boundary condition component must be >= 0.");
-            
-            bdr_attr_ = bdr_attr;
-            fespace_ = fespace;
-            comp_ = comp;
-            val_func_ = val_func;
-            const_val_ = false;
-            at_point_ = false;
-        }
-
-        EssentialBoundaryCondition(const mfem::Vector& coords, const int fespace, const int comp, const double val)
-        {
-            MFEM_VERIFY(coords.Size() == 2 || coords.Size() == 3, "Location coordinates must be dimension 2 or 3");
-            MFEM_VERIFY(fespace >= 0, "Essential boundary condition space must be >= 0.");
-            MFEM_VERIFY(comp >= 0, "Essential boundary condition component must be >= 0.");
-
-            bdr_attr_ = -1; // -1 is an invalid boundary attribute in MFEM
-            fespace_ = fespace;
-            comp_ = comp;
-            location_ = coords;
-            val_ = val;
-            const_val_ = true;
-            at_point_ = true;
-        }
 
         [[nodiscard]] const int GetBoundaryAttribute() const {return bdr_attr_;}
 
         [[nodiscard]] const int GetFiniteElementSpace() const {return fespace_;}
 
         [[nodiscard]] const int GetComponent() const {return comp_;}
+        
+        [[nodiscard]] BCType GetType() const {return bc_type_;}
 
-        [[nodiscard]] const mfem::Vector& GetLocation() const 
-        {
-            if (at_point_) {return location_;}
-            else {MFEM_ABORT("Location requested for non-point essential boundary condition.");}
-        }
-    
-        const bool IsConstantOnBoundaryAttribute() const {return const_val_;}
+        [[nodiscard]] const double GetValue() const;
 
-        const bool AppliesToPoint() const {return at_point_;}
+        [[nodiscard]] BCFunction GetFunction() const;
+};
 
-        [[nodiscard]] const double GetValue() const {return val_;}
+class EssentialBoundaryCondition : public BoundaryCondition
+{   
+    private:
 
-        [[nodiscard]] const double GetValue(double x, double y, double z) const {return val_func_(x, y, z);}
+        mfem::Vector loc_; // Location for point-wise essential boundary condition
 
+    // bdr_attr starts from 1 (i.e. 1, 2, 3 .. etc)
+    // fespace and comp start from 0 (i.e. 0, 1, 2, 3 .. etc)
+    // comp = -1 will apply the boundary condition to all components of the fespace
+
+    public:
+
+        // Construct an essential boundary condition that's constant along an edge
+        EssentialBoundaryCondition(const int bdr_attr, const int fespace, const double val, const int comp = -1);
+        
+        // Construct an essential boundary condition that is a function of position defined by val_func
+        EssentialBoundaryCondition(const int bdr_attr, const int fespace, BCFunction val_func, const int comp = -1);
+
+        // Construct an essential boundary condition for a point at location coords
+        EssentialBoundaryCondition(const mfem::Vector& coords, const int fespace, const double val, const int comp = -1);
+
+        [[nodiscard]] const mfem::Vector& GetLocation() const;
  };
 
-class TractionBoundaryCondition 
+class TractionBoundaryCondition : public BoundaryCondition
 {
-    private:
-
-        // Metadata
-        int bdr_attr_;
-        int fespace_;
-        int comp_;
-
-        // This is currently limited to constant values for each boundary attribute
-        double val_;
+    // bdr_attr starts from 1 (i.e. 1, 2, 3 .. etc)
+    // fespace and comp start from 0 (i.e. 0, 1, 2, 3 .. etc)
+    // comp = -1 will apply the boundary condition to all components of the fespace
 
     public:
 
-        TractionBoundaryCondition(int bdr_attr, int fespace, int comp, double val)
-        {
-            MFEM_VERIFY(bdr_attr >= 0, "Traction boundary condition boundary attribute must be >= 0.");
-            MFEM_VERIFY(fespace >= 0, "Traction boundary condition space must be >= 0.");
-            MFEM_VERIFY(comp >= 0, "Traction boundary condition component must be >= 0.");
-            
-            bdr_attr_ = bdr_attr;
-            fespace_ = fespace;
-            comp_ = comp;
-            val_ = val;
-        } 
+        // Construct a traction boundary condition that constant along an edge
+        TractionBoundaryCondition(const int bdr_attr, const int fespace, const double val, const int comp = -1);
 
-        [[nodiscard]] const int GetBoundaryAttribute() const {return bdr_attr_;}
-
-        [[nodiscard]] const int GetFiniteElementSpace() const {return fespace_;}
-
-        [[nodiscard]] const int GetComponent() const {return comp_;}
-
-        [[nodiscard]] const double GetValue() const {return val_;}
+        // Construct a traction boundary condition that is a function of position defined by val_func
+        // All components of the boundary traction must be described within val_func
+        TractionBoundaryCondition(const int bdr_attr, const int fespace, BCFunction val_func);
 };
 
 #endif 

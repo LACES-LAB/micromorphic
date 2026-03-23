@@ -279,8 +279,7 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
         template<int dim>
         void ComputedLambdadE();
 
-        // Computes A_klmn in Voigt notation but A_klmn
-        // is not the true material tensor (symmetric);WQ
+        // Computes A_klmn in Voigt notation
         // Uses current values in A1_-A21_ in computation
         // Result is stored in A_ (does not set the size)
         template<int dim>

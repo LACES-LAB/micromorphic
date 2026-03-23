@@ -2354,22 +2354,22 @@ void FFDMI::ComputedLambdadE()
 {
     if constexpr (dim == 2)
     {
-        dLambdadE_(0,0) = 4.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1));
-        dLambdadE_(0,1) = 4.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1));
+        dLambdadE_(0,0) = 2.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1));
+        dLambdadE_(0,1) = 2.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1));
         dLambdadE_(1,0) = dLambdadE_(0,1);
-        dLambdadE_(1,1) = 4.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1));
+        dLambdadE_(1,1) = 2.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1));
     }
     else if constexpr (dim == 3)
     {
-        dLambdadE_(0,0) = 4.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1) + A11_*E_(2,2) + A14_*E_(0,2) + A19_*E_(1,2));
-        dLambdadE_(0,1) = 4.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1) + A7_*E_(2,2) + A8_*E_(1,2) + A9_*E_(0,2));
-        dLambdadE_(0,2) = 4.*(A9_*E_(0,1) + A13_*E_(0,2) + A14_*E_(0,0) + A15_*E_(1,1) + A16_*E_(2,2) + A17_*E_(1,2));
+        dLambdadE_(0,0) = 2.*(A1_*E_(0,0) + A3_*E_(1,1) + A5_*E_(0,1) + A11_*E_(2,2) + A14_*E_(0,2) + A19_*E_(1,2));
+        dLambdadE_(0,1) = 2.*(A4_*E_(0,1) + A5_*E_(0,0) + A6_*E_(1,1) + A7_*E_(2,2) + A8_*E_(1,2) + A9_*E_(0,2));
+        dLambdadE_(0,2) = 2.*(A9_*E_(0,1) + A13_*E_(0,2) + A14_*E_(0,0) + A15_*E_(1,1) + A16_*E_(2,2) + A17_*E_(1,2));
         dLambdadE_(1,0) = dLambdadE_(0,1);
-        dLambdadE_(1,1) = 4.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1) + A12_*E_(2,2) + A15_*E_(0,2) + A20_*E_(1,2));
-        dLambdadE_(1,2) = 4.*(A8_*E_(0,1) + A17_*E_(0,2) + A18_*E_(1,2) + A19_*E_(0,0) + A20_*E_(1,1) + A21_*E_(2,2));
+        dLambdadE_(1,1) = 2.*(A2_*E_(1,1) + A3_*E_(0,0) + A6_*E_(0,1) + A12_*E_(2,2) + A15_*E_(0,2) + A20_*E_(1,2));
+        dLambdadE_(1,2) = 2.*(A8_*E_(0,1) + A17_*E_(0,2) + A18_*E_(1,2) + A19_*E_(0,0) + A20_*E_(1,1) + A21_*E_(2,2));
         dLambdadE_(2,0) = dLambdadE_(0,2);
         dLambdadE_(2,1) = dLambdadE_(1,2);
-        dLambdadE_(2,2) = 4.*(A7_*E_(0,1) + A10_*E_(2,2) + A11_*E_(0,0) + A12_*E_(1,1) + A16_*E_(0,2) + A21_*E_(1,2));
+        dLambdadE_(2,2) = 2.*(A7_*E_(0,1) + A10_*E_(2,2) + A11_*E_(0,0) + A12_*E_(1,1) + A16_*E_(0,2) + A21_*E_(1,2));
     }
 }
 
@@ -2385,53 +2385,33 @@ void FFDMI::ComputeA()
         A_(0,0) = 2.*A1_;
         A_(1,1) = 2.*A2_;
         A_(0,1) = A_(1,0) = 2.*A3_;
-        A_(2,0) = 2.*A5_;
-        A_(2,1) = 2.*A6_;
-        
-        // These entries omit a factor of 2 because the shear 
-        // strain components are looped over twice
-        A_(0,2) = A5_;
-        A_(1,2) = A6_;
-        A_(2,2) = A4_;
+        A_(2,2) = 2.*A4_;
+        A_(2,0) = A_(0,2) = 2.*A5_;
+        A_(2,1) = A_(1,2) = 2.*A6_;
     }
     else if constexpr (dim == 3)
     {
         A_(0,0) = 2.*A1_;
         A_(1,1) = 2.*A2_;
         A_(0,1) = A_(1,0) = 2.*A3_;
-        A_(5,0) = 2.*A5_;
-        A_(5,1) = 2.*A6_;
-        A_(5,2) = 2.*A7_;
+        A_(5,5) = 2.*A4_;
+        A_(5,0) = A_(0,5) = 2.*A5_;
+        A_(5,1) = A_(1,5) = 2.*A6_;
+        A_(5,2) = A_(2,5) = 2.*A7_;
+        A_(5,3) = A_(3,5) = 2.*A8_;
+        A_(5,4) = A_(4,5) = 2.*A9_;
         A_(2,2) = 2.*A10_;
         A_(0,2) = A_(2,0) = 2.*A11_;
         A_(1,2) = A_(2,1) = 2.*A12_;
-        A_(4,0) = 2.*A14_;
-        A_(4,1) = 2.*A15_;
-        A_(4,2) = 2.*A16_;
-        A_(3,0) = 2.*A19_;
-        A_(3,1) = 2.*A20_;
-        A_(3,2) = 2.*A21_;
-
-        // These entries omit a factor of 2 because the shear 
-        // strain components are looped over twice
-        A_(0,5) = A5_;
-        A_(1,5) = A6_;
-        A_(5,5) = A4_;
-        A_(2,5) = A7_;
-        A_(3,5) = A8_;
-        A_(5,3) = A8_;
-        A_(4,5) = A9_;
-        A_(5,4) = A9_;
-        A_(4,4) = A13_;
-        A_(0,4) = A14_;
-        A_(1,4) = A15_;
-        A_(2,4) = A16_;
-        A_(3,4) = A17_;
-        A_(4,3) = A17_;
-        A_(3,3) = A18_;
-        A_(0,3) = A19_;
-        A_(1,3) = A20_;
-        A_(2,3) = A21_;
+        A_(4,4) = 2.*A13_;
+        A_(4,0) = A_(0,4) = 2.*A14_;
+        A_(4,1) = A_(1,4) = 2.*A15_;
+        A_(4,2) = A_(2,4) = 2.*A16_;
+        A_(4,3) = A_(3,4) = 2.*A17_;
+        A_(3,3) = 2.*A18_;
+        A_(3,0) = A_(0,3) = 2.*A19_;
+        A_(3,1) = A_(1,3) = 2.*A20_;
+        A_(3,2) = A_(2,3) = 2.*A21_;
     }
 }
 
@@ -2692,7 +2672,7 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
         else if constexpr (dim == 3)
         {
             // Same quantities as computed for dim == 2
-            ComputeLambda<3>();;
+            ComputeLambda<3>();
             ComputedLambdadE<3>();
             ComputeA<3>();
         }
@@ -2735,19 +2715,19 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
                         J = v*dof_u+H;
                         for (int n=0; n<dim; n++)
                         {
-                            for (int p=0; p<dim; p++)
+                            for (int p=0; p<=n; p++) // Prevents double-counting
                             {
                                 if constexpr (dim == 2) {L = MapVoigt<2>(n,p);}
                                 else if constexpr (dim == 3) {L = MapVoigt<3>(n,p);}
-
-                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/2.)*A_(K,L)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);            
+                                
+                                dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);     
                             }
                         }
                         dSdu_(I,J) += tau_*dNdx_u_(H,v)*(k==m);

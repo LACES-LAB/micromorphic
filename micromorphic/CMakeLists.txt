@@ -5,7 +5,8 @@ set(MICROMORPHIC_SOURCES
     GlobalStaticCondensation.cpp
     MicromorphicPartialAssembly.cpp
     CustomBlockNonlinearForm.cpp
-    CustomNewtonSolver.cpp)
+    CustomNewtonSolver.cpp
+    BoundaryCondition.cpp)
 
 if(MFEM_USE_CUDA)
     set_source_files_properties(${MICROMORPHIC_SOURCES} PROPERTIES LANGUAGE CUDA)

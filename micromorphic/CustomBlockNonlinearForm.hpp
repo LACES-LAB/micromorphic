@@ -20,15 +20,14 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         const std::vector<EssentialBoundaryCondition>* ess_bcs_;
         const std::vector<TractionBoundaryCondition>* tr_bcs_;
 
+        // Used to keep track of the traction coefficient pointers to delete them
+        mutable mfem::Array<mfem::Array<mfem::VectorCoefficient*>*> trac_coeffs_;
+        
+        // Keep track of boundary condition types for each attribute (traction BCs only)
+        mutable mfem::Array<mfem::Array<BCType>*> attr_bc_types_;
+
         // Flag to determine whether to append to ess_tdofs
         bool ess_tdofs_set_ = false;
-
-        // Evaluate the and apply spatially dependent essential boundary condition function
-        // multiplied by factor at bc_vdofs within the solution vector x
-        void ApplyFuncEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
-                                                    const mfem::Array<int>& bc_vdofs, 
-                                                    mfem::BlockVector& x, 
-                                                    const double factor = 1.) const;
         
         // Apply an essential boundary condition defined at a point 
         // Returns the VDof of the applied boundary essential boundary condition

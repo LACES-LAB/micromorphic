@@ -13,57 +13,6 @@ CBNF::CustomBlockNonlinearForm(mfem::Array<mfem::FiniteElementSpace*> &fespaces)
     SetSpaces(fespaces);
 }
 
-void CBNF::ApplyFuncEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, const mfem::Array<int>& bc_vdofs, 
-                                                mfem::BlockVector& x, const double factor) const 
-{
-    const mfem::FiniteElementSpace* fespace = fes[bc.GetFiniteElementSpace()];
-    const int dim = fespace->GetMesh()->SpaceDimension();
-
-    mfem::Array<int> vdofs;
-    mfem::DenseMatrix coords;
-    int gbl_idx = 0;
-
-    for(int bdr_el=0; bdr_el<fespace->GetNBE(); bdr_el++)
-    {
-        const mfem::FiniteElement *BE = fespace->GetBE(bdr_el);
-        int dof = BE->GetDof();
-        
-        coords.SetSize(dim, dof);
-        coords=0.;
-        
-        mfem::ElementTransformation *Tr = fespace->GetBdrElementTransformation(bdr_el);
-        const mfem::IntegrationRule nodes = BE->GetNodes(); 
-        Tr->Transform(nodes, coords);
-
-        vdofs.SetSize(dim*dof);
-        fespace->GetBdrElementVDofs(bdr_el, vdofs);
-
-        if (dim == 2)
-        {
-            for (int i=0; i<dof; i++)
-            {
-                gbl_idx = vdofs[i+bc.GetComponent()*dof];
-                if (bc_vdofs.Find(gbl_idx) >= 0)
-                {
-                    x.GetBlock(bc.GetFiniteElementSpace())[gbl_idx] = factor*bc.GetValue(coords(0,i), coords(1,i), 0.);
-                }
-            }
-        }
-        else if (dim == 3)
-        {
-            for(int i=0; i<dof; i++)
-            {   
-                gbl_idx = vdofs[i+bc.GetComponent()*dof];
-                if (bc_vdofs.Find(gbl_idx) >= 0)
-                {
-                    x.GetBlock(bc.GetFiniteElementSpace())[gbl_idx] = factor*bc.GetValue(coords(0,i), coords(1,i), coords(2,i));
-                }
-            }
-        }
-        else {MFEM_ABORT("Unrecognized mesh dimension when setting essential boundary condition function values.");}
-    }
-}
-
 const int CBNF::ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, mfem::BlockVector& x, 
                                                         const double factor) const 
 {
@@ -141,13 +90,13 @@ mfem::Operator& CBNF::GetGradient(const mfem::Vector &x) const
             {
                 if (s == j)
                 {
-                mGrads(s, s)->EliminateRowCol((*ess_tdofs[s])[i],
-                                                mfem::Matrix::DIAG_ONE);
+                    mGrads(s, s)->EliminateRowCol((*ess_tdofs[s])[i],
+                                                    mfem::Matrix::DIAG_ONE);
                 }
                 else
                 {
-                mGrads(s, j)->EliminateRow((*ess_tdofs[s])[i]);
-                mGrads(j, s)->EliminateCol((*ess_tdofs[s])[i]);
+                    mGrads(s, j)->EliminateRow((*ess_tdofs[s])[i]);
+                    mGrads(j, s)->EliminateCol((*ess_tdofs[s])[i]);
                 }
             }
         }
@@ -185,7 +134,7 @@ void CBNF::SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCon
                 same_space = (ess_bcs[i].GetFiniteElementSpace() == (*tr_bcs_)[j].GetFiniteElementSpace());
                 same_bdr_attr = (ess_bcs[i].GetBoundaryAttribute() == (*tr_bcs_)[j].GetBoundaryAttribute());
                 same_comp = (ess_bcs[i].GetComponent() == (*tr_bcs_)[j].GetComponent());
-                MFEM_VERIFY (!(same_space && same_bdr_attr && same_comp), "Attempted to apply essential"
+                MFEM_VERIFY(!(same_space && same_bdr_attr && same_comp), "Attempted to apply essential"
                                 "and traction boundary conditions to the same degree of freedom.");
             }
         }
@@ -196,7 +145,7 @@ void CBNF::SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCon
     {
         MFEM_VERIFY(ess_bcs[i].GetFiniteElementSpace() < fes.Size(), 
                     "Unrecognized finite element space in essential boundary condition.");
-        MFEM_VERIFY(ess_bcs[i].GetBoundaryAttribute() < fes[0]->GetMesh()->bdr_attributes.Max(), 
+        MFEM_VERIFY(ess_bcs[i].GetBoundaryAttribute() <= fes[0]->GetMesh()->bdr_attributes.Max(), 
                     "Unrecognized boundary attribute in essential boundary condition.");
     }
 
@@ -212,6 +161,9 @@ void CBNF::SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCon
 
 void CBNF::SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondition>& tr_bcs)
 {
+    // Verify that at least one boundaray integrator is set
+    MFEM_VERIFY(bnfi.Size(), "Micromorphic traction boundary integrator must be added to set traction BCs.");
+
     // Check to make sure essential and traction boundary conditions are not being applied to the same DOF
     if (ess_bcs_ != nullptr)
     {
@@ -224,7 +176,7 @@ void CBNF::SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondi
                 same_space = (tr_bcs[i].GetFiniteElementSpace() == (*ess_bcs_)[j].GetFiniteElementSpace());
                 same_bdr_attr = (tr_bcs[i].GetBoundaryAttribute() == (*ess_bcs_)[j].GetBoundaryAttribute());
                 same_comp = (tr_bcs[i].GetComponent() == (*ess_bcs_)[j].GetComponent());
-                MFEM_VERIFY (!(same_space && same_bdr_attr && same_comp), "Attempted to apply essential"
+                MFEM_VERIFY(!(same_space && same_bdr_attr && same_comp), "Attempted to apply essential"
                                 "and traction boundary conditions to the same degree of freedom.");
             }
         }
@@ -235,7 +187,7 @@ void CBNF::SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondi
     {
         MFEM_VERIFY(tr_bcs[i].GetFiniteElementSpace() < fes.Size(), 
                     "Unrecognized finite element space in traction boundary condition.");
-        MFEM_VERIFY(tr_bcs[i].GetBoundaryAttribute() < fes[0]->GetMesh()->bdr_attributes.Max(), 
+        MFEM_VERIFY(tr_bcs[i].GetBoundaryAttribute() <= fes[0]->GetMesh()->bdr_attributes.Max(), 
                         "Unrecognized boundary attribute in traction boundary condition.");
     }
     
@@ -247,39 +199,61 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
 {
     MFEM_VERIFY(ess_bcs_ != nullptr, "Must set essential boundary conditions before updating.");
 
+    const int dim = fes[0]->GetMesh()->SpaceDimension();
     const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
     mfem::Array<int> bdr_attrs(n_attrs);
     mfem::Array<int> temp_vdofs;
+    mfem::GridFunction x_gf;
+    mfem::VectorFunctionCoefficient* ess_bc_coeff;
+    int point_vdof, vdim;
 
     for (int i=0; i<fes.Size(); i++)
     {
         for (int j=0; j<ess_bcs_->size(); j++)
         {
             if ((*ess_bcs_)[j].GetFiniteElementSpace() == i)
-            {   
-                // Set constant valued essential BC on a boundary attribute
-                if ((*ess_bcs_)[j].IsConstantOnBoundaryAttribute() && !(*ess_bcs_)[j].AppliesToPoint()) 
-                {    
-                    bdr_attrs = 0;
-                    bdr_attrs[(*ess_bcs_)[j].GetBoundaryAttribute()] = 1;
-                    fes[i]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j].GetComponent());
-                    x.GetBlock(i).SetSubVector(temp_vdofs, factor*(*ess_bcs_)[j].GetValue());
-                    if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
-                }
-                // Set constant valued essential BC at a point
-                else if ((*ess_bcs_)[j].IsConstantOnBoundaryAttribute() && (*ess_bcs_)[j].AppliesToPoint())
+            {
+                switch ((*ess_bcs_)[j].GetType())
                 {
-                    const int point_vdof = ApplyPointEssentialBoundaryCondition((*ess_bcs_)[j], x, factor);
-                    if (!ess_tdofs_set_) {ess_tdofs[i]->Append(point_vdof);}
-                }
-                // Set a spatial function essential boundary condition on a boudnary attribute
-                else if (!(*ess_bcs_)[j].IsConstantOnBoundaryAttribute() && !(*ess_bcs_)[j].AppliesToPoint())
-                {
-                    bdr_attrs = 0;
-                    bdr_attrs[(*ess_bcs_)[j].GetBoundaryAttribute()] = 1;
-                    fes[i]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j].GetComponent());
-                    ApplyFuncEssentialBoundaryCondition((*ess_bcs_)[j], temp_vdofs, x, factor);
-                    if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
+                    case BCType::Constant:
+                        
+                        // Set constant valued essential BC on a boundary attribute
+                        bdr_attrs = 0;
+                        bdr_attrs[(*ess_bcs_)[j].GetBoundaryAttribute()-1] = 1;
+                        fes[i]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j].GetComponent());
+                        x.GetBlock(i).SetSubVector(temp_vdofs, factor*(*ess_bcs_)[j].GetValue());
+                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
+                        break;
+
+                    case BCType::Function:
+                        
+                        // Set a spatial function essential boundary condition on a boundary attribute
+                        bdr_attrs = 0;
+                        bdr_attrs[(*ess_bcs_)[j].GetBoundaryAttribute()-1] = 1;
+                        fes[i]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j].GetComponent());
+                        
+                        // Wrap the function as a vector function coefficient and project it
+                        if (i == 0) {vdim = dim;}
+                        else if (i == 1) {vdim = dim*dim;}
+                        ess_bc_coeff = new mfem::VectorFunctionCoefficient(vdim, (*ess_bcs_)[j].GetFunction());
+                        ess_bc_coeff->SetTime(factor); // Use "time" to incrementally apply bc
+                        x_gf.MakeRef(fes[i], x.GetBlock(i), 0);
+                        x_gf.ProjectBdrCoefficient(*ess_bc_coeff, bdr_attrs);
+                        delete ess_bc_coeff;
+                        
+                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
+                        break;
+
+                    case BCType::Point:
+
+                        // Set constant valued essential BC at a point
+                        point_vdof = ApplyPointEssentialBoundaryCondition((*ess_bcs_)[j], x, factor);
+                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(point_vdof);}
+                        break;
+
+                    default:
+                        
+                        MFEM_ABORT("Invalid essential boundary condition type.");
                 }
             }
         }
@@ -288,55 +262,107 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
 
 void CBNF::UpdateTractionBoundaryConditions(const double factor) const
 {
-    if (tr_bcs_)
-    {
-        MFEM_VERIFY(bnfi.Size(), "Boundary integrator must be added to set traction BCs.");
+    if (tr_bcs_) // Guard if there are no traction BCs applied
+    {  
+        // Delete the constant coefficients previously set
+        for (int i=0; i<trac_coeffs_.Size(); i++)
+        {
+            for (int j=0; j<trac_coeffs_[i]->Size(); j++)
+            {
+                delete (*trac_coeffs_[i])[j];
+            }
+        }
 
+        int vdim;
+        const int dim = fes[0]->GetMesh()->SpaceDimension();
         const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
         auto* fdmti = dynamic_cast<FDMicromorphicTractionIntegrator*>(bnfi[0]);
-        mfem::Vector trac_comp(n_attrs);
-        mfem::VectorArrayCoefficient* tractions;
 
+        trac_coeffs_.SetSize(fes.Size());
+
+        BCType attr_bc_type;
+        mfem::Vector const_trac_vals; // Values of the tractions;
+        mfem::PWVectorCoefficient* trac_pw_coeff; // Used to pass the a new coefficient to the integrator
+        mfem::VectorFunctionCoefficient* trac_func_coeff;
+        mfem::Array<int>* bdr_attrs; // List of boundary attributes for both finite element spaces
+    
         for (int i=0; i<fes.Size(); i++)
         {
-            // Check which type of tractions are applied
-            bool in_fespace = false;
-            for (int j=0; j<tr_bcs_->size(); j++)
-            {
-                if ((*tr_bcs_)[j].GetFiniteElementSpace() == i)
-                {
-                    in_fespace = true; 
-                    break;
-                }
-            }
+            trac_coeffs_[i] = new mfem::Array<mfem::VectorCoefficient*>;
+            bdr_attrs = new mfem::Array<int>;
+            
+            if (i == 0) {vdim = dim;}
+            else if (i == 1) {vdim = dim*dim;}
+            const_trac_vals.SetSize(vdim);
 
-            if (in_fespace)
+            // Coefficient values/functions need to be determined on a per boundary attribute basis
+            for (int j=0; j<n_attrs; j++)
             {
-                int vdim = fes[i]->GetVDim();
-                tractions = new mfem::VectorArrayCoefficient(vdim);
-                for (int c=0; c<vdim; c++)
+                const_trac_vals = 0.;
+
+                // Get the contributions from each traction boundary condition set
+                for (int k=0; k<tr_bcs_->size(); k++)
                 {
-                    trac_comp = 0.;
-                    for (int j=0; j<(*tr_bcs_).size(); j++)
+                    if ((*tr_bcs_)[k].GetFiniteElementSpace() == i && (*tr_bcs_)[k].GetBoundaryAttribute() == j+1)
                     {
-                        MFEM_VERIFY((*tr_bcs_)[j].GetFiniteElementSpace() < fes.Size(), 
-                                    "Unrecognized finite element space in traction boundary condition.");
+                        attr_bc_type = (*tr_bcs_)[k].GetType();
 
-                        if (((*tr_bcs_)[j].GetFiniteElementSpace() == i) && ((*tr_bcs_)[j].GetComponent() == c))
+                        switch (attr_bc_type)
                         {
-                            trac_comp[(*tr_bcs_)[j].GetBoundaryAttribute()] = factor*(*tr_bcs_)[j].GetValue();
-                        }
+                            case BCType::Constant:
+
+                                // Get the values for the constant boundary condition
+                                if ((*tr_bcs_)[k].GetComponent() == -1) {const_trac_vals = factor*(*tr_bcs_)[k].GetValue();}
+                                else {const_trac_vals[(*tr_bcs_)[k].GetComponent()] = factor*(*tr_bcs_)[k].GetValue();}
+                                break;
+
+                            case BCType::Function: // Only one function can be applied to a given boundary attribute
+                                
+                                trac_func_coeff = new mfem::VectorFunctionCoefficient(vdim, (*tr_bcs_)[k].GetFunction());
+                                trac_func_coeff->SetTime(factor);
+                                trac_coeffs_[i]->Append(trac_func_coeff);
+                                bdr_attrs->Append(j+1);
+                                break;
+                            
+                            default:
+
+                                MFEM_ABORT("Invalid traction boundary condition type.");
+                        }            
                     }
-                    tractions->Set(c, new mfem::PWConstCoefficient(trac_comp));
                 }
-                fdmti->SetTractionCoefficient(tractions, i, true);
+
+                // Apply the contributions of all constant traction bcs for this boundary attribute
+                if (attr_bc_type == BCType::Constant)
+                {
+                    trac_coeffs_[i]->Append(new mfem::VectorConstantCoefficient(const_trac_vals));
+                    bdr_attrs->Append(j+1);
+                }
             }
+
+            // trac_pw_coeff is deleted by the micromorphic traction integrator
+            trac_pw_coeff = new mfem::PWVectorCoefficient(vdim, *bdr_attrs, *trac_coeffs_[i]);
+            fdmti->SetTractionCoefficient(trac_pw_coeff, i, true);
+            delete bdr_attrs;
         }
     }
 }
 
 CBNF::~CustomBlockNonlinearForm()
 {
+    // Delete matrices
     if (GradBlockMat_) {delete GradBlockMat_;}
     if (GradMonoMat_) {delete GradMonoMat_;}
+    
+    // Delete traction coefficients and BCType flags
+    if (trac_coeffs_.Size())
+    {
+        for (int i=0; i<trac_coeffs_.Size(); i++)
+        {
+            for (int j=0; j<trac_coeffs_[i]->Size(); j++)
+            {
+                delete (*trac_coeffs_[i])[j];
+            }
+            delete trac_coeffs_[i];
+        }
+    }
 }
