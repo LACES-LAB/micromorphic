@@ -8,30 +8,19 @@ nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 
 # Compute ratio of force to equivalent for applied displacement BC
 Voigt_bound_data = []
-avg_trac, avg_dub_trac = [], []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
     s0 = af.GetArray(FileName, "s0")
-    T_avg = af.GetSquareEdgeFieldIntegral(nodes, s0, 1)
-    avg_trac.append(T_avg)
-    avg_dub_trac.append(float(af.GetSquareEdgeFieldIntegral(nodes, af.GetArray(FileName, "m0"), 1)))
-    Voigt_bound_data.append((T_avg/(u_eq + (u_eq**2)/2.))/(2.*E)) # Use last value of u_avg
-
-print("Average tractions:")
-for t in avg_trac: # Print traction values
-    print(f"{t:.3f},", end=" ")
-print("\nAverage double tractions:")
-for adt in avg_dub_trac: # Print double traction values
-    print(f"{adt:.3f},", end=" ")
-print()
+    T_avg = af.GetSquareEdgeBoundaryIntegral(nodes, s0, 1)
+    Voigt_bound_data.append((abs(T_avg)/(abs(u_eq) + (u_eq**2)/2.))/(2.*E))
 
 # Compute ratio of displacement to equivalent for applied force BC
 Reuss_bound_data = []
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(SizeRatios)) + ".vtk")
     u_x = af.GetArray(FileName, "u")[:,0]
-    u_avg = af.GetSquareEdgeFieldIntegral(nodes, u_x, 1)
-    Reuss_bound_data.append((T_eq/(u_avg + (u_avg**2)/2.))/(2.*E))
+    u_avg = af.GetSquareEdgeBoundaryIntegral(nodes, u_x, 1)
+    Reuss_bound_data.append((abs(T_eq)/(abs(u_avg) + (u_avg**2)/2.))/(2.*E))
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds
 if fig1:

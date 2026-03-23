@@ -11,10 +11,10 @@ MicromorphicCrack.main()
 # These arrays contain the maximum yy stress component at the crack tip
 ElasticStress, MicromorphicStress = [], []
 
-for ii in range(0, len(CrackTipMeshSize)):
-    ElasticFilename = ElasticCrack.ResultDirectory + "elastic_result_" + str(ii) + ".vtk"
-    ElasticStress.append(max(af.GetArray(ElasticFilename, "sigma")[:,4])/ElasticCrack.E)
-    MicromorphicFilename = MicromorphicCrack.ResultDirectory + "micromorphic_result_" + str(ii) + ".vtk"
+for i in range(0, len(CrackTipMeshSize)):
+    ElasticFilename = ElasticCrack.ResultDirectory + "elastic_result_" + str(i) + ".vtk"
+    ElasticStress.append(max(af.GetArray(ElasticFilename, "sigma")[:,4])/MicromorphicCrack.E)
+    MicromorphicFilename = MicromorphicCrack.ResultDirectory + "micromorphic_result_" + str(i) + ".vtk"
     MicromorphicStress.append(max(af.GetArray(MicromorphicFilename, "sigma")[:,4])/MicromorphicCrack.E)
 
 fig1 = plt.figure()

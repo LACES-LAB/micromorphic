@@ -9,10 +9,6 @@ def main():
     
     for i in range(0, len(NumberOfElements)):
 
-        ElementsOnEdge = sqrt(NumberOfElements[i])
-        MeshFilename = "../meshes/Square_" + str(i) + ".msh"
-        MeshSize = SideLength/ElementsOnEdge
-
         gmsh.initialize()
 
         # Create square and two lines that intersect at its center
@@ -58,6 +54,8 @@ def main():
         gmsh.model.addPhysicalGroup(2, domain, tag=8, name="Domain")
 
         # Set mesh size at all mesh points
+        ElementsOnEdge = sqrt(NumberOfElements[i])
+        MeshSize = SideLength/ElementsOnEdge
         gmsh.model.mesh.setSize(gmsh.model.getEntities(0), MeshSize)
 
         # Make the mesh quadrilateral
@@ -69,7 +67,7 @@ def main():
         gmsh.option.setNumber("Mesh.ElementOrder", 1)
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-        gmsh.write(MeshFilename)
+        gmsh.write("../meshes/Square_" + str(i) + ".msh")
         gmsh.clear()
 
         gmsh.finalize()

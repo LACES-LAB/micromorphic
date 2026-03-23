@@ -20,33 +20,33 @@ def ComputeMu(E, nu):
     """Computes the shear modulus mu."""
     return E * (1./(2*(1+nu)))
 
-def ConvertNodesToPolarCoordinates(nodes, x_c=0.0, y_c=0.0):
+def ConvertNodesToPolarCoordinates(nodes, x_c=0., y_c=0.):
     """Converts nodes to 2D polar coordinates equivalent [r, theta, 0]."""
     polar_nodes = np.zeros([nodes.shape[0], 2], dtype=np.float64)
-    for ii in range(0, nodes.shape[0]):
-        x_r = nodes[ii,0] - x_c
-        y_r = nodes[ii,1] - y_c
-        polar_nodes[ii,0] = np.sqrt(x_r**2 + y_r**2)
-        if np.abs(polar_nodes[ii,0]) > tol:
-            polar_nodes[ii,1] = np.arccos(x_r/polar_nodes[ii,0])
-        if y_r < 0.0:
-            polar_nodes[ii,1] += np.pi
+    for i in range(0, nodes.shape[0]):
+        x_r = nodes[i,0] - x_c
+        y_r = nodes[i,1] - y_c
+        polar_nodes[i,0] = np.sqrt(x_r**2 + y_r**2)
+        if np.abs(polar_nodes[i,0]) > tol:
+            polar_nodes[i,1] = np.arccos(x_r/polar_nodes[i,0])
+        if y_r < 0.:
+            polar_nodes[i,1] += np.pi
     return polar_nodes
         
-def GetRadialProjection(nodes, u, x_c=0.0, y_c=0.0):
+def GetRadialProjection(nodes, u, x_c=0., y_c=0.):
     """Get projection of u in radial direction defined by nodes."""
     e_r = np.zeros_like(nodes)
-    for ii in range(0, nodes.shape[0]):
-        x_r = nodes[ii,0] - x_c
-        y_r = nodes[ii,1] - y_c
+    for i in range(0, nodes.shape[0]):
+        x_r = nodes[i,0] - x_c
+        y_r = nodes[i,1] - y_c
         r = np.sqrt(x_r**2 + y_r**2)
         if r > tol:
-            e_r[ii,0] = x_r / r
-            e_r[ii,1] = y_r / r
+            e_r[i,0] = x_r / r
+            e_r[i,1] = y_r / r
     u_r = np.zeros(nodes.shape[0])
-    for jj in range(0, nodes.shape[0]):
-        for kk in range(0, nodes.shape[1]):
-            u_r[jj] += e_r[jj,kk] * u[jj,kk]
+    for j in range(0, nodes.shape[0]):
+        for k in range(0, nodes.shape[1]):
+            u_r[j] += e_r[j,k] * u[j,k]
     return u_r
     
 def NotbohmFunc(x, A, B, n):
@@ -61,64 +61,40 @@ def ProjectFunction(r, C, func, return_sorted_r=False):
     """Determine nodal values of funtion, func, at radial locations, r."""
     r_s = np.sort(r)
     proj = np.zeros_like(r)
-    for ll in range(0, r_s.size):
-        proj[ll] = func(r_s[ll], C[0], C[1])
+    for l in range(0, r_s.size):
+        proj[l] = func(r_s[l], C[0], C[1])
     if return_sorted_r:
         return proj, r_s
     else:
         return proj
-    
-def FilterByRadialBins(polar_nodes, u_r, radial_bins):
-    """Sorts the radial data by bins for plotting."""
-    radial_max_data = np.zeros_like(radial_bins)
-    for ll in range(0,radial_bins.size):
-        for mm in range(0,polar_nodes.shape[0]):
-            if ll == 0 and polar_nodes[mm,0] < radial_bins[ll]:
-                    if radial_max_data[ll] < u_r[mm]:
-                        radial_max_data[ll] = u_r[mm]
-            elif ll != 0 and polar_nodes[mm,0] < radial_bins[ll] and polar_nodes[mm,0] > radial_bins[ll-1]:
-                    if radial_max_data[ll] < u_r[mm]:
-                        radial_max_data[ll] = u_r[mm]
-    return radial_max_data
 
-def NormalizeByCos(polar_nodes, u_r):
-    """Normalize the radial displacement by the cosine of their angular position."""
-    return u_r / np.cos(polar_nodes[:,1])
-
-def GetIndiciesInSlice(polar_nodes, bound):
-    """Get indicies of nodes in slice defined by +/- bound."""
-    bound *= np.pi / 180.0
+def GetIndicesInSlice(polar_nodes, bound):
+    """Get indices of nodes in slice defined by +/- bound."""
+    bound *= np.pi / 180.
     count = 0
-    for ii in range(0,polar_nodes.shape[0]):
-        if polar_nodes[ii,1] > (360 - bound) or polar_nodes[ii,1] < bound:
+    for i in range(0,polar_nodes.shape[0]):
+        if polar_nodes[i,1] > (360 - bound) or polar_nodes[i,1] < bound:
             count += 1
     idxs = np.zeros(count, dtype=int)
-    kk = 0
-    for jj in range(0, polar_nodes.shape[0]):
-        if polar_nodes[jj,1] > (360 - bound) or polar_nodes[jj,1] < bound:
-            idxs[kk] = jj
-            kk += 1
+    k = 0
+    for j in range(0, polar_nodes.shape[0]):
+        if polar_nodes[j,1] > (360 - bound) or polar_nodes[j,1] < bound:
+            idxs[k] = j
+            k += 1
     return idxs
 
-def GetIndiciesInRing(min_r, max_r, r):
-    """Get the indicies within a given ring of the domain."""
+def GetIndicesInRing(min_r, max_r, r):
+    """Get the indices within a given ring of the domain."""
     ring_idxs = []
-    for ii in range(0,r.size):
-        if (min_r < r[ii]) and (r[ii] < max_r):
-            ring_idxs.append(ii)
+    for i in range(0,r.size):
+        if (min_r < r[i]) and (r[i] < max_r):
+            ring_idxs.append(i)
     return np.array(ring_idxs)
 
 def FitRegion(func, r, u_r, bounds):
     """Fits Region u_r = func(r) from bounds[0] to bounds[1]."""
-    region_idxs = GetIndiciesInRing(bounds[0], bounds[1], r)
+    region_idxs = GetIndicesInRing(bounds[0], bounds[1], r)
     coeffs, _ = curve_fit(func, r[region_idxs], u_r[region_idxs])
-    return coeffs
-
-def FitPiecewise(func, r, u_r, bounds):
-    """Fits the curves in (region_bounds.size-1) regions."""
-    coeffs = np.zeros([(bounds.size-1),3], dtype=np.float64)
-    for ii in range(0, (bounds.size-1)):
-        coeffs[ii,:] = FitRegion(func, r, u_r, [bounds[ii], bounds[(ii+1)]])
     return coeffs
 
 def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
@@ -137,19 +113,19 @@ def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
     components = [data.GetPointData().GetArray(name) for name in component_names]
 
     # Create tensor array
-    for jj in range(num_points):
-        tens_vals = [0 for kk in range(9)]
-        tens_vals[0] = components[0].GetValue(jj)
-        tens_vals[1] = components[1].GetValue(jj)
-        tens_vals[3] = components[2].GetValue(jj)
-        tens_vals[4] = components[3].GetValue(jj)
+    for j in range(num_points):
+        tens_vals = [0 for k in range(9)]
+        tens_vals[0] = components[0].GetValue(j)
+        tens_vals[1] = components[1].GetValue(j)
+        tens_vals[3] = components[2].GetValue(j)
+        tens_vals[4] = components[3].GetValue(j)
         if zz:
             tens_vals[8] = (-nu/(1.-nu))*(tens_vals[0] + tens_vals[4])
         tensor.InsertNextTuple(tens_vals)
 
     # Remove scalar arrays and add new tensor array
-    for ii in range(0, len(component_names)):
-        data.GetPointData().RemoveArray(component_names[ii])
+    for i in range(0, len(component_names)):
+        data.GetPointData().RemoveArray(component_names[i])
     data.GetPointData().AddArray(tensor)
     data.Modified()
 
@@ -187,7 +163,7 @@ def PopulateListFromFile(filename):
             list.append(float(line))
     return list
 
-def GetSquareEdgeFieldIntegral(nodes, field, bdr):
+def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0.,1.]):
     """
     Get the traction acting on face defined by bdr.
     bdr = 0 = bottom face
@@ -200,25 +176,25 @@ def GetSquareEdgeFieldIntegral(nodes, field, bdr):
     
     if bdr == 0:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,1]) < 1e-8:
+            if abs(nodes[i,1] - ybounds[0]) < 1e-8:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr == 1:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,0] - 1.) < 1e-8:
+            if abs(nodes[i,0] - xbounds[1]) < 1e-8:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr == 2:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,1] - 1.) < 1e-8:
+            if abs(nodes[i,1] - ybounds[1]) < 1e-8:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr == 3:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,0]) < 1e-8:
+            if abs(nodes[i,0] - xbounds[0]) < 1e-8:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
     

@@ -3,9 +3,8 @@ import gmsh
 InclusionRadius = 0.001
 InclusionSpacing = 0.006
 FarFieldRadius = 1e2 * InclusionRadius
-
+MeshSizes = [InclusionRadius/20., FarFieldRadius/20.]
 MeshFile = "../meshes/DoubleInclusionFarField.msh"
-MeshSizes = [InclusionRadius/40., FarFieldRadius/20.]
 
 def main():
 
@@ -29,9 +28,7 @@ def main():
     Surface = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
     gmsh.model.addPhysicalGroup(2, Surface, tag=4, name="Surface")
 
-    #gmsh.option.setNumber("Mesh.ElementOrder", 2)
-    #gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)
-    #gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
+    gmsh.option.setNumber("Mesh.ElementOrder", 1)
     gmsh.model.mesh.generate(dim=2)
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.write(MeshFile)

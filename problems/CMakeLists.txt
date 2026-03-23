@@ -4,14 +4,14 @@ if (NOT MFEM_USE_CUDA)
 
     if (BUILD_ELASTIC)
 
+        add_executable(ElasticCrack ElasticCrack.cpp)
+        target_link_libraries(ElasticCrack PUBLIC mfem micromorphic)
+
         add_executable(ElasticSingleInclusion ElasticSingleInclusion.cpp)
         target_link_libraries(ElasticSingleInclusion PUBLIC mfem)
 
         add_executable(ElasticUniaxialExtension ElasticUniaxialExtension.cpp)
         target_link_libraries(ElasticUniaxialExtension PUBLIC mfem)
-
-        add_executable(ElasticCrack ElasticCrack.cpp)
-        target_link_libraries(ElasticCrack PUBLIC mfem micromorphic)
     
     endif()
     
@@ -21,11 +21,11 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MicromorphicSingleInclusion MicromorphicSingleInclusion.cpp)
     target_link_libraries(MicromorphicSingleInclusion PUBLIC mfem micromorphic)
 
-    add_executable(MicromorphicFDSingleInclusion MicromorphicFDSingleInclusion.cpp)
-    target_link_libraries(MicromorphicFDSingleInclusion PUBLIC mfem micromorphic)
-    
     add_executable(MicromorphicUniaxialExtension MicromorphicUniaxialExtension.cpp)
     target_link_libraries(MicromorphicUniaxialExtension PUBLIC mfem micromorphic)
+
+    add_executable(MicromorphicFDSingleInclusion MicromorphicFDSingleInclusion.cpp)
+    target_link_libraries(MicromorphicFDSingleInclusion PUBLIC mfem micromorphic)
 
     add_executable(MicromorphicFDUniaxialExtension MicromorphicFDUniaxialExtension.cpp)
     target_link_libraries(MicromorphicFDUniaxialExtension PUBLIC mfem micromorphic)
@@ -41,6 +41,9 @@ if (NOT MFEM_USE_CUDA)
 
     add_executable(MicromorphicFungFDSingleInclusion MicromorphicFungFDSingleInclusion.cpp)
     target_link_libraries(MicromorphicFungFDSingleInclusion PUBLIC mfem micromorphic)
+
+    add_executable(MicromorphicFungFDDoubleInclusion MicromorphicFungFDDoubleInclusion.cpp)
+    target_link_libraries(MicromorphicFungFDDoubleInclusion PUBLIC mfem micromorphic)
 
 else()
 

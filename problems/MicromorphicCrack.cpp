@@ -10,15 +10,15 @@ int main(int argc, char *argv[])
     double A1, A2, A3, A4, A5, A8, A10, A11, A13, A14, A15;
     
     // Simulation parameters
-    std::string MeshFile, ResultDirectory;    
-    int II = 0;
+    std::string MeshFile, ResultFile;   
+    
+    // Boundary condition values
     double TopForce = 0., BottomPhi = 0.;
 
     // Parse command line inputs
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
-    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&b1, "-b1", "--b1", "b1");
@@ -143,9 +143,9 @@ int main(int argc, char *argv[])
     uDirichletBCDOFs.Append(BottomEdgeDirichletBCDOFs);
 
     phi_space.GetEssentialTrueDofs(BottomEdge, BottomEdgeDirichletBCDOFs, 3);
-    for (int ii=0; ii<BottomEdgeDirichletBCDOFs.Size(); ii++)
+    for (int i=0; i<BottomEdgeDirichletBCDOFs.Size(); i++)
     {
-        x.GetBlock(1)[BottomEdgeDirichletBCDOFs[ii]] = BottomPhi;
+        x.GetBlock(1)[BottomEdgeDirichletBCDOFs[i]] = BottomPhi;
     }
     phi_space.GetEssentialTrueDofs(BottomEdge, BottomEdgeDirichletBCDOFs);
     phiDirichletBCDOFs.Append(BottomEdgeDirichletBCDOFs);
@@ -176,8 +176,7 @@ int main(int argc, char *argv[])
     CalcMindlinRelativeStrain(u, phi, e);
     CalcMindlinCauchyStress(eps, e, MicroMat, sigma);
 
-    std::string filename = ResultDirectory + "micromorphic_result_" + std::to_string(II) + ".vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

@@ -28,66 +28,66 @@ u_r_match, match_info = [], []
 TargetExponent = 0.52
 
 # Get data for scaled g_1 and g2
-for ii in range(0, len(g2)):
-    for jj in range(0, len(LengthScaleIndices)):
+for i in range(0, len(g2)):
+    for j in range(0, len(LengthScaleIndices)):
 
-        FileIndex = len(LengthScaleIndices)*ii + jj
+        FileIndex = len(LengthScaleIndices)*i + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
         Displacements = af.GetArray(Filename, "u")
         RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
-        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[jj]]**FitExponent]
+        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[j]]**FitExponent]
         C_g.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
         
-        for kk in range(0, len(gIndices)):
-            if ii == gIndices[kk] and jj == 2: # Data for l=0.27r_inc
+        for k in range(0, len(gIndices)):
+            if i == gIndices[k] and j == 2: # Data for l=0.27r_inc
                 u_r_g.append(RadialDisplacements / InclusionRadius)
                 
-        if ii == FittedBatch: # Data for fits
+        if i == FittedBatch: # Data for fits
             u_r.append(RadialDisplacements / InclusionRadius)      
-            u_r_fit.append(af.ElasticFunc(r_s, C_g[len(LengthScaleIndices)*ii + jj][0], \
-                            C_g[len(LengthScaleIndices)*ii + jj][1]) / InclusionRadius)
+            u_r_fit.append(af.ElasticFunc(r_s, C_g[len(LengthScaleIndices)*i + j][0], \
+                            C_g[len(LengthScaleIndices)*i + j][1]) / InclusionRadius)
 
-        if abs(C_g[ii*len(LengthScaleIndices)+jj][1] - TargetExponent) < 0.005:
+        if abs(C_g[i*len(LengthScaleIndices)+j][1] - TargetExponent) < 0.005:
             u_r_match.append(RadialDisplacements / InclusionRadius)
-            match_info.append([0, ii, jj])
+            match_info.append([0, i, j])
 
 # Get data for scaled b_1 and b2
-for ii in range(0, len(b2)):
-   for jj in range(0, len(LengthScaleIndices)):
+for i in range(0, len(b2)):
+   for j in range(0, len(LengthScaleIndices)):
 
-        FileIndex = len(LengthScaleIndices)*(len(g2)+ii) + jj
+        FileIndex = len(LengthScaleIndices)*(len(g2)+i) + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
         Displacements = af.GetArray(Filename, "u")
         RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
-        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[jj]]**FitExponent]
+        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[j]]**FitExponent]
         C_b.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
 
-        for kk in range(0, len(bIndices)):
-            if ii == bIndices[kk] and jj == 2: # Data for l=0.27r_inc
+        for k in range(0, len(bIndices)):
+            if i == bIndices[k] and j == 2: # Data for l=0.27r_inc
                 u_r_b.append(RadialDisplacements / InclusionRadius)
 
-        if abs(C_b[ii*len(LengthScaleIndices)+jj][1] - TargetExponent) < 0.005:
+        if abs(C_b[i*len(LengthScaleIndices)+j][1] - TargetExponent) < 0.005:
             u_r_match.append(RadialDisplacements / InclusionRadius)
-            match_info.append([1, ii, jj])
+            match_info.append([1, i, j])
 
 # Get data for comparing lambda-like material parameters (None, A_3, A_4, A_8)
-for ii in range(0, len(CommandLineIndices)+1): # +1 added for case with no lambda-like material parameter
-    for jj in range(0, len(LengthScales)):
+for i in range(0, len(CommandLineIndices)+1): # +1 added for case with no lambda-like material parameter
+    for j in range(0, len(LengthScales)):
 
-        FileIndex = len(LengthScaleIndices)*(len(g2)+len(b2)) + len(LengthScales)*ii + jj
+        FileIndex = len(LengthScaleIndices)*(len(g2)+len(b2)) + len(LengthScales)*i + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
         Displacements = af.GetArray(Filename, "u")
         RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
-        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[jj]**FitExponent]
+        FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[j]**FitExponent]
         C_A.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
 
-        for kk in range(0, len(LengthScaleIndices)):
-            if ii == 0 and jj == LengthScaleIndices[kk]:
+        for k in range(0, len(LengthScaleIndices)):
+            if i == 0 and j == LengthScaleIndices[k]:
                 u_r_A.append(RadialDisplacements / InclusionRadius)
 
-        if abs(C_A[ii*len(LengthScales)+jj][1] - TargetExponent) < 0.005:
+        if abs(C_A[i*len(LengthScales)+j][1] - TargetExponent) < 0.005:
             u_r_match.append(RadialDisplacements / InclusionRadius)
-            match_info.append([2, ii, jj])
+            match_info.append([2, i, j])
 
 # Normalize arrays for plotting
 r /= InclusionRadius
@@ -231,11 +231,11 @@ if fig3:
 
 fig4 = plt.figure() # Best fit exponents as a function of g2/mu and g_1/lambda
 if fig4:
-    plt.plot([val/mu for val in g2], [C_g[3*ii][1] for ii in range(0, len(g2))], 
+    plt.plot([val/mu for val in g2], [C_g[3*i][1] for i in range(0, len(g2))], 
              color="peru", label="$l/r_{inc}=0.1$", marker="^", markersize=af.MarkerSize, linewidth=af.LineWidth)
-    plt.plot([val/mu for val in g2], [C_g[3*ii+1][1] for ii in range(0, len(g2))], 
+    plt.plot([val/mu for val in g2], [C_g[3*i+1][1] for i in range(0, len(g2))], 
              color="firebrick", label="$l/r_{inc}=0.27$", marker="s", markersize=af.MarkerSize, linewidth=af.LineWidth)
-    plt.plot([val/mu for val in g2], [C_g[3*ii+2][1] for ii in range(0, len(g2))], 
+    plt.plot([val/mu for val in g2], [C_g[3*i+2][1] for i in range(0, len(g2))], 
              color="saddlebrown", label="$l/r_{inc}=0.52$", marker="o", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([-0.96, 0.96], [1., 1.], linestyle="dashed", color="black", linewidth=af.LineWidth)
     plt.legend(fontsize=af.FontSize, loc="center right", bbox_to_anchor=(1.,0.75))
@@ -293,11 +293,11 @@ if fig5:
 
 fig6 = plt.figure() # Best fit exponents as a function of b_1/lambda and b2/2mu
 if fig6:
-    plt.plot([val/(2.*mu) for val in b2], [C_b[3*ii][1] for ii in range(0, len(b2))], 
+    plt.plot([val/(2.*mu) for val in b2], [C_b[3*i][1] for i in range(0, len(b2))], 
                 color="peru", label="$l/r_{inc}=0.1$", marker="^", markersize=af.MarkerSize, linewidth=af.LineWidth)
-    plt.plot([val/(2.*mu) for val in b2], [C_b[3*ii+1][1] for ii in range(0, len(b2))], 
+    plt.plot([val/(2.*mu) for val in b2], [C_b[3*i+1][1] for i in range(0, len(b2))], 
                 color="firebrick", label="$l/r_{inc}=0.27$", marker="s", markersize=af.MarkerSize, linewidth=af.LineWidth)
-    plt.plot([val/(2.*mu) for val in b2], [C_b[3*ii+2][1] for ii in range(0, len(b2))], 
+    plt.plot([val/(2.*mu) for val in b2], [C_b[3*i+2][1] for i in range(0, len(b2))], 
                 color="saddlebrown", label="$l/r_{inc}=0.52$", marker="o", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([-0.15, 5.2], [1., 1.], linestyle="dashed", color="black", linewidth=af.LineWidth)
     plt.legend(fontsize=af.FontSize, loc="center right", bbox_to_anchor=(1.,0.75))
@@ -355,13 +355,13 @@ if fig7:
 
 fig8 = plt.figure() # Best fit exponents a function of A_3, A_4, A_8, and A_10 (single internal lengthscale)
 if fig8:
-    plt.plot(NormalizedLengthScales, [C_A[ii][1] for ii in range(0,len(LengthScales))], 
+    plt.plot(NormalizedLengthScales, [C_A[i][1] for i in range(0,len(LengthScales))], 
              color="mediumpurple", label="$A_3$", marker="8", markersize=af.MarkerSize, linewidth=af.LineWidth)
-    plt.plot(NormalizedLengthScales, [C_A[len(LengthScales)+ii][1] for ii in range(0, len(LengthScales))], 
+    plt.plot(NormalizedLengthScales, [C_A[len(LengthScales)+i][1] for i in range(0, len(LengthScales))], 
              color="navy", label="$A_4$", marker="s", markersize=af.MarkerSize+1, linewidth=af.LineWidth+1)
-    plt.plot(NormalizedLengthScales, [C_A[2*len(LengthScales)+ii][1] for ii in range(0, len(LengthScales))], 
+    plt.plot(NormalizedLengthScales, [C_A[2*len(LengthScales)+i][1] for i in range(0, len(LengthScales))], 
              color="royalblue", label="$A_8$", marker="^", markersize=af.MarkerSize-1, linewidth=af.LineWidth-1)
-    plt.plot(NormalizedLengthScales, [C_A[3*len(LengthScales)+ii][1] for ii in range(0, len(LengthScales))], 
+    plt.plot(NormalizedLengthScales, [C_A[3*len(LengthScales)+i][1] for i in range(0, len(LengthScales))], 
                 color="firebrick", label="None", marker="o", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([8e-2, 1.2e1], [1., 1.], linestyle="dashed", color="black", linewidth=af.LineWidth)
     plt.legend(fontsize=af.FontSize, loc="lower left")

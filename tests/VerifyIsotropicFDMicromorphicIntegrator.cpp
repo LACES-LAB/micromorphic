@@ -218,6 +218,17 @@ TEST_CASE("Isotropic 2-D Gradient Matrix Finite-Difference Verification")
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
+    
+    double delta = 0.1; // Square is stretched by delta in all directions
+    auto nodes = u_space.GetFE(0)->GetNodes(); // Mesh is comprised of single square
+    int num_nodes = nodes.Size();
+    for (int i=0; i<num_nodes; i++)
+    {
+        mfem::IntegrationPoint ip = nodes.IntPoint(i);
+        x.GetBlock(0)[i] = ip.x*delta;
+        x.GetBlock(0)[i+num_nodes] = ip.y*delta;
+    }
+
     x.SyncToBlocks();
     x.SyncFromBlocks();
 
@@ -242,7 +253,7 @@ TEST_CASE("Isotropic 2-D Gradient Matrix Finite-Difference Verification")
     for (int j=0; j<block_offsets[2]; j++)
     {
         x[j] += diff;
-        B.Mult(x,y2);
+        B.Mult(x, y2);
         x[j] -= diff;
 
         for (int i=0; i<block_offsets[2]; i++)
@@ -256,21 +267,23 @@ TEST_CASE("Isotropic 2-D Gradient Matrix Finite-Difference Verification")
     mfem::DenseMatrix dense_grad;
     sparse_grad.ToDenseMatrix(dense_grad);
 
-    double error, max_error = 0., max_error_mat_entry;
+    double error, max_error = 0.;
+    int I, J;
     for (int i=0; i<fd_grad.Height(); i++)
     {
         for (int j=0; j<fd_grad.Width(); j++)
         {
             error = std::abs(dense_grad(i,j) - fd_grad(i,j));
             if (error > max_error) 
-            {
+            {   
                 max_error = error;
-                max_error_mat_entry = std::abs(fd_grad(i,j));
+                I = i;
+                J = j;
             }
         }
     }
-
-    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-6));
+    
+    REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
 TEST_CASE("Isotropic 3-D Gradient Matrix Finite-Difference Verification")
@@ -301,6 +314,18 @@ TEST_CASE("Isotropic 3-D Gradient Matrix Finite-Difference Verification")
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
+
+    double delta = 0.1; // Cube is stretched by delta in all directions
+    auto nodes = u_space.GetFE(0)->GetNodes(); // Mesh is comprised of single cube
+    int num_nodes = nodes.Size();
+    for (int i=0; i<num_nodes; i++)
+    {
+        mfem::IntegrationPoint ip = nodes.IntPoint(i);
+        x.GetBlock(0)[i] = ip.x*delta;
+        x.GetBlock(0)[i+num_nodes] = ip.y*delta;
+        x.GetBlock(0)[i+2*num_nodes] = ip.z*delta;
+    }
+
     x.SyncToBlocks();
     x.SyncFromBlocks();
 
@@ -325,7 +350,7 @@ TEST_CASE("Isotropic 3-D Gradient Matrix Finite-Difference Verification")
     for (int j=0; j<block_offsets[2]; j++)
     {
         x[j] += diff;
-        B.Mult(x,y2);
+        B.Mult(x, y2);
         x[j] -= diff;
 
         for (int i=0; i<block_offsets[2]; i++)
@@ -339,19 +364,21 @@ TEST_CASE("Isotropic 3-D Gradient Matrix Finite-Difference Verification")
     mfem::DenseMatrix dense_grad;
     sparse_grad.ToDenseMatrix(dense_grad);
 
-    double error, max_error = 0., max_error_mat_entry;
+    double error, max_error = 0.;
+    int I, J;
     for (int i=0; i<fd_grad.Height(); i++)
     {
         for (int j=0; j<fd_grad.Width(); j++)
         {
             error = std::abs(dense_grad(i,j) - fd_grad(i,j));
             if (error > max_error) 
-            {
+            {   
                 max_error = error;
-                max_error_mat_entry = std::abs(fd_grad(i,j));
+                I = i;
+                J = j;
             }
         }
     }
-
-    REQUIRE_THAT((max_error/max_error_mat_entry), Catch::Matchers::WithinAbs(0., 1e-6));
+    
+    REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }

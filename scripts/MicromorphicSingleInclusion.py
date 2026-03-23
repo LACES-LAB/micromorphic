@@ -2,8 +2,10 @@ import subprocess
 import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius, MeshFile1
 
-Executable = "../build/MicromorphicSingleInclusion"
 ResultDirectory = "../results/SingleInclusion/"
+
+# Inclusion contraction
+u_r = -(InclusionRadius*(3./100.))
 
 # Metadata
 CommandLineIndices = [26, 28, 32] # Indices fo A3 A4 and A8
@@ -36,10 +38,9 @@ def RunMFEM(CommandLineInput):
 
 def main():
 
-    CommandLineInput = [Executable]
+    CommandLineInput = ["../build/MicromorphicSingleInclusion"]
     CommandLineInput.extend(["--MeshFile", MeshFile1])
-    CommandLineInput.extend(["--ResultDirectory", ResultDirectory])
-    CommandLineInput.extend(["--index", " "])
+    CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])
     CommandLineInput.extend(["-mu", str(mu)])
     CommandLineInput.extend(["-b1", str(b1[4])])
@@ -58,37 +59,43 @@ def main():
     CommandLineInput.extend(["-A13", "0."])
     CommandLineInput.extend(["-A14", "0."])
     CommandLineInput.extend(["-A15", "0."])
+    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
+    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
+
 
     for i in range(0, len(g2)):
         for j in range(0, len(LengthScaleIndices)): # Only 3 length scales
-            CommandLineInput[6] = str(len(LengthScaleIndices)*i + j)
-            CommandLineInput[18] = str(g1[i])
-            CommandLineInput[20] = str(g2[i])
-            CommandLineInput[26] = str(A3[LengthScaleIndices[j]])
-            CommandLineInput[34] = str(A10[LengthScaleIndices[j]])
+            idx = len(LengthScaleIndices)*i + j
+            CommandLineInput[4] = str(ResultDirectory + "micromorphic_result_" + str(idx) + ".vtk")
+            CommandLineInput[16] = str(g1[i])
+            CommandLineInput[18] = str(g2[i])
+            CommandLineInput[24] = str(A3[LengthScaleIndices[j]])
+            CommandLineInput[32] = str(A10[LengthScaleIndices[j]])
             RunMFEM(CommandLineInput)
 
-    CommandLineInput[18] = "0." # Reset g1
-    CommandLineInput[20] = "0." # Reset g2
+    CommandLineInput[16] = "0." # Reset g1
+    CommandLineInput[18] = "0." # Reset g2
 
     for i in range(0, len(b2)):
         for j in range(0, len(LengthScaleIndices)): # Only 3 length scales
-            CommandLineInput[6] = str(len(LengthScaleIndices)*(len(g2)+i) + j)
-            CommandLineInput[12] = str(b1[i])
-            CommandLineInput[14] = str(b2[i])
-            CommandLineInput[26] = str(A3[LengthScaleIndices[j]])
-            CommandLineInput[34] = str(A10[LengthScaleIndices[j]])
+            idx = len(LengthScaleIndices)*(len(g2)+i) + j
+            CommandLineInput[4] = str(ResultDirectory + "micromorphic_result_" + str(idx) + ".vtk")
+            CommandLineInput[10] = str(b1[i])
+            CommandLineInput[12] = str(b2[i])
+            CommandLineInput[24] = str(A3[LengthScaleIndices[j]])
+            CommandLineInput[32] = str(A10[LengthScaleIndices[j]])
             RunMFEM(CommandLineInput)
 
-    CommandLineInput[12] = str(Lambda) # Reset b1
-    CommandLineInput[14] = str(2.*mu) # Reset b2
-    CommandLineInput[26] = "0." # Reset A3
-    CommandLineInput[34] = "0." # Reset A10
+    CommandLineInput[10] = str(Lambda) # Reset b1
+    CommandLineInput[12] = str(2.*mu) # Reset b2
+    CommandLineInput[24] = "0." # Reset A3
+    CommandLineInput[32] = "0." # Reset A10
 
     for i in range(0, len(CommandLineIndices)+1): # +1 added for case with no lambda-like material parameter
         for j in range(0, len(LengthScales)):
-            CommandLineInput[6] = str(len(LengthScaleIndices)*(len(g2)+len(b2)) + len(LengthScales)*i + j)
-            CommandLineInput[34] = str(A10[j])
+            idx = len(LengthScaleIndices)*(len(g2)+len(b2)) + len(LengthScales)*i + j
+            CommandLineInput[4] = str(ResultDirectory + "micromorphic_result_" + str(idx) + ".vtk")
+            CommandLineInput[32] = str(A10[j])
             if i != len(CommandLineIndices):
                 CommandLineInput[CommandLineIndices[i]] = str(A3[j])
                 RunMFEM(CommandLineInput)

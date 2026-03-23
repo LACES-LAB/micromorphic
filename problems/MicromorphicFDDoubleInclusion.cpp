@@ -6,59 +6,52 @@
 
 double r_inc, u_r, inc_spacing;
 
-double u_x_0(double x, double y, double z) {return u_r*(x+inc_spacing/2.)/r_inc;}
-
-double u_x_1(double x, double y, double z) {return u_r*(x-inc_spacing/2.)/r_inc;}
-
-double u_y(double x, double y, double z) {return u_r*y/r_inc;}
-
-double phi_xx_0(double x, double y, double z) 
+void u_inc1(const mfem::Vector& x, double factor, mfem::Vector &u)
 {
-    double x_p = x + inc_spacing/2.;
-    double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(y,2));
-    phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_xx;
+    u.SetSize(2);
+    u[0] = u_r*(x[0]+inc_spacing/2.)/r_inc;
+    u[1] = u_r*x[1]/r_inc;
+    u *= factor;
 }
 
-double phi_xy_0(double x, double y, double z) 
+void u_inc2(const mfem::Vector& x, double factor, mfem::Vector &u)
 {
-    double x_p = x + inc_spacing/2.;
-    double phi_xy = r_inc*u_r*x_p*y;
-    phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_xy;
+    u.SetSize(2);
+    u[0] = u_r*(x[0]-inc_spacing/2.)/r_inc;
+    u[1] = u_r*x[1]/r_inc;
+    u *= factor;
 }
 
-
-double phi_yy_0(double x, double y, double z) 
+void phi_inc1(const mfem::Vector& x, double factor, mfem::Vector &phi)
 {
-    double x_p = x + inc_spacing/2.;
-    double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x_p,2) + u_r*std::pow(y,2));
-    phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_yy;
+    // phi functions result in 0 couple strain on the boundary
+    phi.SetSize(4);
+    double x_p = x[0] + inc_spacing/2.;
+    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[1] = r_inc*u_r*x_p*x[1];
+    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[2] = r_inc*u_r*x_p*x[1];
+    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi *= factor;
 }
 
-double phi_xx_1(double x, double y, double z) 
+void phi_inc2(const mfem::Vector& x, double factor, mfem::Vector &phi)
 {
-    double x_p = x - inc_spacing/2.;
-    double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(y,2));
-    phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_xx;
-}
-
-double phi_xy_1(double x, double y, double z) 
-{
-    double x_p = x - inc_spacing/2.;
-    double phi_xy = r_inc*u_r*x_p*y;
-    phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_xy;
-}
-
-double phi_yy_1(double x, double y, double z) 
-{
-    double x_p = x - inc_spacing/2.;
-    double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x_p,2) + u_r*std::pow(y,2));
-    phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(y,2)));
-    return phi_yy;
+    // phi functions result in 0 couple strain on the boundary
+    phi.SetSize(4);
+    double x_p = x[0] - inc_spacing/2.;
+    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[1] = r_inc*u_r*x[0]*x[1];
+    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[2] = r_inc*u_r*x[0]*x[1];
+    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi *= factor;
 }
 
 int main(int argc, char** argv)
@@ -156,24 +149,12 @@ int main(int argc, char** argv)
     b.SyncFromBlocks();
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 0, &u_x_0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 1, &u_y));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, &u_x_1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, &u_y));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 3, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, u_inc1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_inc2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_inc1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_inc2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
@@ -185,7 +166,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
     cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(19, b, x);
+    cns.SolveSteppedTotalLagrangian(38, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

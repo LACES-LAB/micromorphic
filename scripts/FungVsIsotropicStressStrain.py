@@ -9,11 +9,11 @@ Fung_stress, Isotropic_stress = [], []
 for i in range(0,len(strains)):
     FungFileName = str(ResultDirectory + "Fung_FD_micromorphic_result_" + str(i) + ".vtk")
     Fung_s0 = af.GetArray(FungFileName, "sigma0")
-    Fung_stress.append(af.GetSquareEdgeFieldIntegral(nodes, Fung_s0, 1))
+    Fung_stress.append(af.GetSquareEdgeBoundaryIntegral(nodes, Fung_s0, 1))
 
     IsotropicFileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
     Isotropic_s0 = af.GetArray(IsotropicFileName, "sigma0")
-    Isotropic_stress.append(af.GetSquareEdgeFieldIntegral(nodes, Isotropic_s0, 1))
+    Isotropic_stress.append(af.GetSquareEdgeBoundaryIntegral(nodes, Isotropic_s0, 1))
 
 fig1 = plt.figure()
 if fig1:

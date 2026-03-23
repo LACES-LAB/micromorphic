@@ -1,8 +1,7 @@
 import subprocess
 import AuxFuncs as af
 
-Executable = "../build/MicromorphicFungFDUniaxialExtension"
-MeshFile = "../meshes/Square_4.msh" # 8 corresponds to 2116 elements
+MeshFile = "../meshes/Square_6.msh" # 8 corresponds to 2116 elements
 ResultDirectory = "../results/UniaxialExtension/"
 
 E = 20.
@@ -16,7 +15,7 @@ strains = [0.03*i for i in range(1,11)]
 
 def main():
  
-    CommandLineInput = [Executable]
+    CommandLineInput = ["../build/MicromorphicFungFDUniaxialExtension"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(1.)])

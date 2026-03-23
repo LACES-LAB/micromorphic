@@ -1,13 +1,10 @@
 import subprocess
-import AuxFuncs as af
 from MicromorphicFungFDUniaxialExtension import MeshFile, ResultDirectory
 from MicromorphicFungFDUniaxialExtension import nu, Lambda, mu, kappa, tau7, strains
 
-Executable = "../build/MicromorphicFDUniaxialExtension"
-
 def main():
- 
-    CommandLineInput = [Executable]
+
+    CommandLineInput = ["../build/MicromorphicFDUniaxialExtension"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])

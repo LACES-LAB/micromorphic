@@ -100,17 +100,17 @@ int main(int argc, char** argv)
                                 tau_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, phi_edge));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, phi_edge));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0., 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_edge, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_edge, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
@@ -118,8 +118,8 @@ int main(int argc, char** argv)
     
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-10);
-    cns.SetAbsTol(1e-6);
+    cns.SetRelTol(1e-14);
+    cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
     cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_right/0.01)), b, x);

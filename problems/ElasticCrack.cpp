@@ -9,15 +9,15 @@ int main(int argc, char *argv[])
     double mu, lambda;
     
     // Simulation parameters
-    std::string MeshFile, ResultDirectory;
+    std::string MeshFile, ResultFile;
+    
+    // Boundary condition
     double TopForce = 0.;
-    int II = 0;
 
     // Parse command line inputs
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result directory");
-    args.AddOption(&II, "-idx", "--index", "Utility index");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&TopForce, "-tf", "--TopForce", "Top edge force magnitude");
@@ -70,8 +70,7 @@ int main(int argc, char *argv[])
     CalcStrain(u, eps);
     CalcCauchyStress(eps, mu_coeff, lambda_coeff, sigma);
 
-    std::string filename = ResultDirectory + "elastic_result_" + std::to_string(II) + ".vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

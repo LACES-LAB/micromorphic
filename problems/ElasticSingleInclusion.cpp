@@ -8,19 +8,19 @@ int main(int argc, char *argv[])
     double lambda, mu;
     
     // Simulation parameters
-    std::string MeshFile, ResultDirectory;
-    double InclusionRadius = 0.001;
-    double RadialDisplacement = 0.;
+    std::string MeshFile, ResultFile;
+    double r_inc = 0.001;
+    double u_r = -0.03*r_inc;
     double tol = 1e-12;
 
     // Parse command line inputs
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
+    args.AddOption(&ResultFile, "-rd", "--ResultFile", "Result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");  
-    args.AddOption(&InclusionRadius, "-ir", "--InclusionRadius", "Inclusion Radius");
-    args.AddOption(&RadialDisplacement, "-d", "--RadialDisplacement", "Radial Inclusion Displacement");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Inclusion radial contraction");
     args.Parse();
 
     auto mu_coeff = mfem::ConstantCoefficient(mu);
@@ -62,15 +62,15 @@ int main(int argc, char *argv[])
         vdofs.SetSize(dim*dof);
         u_space.GetBdrElementVDofs(bdr_el, vdofs);
 
-        for(int ii=0; ii<dof; ii++)
+        for(int i=0; i<dof; i++)
         { 
-            double r = std::sqrt(std::pow(NodeCoords(0, ii), 2) + std::pow(NodeCoords(1, ii), 2));
-            if (std::abs(r - InclusionRadius) < tol)
+            double r = std::sqrt(std::pow(NodeCoords(0, i), 2) + std::pow(NodeCoords(1, i), 2));
+            if (std::abs(r - r_inc) < tol)
             {
-                u[vdofs[ii]] = RadialDisplacement * NodeCoords(0, ii) / r;
-                u[vdofs[ii+dof]] = RadialDisplacement * NodeCoords(1,ii) / r;
-                bc_dof_list_u.Append(vdofs[ii]);
-                bc_dof_list_u.Append(vdofs[ii+dof]);
+                u[vdofs[i]] = u_r * NodeCoords(0, i) / r;
+                u[vdofs[i+dof]] = u_r * NodeCoords(1,i) / r;
+                bc_dof_list_u.Append(vdofs[i]);
+                bc_dof_list_u.Append(vdofs[i+dof]);
             }
         }
     }
@@ -88,8 +88,7 @@ int main(int argc, char *argv[])
     UMF_solver.Mult(B, X);
     a.RecoverFEMSolution(X, f, u);
 
-    std::string filename = ResultDirectory + "elastic_result.vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

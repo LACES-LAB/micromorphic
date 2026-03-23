@@ -10,9 +10,9 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     int bc_type; // Apply traction (0) or essential (1) boundary conditions
-    double u_bdr = 0., phi_bdr = 0.; // Essential boundary conditions
-    double T_bdr = 0., D_bdr = 0.; // Traction boundary conditions
-    
+    double u_bdr, phi_bdr; // Essential boundary conditions
+    double T_bdr, D_bdr; // Traction boundary conditions
+
     // I/O parameters
     std::string MeshFile, ResultFile;
 
@@ -78,41 +78,20 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    auto mat_prop_fec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto mat_prop_fespace = mfem::FiniteElementSpace(&mesh, &mat_prop_fec, 1);
-    
-    auto mu_gridfunc = mfem::GridFunction(&mat_prop_fespace);
-    auto kappa_gridfunc = mfem::GridFunction(&mat_prop_fespace);
-    auto sigma_gridfunc = mfem::GridFunction(&mat_prop_fespace);
-    auto tau7_gridfunc = mfem::GridFunction(&mat_prop_fespace);
-
-    std::mt19937 gen(2025);
-    std::uniform_real_distribution<> dist(0., 1.);
-
-    double local_factor;
-    for(int el=0; el<mat_prop_fespace.GetNE(); el++)
-    {
-        local_factor = dist(gen);
-        mu_gridfunc[el] = mu; //*local_factor;
-        kappa_gridfunc[el] = kappa; //*local_factor;
-        sigma_gridfunc[el] = sigma; //*local_factor;
-        tau7_gridfunc[el] = tau7; //*local_factor;
-    }
-
     auto lambda_coeff = mfem::ConstantCoefficient(lambda);
-    auto mu_coeff = mfem::GridFunctionCoefficient(&mu_gridfunc);
+    auto mu_coeff = mfem::ConstantCoefficient(mu);
     auto eta_coeff = mfem::ConstantCoefficient(eta);
     auto nu_coeff = mfem::ConstantCoefficient(nu);
-    auto kappa_coeff = mfem::GridFunctionCoefficient(&kappa_gridfunc);
+    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
     auto tau_coeff = mfem::ConstantCoefficient(tau);
-    auto sigma_coeff = mfem::GridFunctionCoefficient(&sigma_gridfunc);
+    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
     auto tau1_coeff = mfem::ConstantCoefficient(tau1);
     auto tau2_coeff = mfem::ConstantCoefficient(tau2);
     auto tau3_coeff = mfem::ConstantCoefficient(tau3);
     auto tau4_coeff = mfem::ConstantCoefficient(tau4);
     auto tau5_coeff = mfem::ConstantCoefficient(tau5);
     auto tau6_coeff = mfem::ConstantCoefficient(tau6);
-    auto tau7_coeff = mfem::GridFunctionCoefficient(&tau7_gridfunc);
+    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
     auto tau8_coeff = mfem::ConstantCoefficient(tau8);
     auto tau9_coeff = mfem::ConstantCoefficient(tau9);
     auto tau10_coeff = mfem::ConstantCoefficient(tau10);
@@ -126,66 +105,63 @@ int main(int argc, char** argv)
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
     
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 1, 0.)); // Horizontal centerline fixed in y
-    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0, 0.)); // Vertical centerline fixed in x
-    
-    // Zero micro displacement at the center point
-    //mfem::Vector center({0.5, 0.5});
-    //ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 0, 0.));
-    //ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 1, 0.));
-    //ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 2, 0.));
-    //ess_bcs.emplace_back(EssentialBoundaryCondition(center, 1, 3, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1)); // Horizontal centerline fixed in y
+    ess_bcs.emplace_back(EssentialBoundaryCondition(6, 0, 0., 0)); // Vertical centerline fixed in x
 
     std::vector<TractionBoundaryCondition> tr_bcs;
 
     if (bc_type == 0)
     {
-        tr_bcs.emplace_back(TractionBoundaryCondition(0, 0, 1, -T_bdr)); // Bottom edge has downward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, 0, T_bdr)); // Right edge has rightward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, 1, T_bdr)); // Top edge has upward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, 0, -T_bdr)); // Left edge has leftward force 
-    
-        // double tractions to match zero micro displacement gradient results
-        tr_bcs.emplace_back(TractionBoundaryCondition(0, 1, 0, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(0, 1, 3, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, 0, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, 3, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, 0, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, 3, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, 0, D_bdr));
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, 3, D_bdr));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, -u_bdr, 1)); // Bottom edge is displaced downwards
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_bdr, 0)); // Right edge is displaced rightwards 
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, u_bdr, 1)); // Top edge is displaced upwards 
+        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, -u_bdr, 0)); // Left edge is displaced leftwards
+
+        // Zero micro displacement gradient on all edges 
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_bdr, 0));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 1));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 2));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_bdr, 3));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_bdr, 0));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_bdr, 3));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_bdr, 0));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 1));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 2));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_bdr, 3));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_bdr, 0));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
+        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_bdr, 3));
     }
     else if (bc_type == 1)
     {
-        ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 1, -u_bdr)); // Bottom edge is displaced downwards
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_bdr)); // Right edge is displaced rightwards 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 1, u_bdr)); // Top edge is displaced upwards 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, -u_bdr)); // Left edge is displaced leftwards
-
-        // Zero micro displacement gradient on all edges 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 0, phi_bdr));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 1, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 2, 0.));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, phi_bdr));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, phi_bdr));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, phi_bdr));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0, phi_bdr));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 1, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 2, 0.));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 3, phi_bdr));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, phi_bdr));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
-        //ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, phi_bdr));
+        tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, -T_bdr, 1)); // Bottom edge has downward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, T_bdr, 0)); // Right edge has rightward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, T_bdr, 1)); // Top edge has upward force
+        tr_bcs.emplace_back(TractionBoundaryCondition(4, 0, -T_bdr, 0)); // Left edge has leftward force 
+    
+        // Double tractions to match zero micro displacement gradient results
+        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, D_bdr, 0));
+        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, D_bdr, 3));
+        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, D_bdr, 0));
+        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, D_bdr, 3));
+        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, D_bdr, 0));
+        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, D_bdr, 3));
+        tr_bcs.emplace_back(TractionBoundaryCondition(4, 1, D_bdr, 0));
+        tr_bcs.emplace_back(TractionBoundaryCondition(4, 1, D_bdr, 3));
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
-    B.AddBoundaryIntegrator(new FDMicromorphicTractionIntegrator());
-    B.SetTractionBoundaryConditions(tr_bcs);
+    
+    if (bc_type == 1)
+    {
+        B.AddBoundaryIntegrator(new FDMicromorphicTractionIntegrator());
+        B.SetTractionBoundaryConditions(tr_bcs);
+    }
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
@@ -193,7 +169,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
-    cns.Mult(b,x);
+    cns.Mult(b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

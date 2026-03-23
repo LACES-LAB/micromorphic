@@ -8,7 +8,7 @@ MeshSizes1 = [InclusionRadius/150., FarFieldRadius1/50.]
 
 FarFieldRadius2 = 1e3 * InclusionRadius
 MeshFile2 = "../meshes/CoarseSingleInclusionFarField.msh"
-MeshSizes2 = [InclusionRadius/40., FarFieldRadius2/40.]
+MeshSizes2 = [InclusionRadius/10., FarFieldRadius2/10.]
 
 def main():
 
@@ -29,9 +29,7 @@ def main():
     Surface1 = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
     gmsh.model.addPhysicalGroup(2, Surface1, tag=3, name="Surface")
 
-    #gmsh.option.setNumber("Mesh.ElementOrder", 2)
-    #gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)
-    #gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
+    gmsh.option.setNumber("Mesh.ElementOrder", 1)
     gmsh.model.mesh.generate(dim=2)
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.write(MeshFile1)
@@ -52,9 +50,7 @@ def main():
     Surface2 = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
     gmsh.model.addPhysicalGroup(2, Surface2, tag=3, name="Surface")
 
-    #gmsh.option.setNumber("Mesh.ElementOrder", 2)
-    #gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)
-    #gmsh.option.setNumber("Mesh.HighOrderOptimize", 1)
+    gmsh.option.setNumber("Mesh.ElementOrder", 1)
     gmsh.model.mesh.generate(dim=2)
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.write(MeshFile2)

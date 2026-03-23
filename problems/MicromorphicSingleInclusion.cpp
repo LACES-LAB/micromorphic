@@ -10,13 +10,16 @@ int main(int argc, char *argv[])
     double A1, A2, A3, A4, A5, A8, A10, A11, A13, A14, A15;
 
     // I/O Parameters
-    std::string MeshFile, ResultDirectory;
-    int II = 0;   
+    std::string MeshFile, ResultFile;
+
+    // Inclusion parameters 
+    double r_inc = 0.001;
+    double u_r = -0.03*r_inc;
+    double tol = 1e-12;
 
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
-    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&ResultFile, "-rd", "--ResultFile", "Result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&b1, "-b1", "--b1", "b1");
@@ -35,6 +38,10 @@ int main(int argc, char *argv[])
     args.AddOption(&A13, "-A13", "--A13", "A13");
     args.AddOption(&A14, "-A14", "--A14", "A14");
     args.AddOption(&A15, "-A15", "--A15", "A15");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Inclusion radial contraction");
+
+
     args.Parse();
     if (!args.Good())
     {
@@ -98,13 +105,9 @@ int main(int argc, char *argv[])
     u_space.GetEssentialTrueDofs(FarField, uDirichletBCDOFs);
     phi_space.GetEssentialTrueDofs(FarField, phiDirichletBCDOFs);
 
+    // Radial contraction boundary condition for u
     mfem::Array<int> vdofs;
     mfem::DenseMatrix coords;
-    double r_inc = 0.001;
-    double u_r = 0.03*r_inc;
-    double tol = 1e-12;
-
-    // Radial contraction boundary condition for u
     for(int bdr_el=0; bdr_el<u_space.GetNBE(); bdr_el++)
     {
         const mfem::FiniteElement *BE = u_space.GetBE(bdr_el);
@@ -120,15 +123,15 @@ int main(int argc, char *argv[])
         vdofs.SetSize(dim*dof);
         u_space.GetBdrElementVDofs(bdr_el, vdofs);
 
-        for(int ii=0; ii<dof; ii++)
+        for(int i=0; i<dof; i++)
         { 
-            double r = std::sqrt(std::pow(coords(0, ii), 2) + std::pow(coords(1, ii), 2));
+            double r = std::sqrt(std::pow(coords(0, i), 2) + std::pow(coords(1, i), 2));
             if (std::abs(r - r_inc) < tol)
             {
-                x.GetBlock(0)[vdofs[ii]] = u_r * coords(0, ii) / r;
-                x.GetBlock(0)[vdofs[ii+dof]] = u_r * coords(1,ii) / r;
-                uDirichletBCDOFs.Append(vdofs[ii]);
-                uDirichletBCDOFs.Append(vdofs[ii+dof]);
+                x.GetBlock(0)[vdofs[i]] = u_r * coords(0, i) / r;
+                x.GetBlock(0)[vdofs[i+dof]] = u_r * coords(1,i) / r;
+                uDirichletBCDOFs.Append(vdofs[i]);
+                uDirichletBCDOFs.Append(vdofs[i+dof]);
             }
         }
     }
@@ -150,20 +153,20 @@ int main(int argc, char *argv[])
         vdofs.SetSize(dim*dof);
         phi_space.GetBdrElementVDofs(bdr_el, vdofs);
 
-        for(int ii=0; ii<dof; ii++)
+        for(int i=0; i<dof; i++)
         { 
-            double r = std::sqrt(std::pow(coords(0,ii), 2) + std::pow(coords(1,ii), 2));
+            double r = std::sqrt(std::pow(coords(0,i), 2) + std::pow(coords(1,i), 2));
             if (std::abs(r - r_inc) < tol)
             {
-                x.GetBlock(1)[vdofs[ii]] = u_r * (1./r - std::pow(coords(0, ii), 2) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+dof]] = u_r * -(coords(0, ii) * coords(1, ii) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+2*dof]] = u_r * -(coords(0, ii) * coords(1, ii) / std::pow(r, 3));
-                x.GetBlock(1)[vdofs[ii+3*dof]] = u_r * (1./r - std::pow(coords(1, ii), 2) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[i]] = u_r * (1./r - std::pow(coords(0, i), 2) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[i+dof]] = u_r * -(coords(0, i) * coords(1, i) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[i+2*dof]] = u_r * -(coords(0, i) * coords(1, i) / std::pow(r, 3));
+                x.GetBlock(1)[vdofs[i+3*dof]] = u_r * (1./r - std::pow(coords(1, i), 2) / std::pow(r, 3));
 
-                phiDirichletBCDOFs.Append(vdofs[ii]);
-                phiDirichletBCDOFs.Append(vdofs[ii+dof]);
-                phiDirichletBCDOFs.Append(vdofs[ii+2*dof]);
-                phiDirichletBCDOFs.Append(vdofs[ii+3*dof]);
+                phiDirichletBCDOFs.Append(vdofs[i]);
+                phiDirichletBCDOFs.Append(vdofs[i+dof]);
+                phiDirichletBCDOFs.Append(vdofs[i+2*dof]);
+                phiDirichletBCDOFs.Append(vdofs[i+3*dof]);
             }
         }
     }
@@ -211,8 +214,7 @@ int main(int argc, char *argv[])
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     //phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    std::string filename = ResultDirectory + "micromorphic_result_" + std::to_string(II) + ".vtk";
-    std::ofstream file(filename);
+    std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

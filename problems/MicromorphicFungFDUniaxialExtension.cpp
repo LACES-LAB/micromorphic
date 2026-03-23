@@ -112,17 +112,17 @@ int main(int argc, char** argv)
                                 tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, phi_edge));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0, u_right));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 3, phi_edge));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0., 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_edge, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_edge, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
@@ -134,7 +134,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_right/0.005)), b, x);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_right/0.003)), b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

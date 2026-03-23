@@ -12,17 +12,16 @@ int main(int argc, char** argv)
     double A1, A2, A3, A4, A5, A8, A10, A11, A13, A14, A15;
     
     // Simulation paramters
-    std::string MeshFile, ResultDirectory;    
-    int II = 0;
-    int BoundaryConditionType = 0;
-    double uBoundaryCondition = 0.;
-    double phiBoundaryCondition = 0.;
+    std::string MeshFile, ResultFile;    
+    
+    // Boundary condition info
+    int BCType = 0;
+    double f_bdr = 0., u_bdr = 0., phi_bdr = 0.;
 
     // Parse command line input
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultDirectory, "-rd", "--ResultDirectory", "Result Directory");
-    args.AddOption(&II, "-idx", "--index", "Utility Index");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
+    args.AddOption(&ResultFile, "-rd", "--ResultFile", "Result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&b1, "-b1", "--b1", "b1");
@@ -41,18 +40,17 @@ int main(int argc, char** argv)
     args.AddOption(&A13, "-A13", "--A13", "A13");
     args.AddOption(&A14, "-A14", "--A14", "A14");
     args.AddOption(&A15, "-A15", "--A15", "A15");
-    args.AddOption(&BoundaryConditionType, "-bct", "--BoundaryConditionType", "0 (force) or 1 (equivalent displacement)");
-    args.AddOption(&uBoundaryCondition, "-uBC", "--uBoundaryCondition", "Boundary condition (force or displacement) value");
-    args.AddOption(&phiBoundaryCondition, "-phiBC", "--phiBoundaryCondition", "Boundary condition for micro displacement gradient");
+    args.AddOption(&BCType, "-b", "--BCType", "Boundary condition type");
+    args.AddOption(&u_bdr, "-u", "--Displacement", "Displacement boundary condition");
+    args.AddOption(&f_bdr, "-f", "--Force", "Force boundary condition");
+    args.AddOption(&phi_bdr, "-phi_bdr", "--MicroDisplacementGradient", 
+                        "Micro displacement gradient boundary condition");
     args.Parse();
     if (!args.Good())
     {
        args.PrintUsage(std::cout);
        return 1;
     }
-
-    MFEM_VERIFY(BoundaryConditionType == 0 || BoundaryConditionType == 1, 
-        "BoundaryConditionType must be 0 (force) or 1 (displacement).");
 
     auto lambda_coeff = mfem::ConstantCoefficient(lambda);
     auto mu_coeff = mfem::ConstantCoefficient(mu);
@@ -123,44 +121,82 @@ int main(int argc, char** argv)
     negative_x.GetBlock(1) = 0.;
     negative_x.SyncFromBlocks();
 
-    mfem::Array<int> uBCDOFs, phiBCDOFs, phi0BCDOFs;
-    mfem::Array<int> LeftEdge({0, 0, 0, 1});
+    auto f = mfem::LinearForm(&u_space);
 
-    // Populate non-zero essential boundary condition values
-    phi_space.GetEssentialTrueDofs(LeftEdge, phi0BCDOFs, 0);
+    mfem::Array<int> uDirichletBCDOFs, phiDirichletBCDOFs; // Global
+    mfem::Array<int> LeftEdge({0, 0, 0, 1, 0, 0}), RightEdge({0, 1, 0, 0, 0, 0});
+    mfem::Array<int> BCDOFs1, BCDOFs2, BCDOFs3, BCDOFs4; // Aux. arrays
+    mfem::Array<int> LeftAndRightEdge({0, 1, 0, 1, 0, 0});
+   
     if (device.IsEnabled())
     {
         x.HostReadWrite();
         negative_x.HostReadWrite();
     }
-    for (int ii=0; ii<phi0BCDOFs.Size(); ii++)
-    {
-        x.GetBlock(1)[phi0BCDOFs[ii]] = phiBoundaryCondition;
-        negative_x.GetBlock(1)[phi0BCDOFs[ii]] = -phiBoundaryCondition;
+
+    if (BCType == 0)
+    {   
+        // Set the non-zero displacement values in the solution vector
+        u_space.GetEssentialTrueDofs(RightEdge, BCDOFs1, 0);
+        for (int i=0; i<BCDOFs1.Size(); i++)
+        {
+            x.GetBlock(0)[BCDOFs1[i]] = u_bdr;
+            negative_x.GetBlock(0)[BCDOFs1[i]] = -u_bdr;
+        }  
+        
+        // Get all essential dofs for left and right edges in u space
+        u_space.GetEssentialTrueDofs(LeftAndRightEdge, BCDOFs2);
+        uDirichletBCDOFs.Append(BCDOFs2);
+
+        // Set the non-zero phi components
+        phi_space.GetEssentialTrueDofs(LeftAndRightEdge, BCDOFs3, 0);
+        for (int i=0; i<BCDOFs3.Size(); i++)
+        {
+            x.GetBlock(1)[BCDOFs3[i]] = phi_bdr;
+            negative_x.GetBlock(1)[BCDOFs3[i]] = -phi_bdr;
+        }
+
+        // Get all essential dofs for left and right phi space
+        phi_space.GetEssentialTrueDofs(LeftAndRightEdge, BCDOFs4);
+        phiDirichletBCDOFs.Append(BCDOFs4);
     }
+    else if (BCType == 1)
+    {  
+        // Get all essential dofs
+        u_space.GetEssentialTrueDofs(LeftEdge, BCDOFs1);
+        uDirichletBCDOFs.Append(BCDOFs1);
+        
+        // Assemble the right hand side top block
+        f.Update(&u_space, b.GetBlock(0), 0);
+        auto xForce = mfem::Vector({0., f_bdr, 0., 0., 0., 0.});
+        auto BoundaryForce = mfem::VectorArrayCoefficient(dim);
+        BoundaryForce.Set(0, new mfem::PWConstCoefficient(xForce));
+        BoundaryForce.Set(1, new mfem::ConstantCoefficient(0.));
+        f.AddBoundaryIntegrator(new mfem::VectorBoundaryLFIntegrator(BoundaryForce));
+        f.Assemble();
+        f.SyncAliasMemory(b);
+
+        // Set nonzero phiBCDofs
+        phi_space.GetEssentialTrueDofs(LeftEdge, BCDOFs3, 0);
+        for (int i=0; i<BCDOFs3.Size(); i++)
+        {
+            x.GetBlock(1)[BCDOFs3[i]] = phi_bdr;
+            negative_x.GetBlock(1)[BCDOFs3[i]] = -phi_bdr;
+        }
+
+        // Get all left edge phi dofs
+        phi_space.GetEssentialTrueDofs(LeftEdge, BCDOFs2);
+        phiDirichletBCDOFs.Append(BCDOFs2);
+    }
+
     x.SyncFromBlocks();
     negative_x.SyncFromBlocks();
-   
-    // Create a global array of essential boundary condition dofs
-    u_space.GetEssentialTrueDofs(LeftEdge, uBCDOFs);
-    phi_space.GetEssentialTrueDofs(LeftEdge, phiBCDOFs);
 
-    mfem::Array<int> GlobalBCDOFs(uBCDOFs.Size() + phiBCDOFs.Size());
-    int offset = uBCDOFs.Size();
+    mfem::Array<int> GlobalDirichletBCDOFs(uDirichletBCDOFs.Size() + phiDirichletBCDOFs.Size());
+    int offset = uDirichletBCDOFs.Size();
     int u_size = u_space.GetVSize();
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {GlobalBCDOFs[ii] = uBCDOFs[ii];}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {GlobalBCDOFs[ii + offset] = u_size + phiBCDOFs[ii];}
-
-    auto xForceComponent = mfem::Vector({0., uBoundaryCondition, 0., 0.});
-    auto BoundaryForce = mfem::VectorArrayCoefficient(mesh.SpaceDimension());
-    BoundaryForce.Set(0, new mfem::PWConstCoefficient(xForceComponent));
-    BoundaryForce.Set(1, new mfem::ConstantCoefficient(0.));
-
-    auto f = mfem::LinearForm(&u_space);
-    f.MakeRef(&u_space, b.GetBlock(0), 0);
-    f.AddBoundaryIntegrator(new mfem::VectorBoundaryLFIntegrator(BoundaryForce));
-    f.Assemble();
-    f.SyncAliasMemory(b);
+    for (int i=0; i<uDirichletBCDOFs.Size(); i++) {GlobalDirichletBCDOFs[i] = uDirichletBCDOFs[i];}
+    for (int i=0; i<phiDirichletBCDOFs.Size(); i++) {GlobalDirichletBCDOFs[i + offset] = u_size + phiDirichletBCDOFs[i];}
 
     auto a1 = mfem::BilinearForm(&u_space);
     a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
@@ -190,18 +226,41 @@ int main(int argc, char** argv)
 
     A.AddMult(negative_x, b); // Subtract non-zero essential boundary conditions
 
-    // Reset boundary condition values in RHS vector for the constrained operator
     if (device.IsEnabled()) {b.HostReadWrite();}
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {b.GetBlock(0)[uBCDOFs[ii]] = 0.;}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {b.GetBlock(1)[phiBCDOFs[ii]] = 0.;}
-    for (int ii=0; ii<phi0BCDOFs.Size(); ii++) {b.GetBlock(1)[phi0BCDOFs[ii]] = phiBoundaryCondition;}
+
+    // Reset boundary condition values in RHS vector for the constrained operator
+    // The looping here only works because of how the dofs are retrieved above
+    
+    for (int i=0; i<uDirichletBCDOFs.Size(); i++) 
+    {
+        b.GetBlock(0)[uDirichletBCDOFs[i]] = 0.;
+    }
+    
+    for (int i=0; i<phiDirichletBCDOFs.Size(); i++) 
+    {
+        b.GetBlock(1)[phiDirichletBCDOFs[i]] = 0.;
+    }
+    
+    for (int i=0; i<BCDOFs3.Size(); i++)
+    {
+        b.GetBlock(1)[BCDOFs3[i]] = phi_bdr;
+    }
+    
+    if (BCType == 0)
+    {
+        for (int i=0; i<BCDOFs1.Size(); i++) 
+        {
+            b.GetBlock(0)[BCDOFs1[i]] = u_bdr;
+        }   
+    }
+    
     b.SyncFromBlocks();
 
     // Create a constrained representation of the block operator
-    mfem::ConstrainedOperator a1_constrained(&a1, uBCDOFs);
-    mfem::RectangularConstrainedOperator a2_constrained(&a2, phiBCDOFs, uBCDOFs);
-    mfem::RectangularConstrainedOperator a3_constrained(&a3, uBCDOFs, phiBCDOFs);
-    mfem::ConstrainedOperator a4_constrained(&a4, phiBCDOFs);
+    mfem::ConstrainedOperator a1_constrained(&a1, uDirichletBCDOFs);
+    mfem::RectangularConstrainedOperator a2_constrained(&a2, phiDirichletBCDOFs, uDirichletBCDOFs);
+    mfem::RectangularConstrainedOperator a3_constrained(&a3, uDirichletBCDOFs, phiDirichletBCDOFs);
+    mfem::ConstrainedOperator a4_constrained(&a4, phiDirichletBCDOFs);
     
     auto A_constrained = mfem::BlockOperator(block_offsets);
     A_constrained.SetBlock(0, 0, &a1_constrained);
@@ -230,18 +289,18 @@ int main(int argc, char** argv)
         a4_diag.HostRead();
     }
 
-    for (int ii=0; ii<a1_diag.Size(); ii++) {GlobalDiag[ii] = a1_diag[ii];}
-    for (int ii=0; ii<a4_diag.Size(); ii++) {GlobalDiag[ii+block_offsets[1]] = a4_diag[ii];}
+    for (int i=0; i<a1_diag.Size(); i++) {GlobalDiag[i] = a1_diag[i];}
+    for (int i=0; i<a4_diag.Size(); i++) {GlobalDiag[i+block_offsets[1]] = a4_diag[i];}
     
-    auto preconditioner = mfem::OperatorJacobiSmoother(GlobalDiag, GlobalBCDOFs, 1.0);
+    auto preconditioner = mfem::OperatorJacobiSmoother(GlobalDiag, GlobalDirichletBCDOFs, 1.);
     auto solver = mfem::GMRESSolver();
     solver.iterative_mode = false;
     solver.SetOperator(A_constrained);
     solver.SetPreconditioner(preconditioner);
     solver.SetKDim(100);
-    solver.SetRelTol(1e-6); // Tolerances are kept relatively large due to inappropriate boundary conditions
+    solver.SetRelTol(1e-10);
     solver.SetAbsTol(1e-8);
-    solver.SetMaxIter(8000); // The problem is very ill conditioned and requires a large number of iterations
+    solver.SetMaxIter(4000);
     solver.SetPrintLevel(0);
     solver.Mult(b, x);
     
@@ -253,52 +312,14 @@ int main(int argc, char** argv)
     auto end_fe = std::chrono::system_clock::now();
     std::chrono::duration<double> elapsed_fe_time = end_fe - start_fe;
 
-    if (device.IsEnabled())
-    {
-        if (II == 0)
-        {
-            std::ofstream File(ResultDirectory + "CUDA_PA_results.txt");
-            File << "# Elapsed time for GPU-accelerated partial assembly results.\n";
-            File << elapsed_fe_time.count() << "\n";
-            File.close();
-        }
-        else
-        {
-            std::ofstream File(ResultDirectory + "CUDA_PA_results.txt", std::ios::app);
-            File << elapsed_fe_time.count() << "\n";
-            File.close();
-        }
-    }
-    else 
-    {
-        if (II == 0)
-        {
-            std::ofstream File(ResultDirectory + "Serial_PA_results.txt");
-            File << "# Elapsed time for serial partial assembly results.\n";
-            File << elapsed_fe_time.count() << "\n";
-            File.close();
-        }
-        else
-        {
-            std::ofstream File(ResultDirectory + "Serial_PA_results.txt", std::ios::app);
-            File << elapsed_fe_time.count() << "\n";
-            File.close();
-        }
-    }
+    mfem::out << "Total elapsed PA solve time: " << elapsed_fe_time.count() << "\n";
 
-    if (II == 0)
-    {
-        std::ofstream File(ResultDirectory + "DOF.txt");
-        File << "# Number of DOF.\n";
-        File << block_offsets[2] << "\n";
-        File.close();
-    }
-    else
-    {
-        std::ofstream File(ResultDirectory + "DOF.txt", std::ios::app);
-        File << block_offsets[2] << "\n";
-        File.close();
-    }
-    
+    std::ofstream file(ResultFile);
+    file.precision(16);
+    mesh.PrintVTK(file, 0);
+    u.SaveVTK(file, "u", 0);
+    phi.SaveVTK(file, "phi", 0);
+    file.close();
+
     return 0;
 }

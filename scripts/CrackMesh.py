@@ -5,13 +5,11 @@ from math import sqrt
 Height = 0.04
 Width = 0.02
 DomainMeshSize = Height/20.
-CrackTipMeshSize = [DomainMeshSize/val for val in [4**ii for ii in range(0,9)]]
+CrackTipMeshSize = [DomainMeshSize/val for val in [4**i for i in range(0,9)]]
 
 def main():
 
-    for ii in range(0, len(CrackTipMeshSize)):
-
-        MeshFilename = "../meshes/Crack_" + str(ii) + ".msh"
+    for i in range(0, len(CrackTipMeshSize)):
 
         gmsh.initialize()
 
@@ -36,16 +34,16 @@ def main():
         
         RefinedMeshField = gmsh.model.mesh.field.add("Threshold")
         gmsh.model.mesh.field.setNumber(RefinedMeshField, "InField", DistanceField)
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMin", CrackTipMeshSize[ii])
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMax", CrackTipMeshSize[ii])
+        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMin", CrackTipMeshSize[i])
+        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMax", CrackTipMeshSize[i])
         gmsh.model.mesh.field.setNumber(RefinedMeshField, "DistMin", 0.)
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "DistMax", 8.*CrackTipMeshSize[ii])
+        gmsh.model.mesh.field.setNumber(RefinedMeshField, "DistMax", 8.*CrackTipMeshSize[i])
 
         UnrefinedMeshField = gmsh.model.mesh.field.add("Threshold")
         gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "InField", DistanceField)
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "SizeMin", CrackTipMeshSize[ii])
+        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "SizeMin", CrackTipMeshSize[i])
         gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "SizeMax", DomainMeshSize)
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "DistMin", 8.*CrackTipMeshSize[ii])
+        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "DistMin", 8.*CrackTipMeshSize[i])
         gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "DistMax", sqrt((Height/2.)**2 + Width**2))
     
         MaxField = gmsh.model.mesh.field.add("Max")
@@ -68,7 +66,7 @@ def main():
 
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-        gmsh.write(MeshFilename)
+        gmsh.write("../meshes/Crack_" + str(i) + ".msh")
 
         gmsh.finalize()
 

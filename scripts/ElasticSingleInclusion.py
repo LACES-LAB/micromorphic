@@ -1,31 +1,22 @@
 import subprocess
-import AuxFuncs as af
 from time import sleep
+from SingleInclusionMesh import InclusionRadius
+from MicromorphicSingleInclusion import ResultDirectory, mu, Lambda, u_r
 
-Executable = "../build/ElasticSingleInclusion"
-ResultDirectory = "../results/SingleInclusion/"
-MeshFile = "../meshes/CoarseSingleInclusionFarField.msh"
+def main():
 
-# Material parameters
-E = 5.6e6
-nu = 0.4
+    # Create command line input 
+    CommandLineInput = ["../build/ElasticSingleInclusion"]
+    CommandLineInput.extend(["--MeshFile", "../meshes/SingleInclusionFarField.msh"])
+    CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "elastic_result.vtk")])
+    CommandLineInput.extend(["--lambda", str(Lambda)])
+    CommandLineInput.extend(["--mu", str(mu)])
+    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
+    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
 
-# Simluation specific parameters
-InclusionRadius = 0.001
-RadialDisplacement = -(InclusionRadius*(32./100.))
+    # Run MFEM Elasticity code
+    _ = subprocess.run(CommandLineInput)
+    sleep(4) # Delay to allow file system to write to disk 
 
-# Create command line input 
-CommandLineInput = [Executable]
-CommandLineInput.extend(["--MeshFile", MeshFile])
-CommandLineInput.extend(["--ResultDirectory", ResultDirectory])
-CommandLineInput.extend(["--lambda", str(af.ComputeLambda(E, nu))])
-CommandLineInput.extend(["--mu", str(af.ComputeMu(E, nu))])
-CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
-CommandLineInput.extend(["--RadialDisplacement", str(RadialDisplacement)])
-
-# Run MFEM Elasticity code
-_ = subprocess.run(CommandLineInput)
-sleep(4) # Delay to allow file system to write to disk 
-
-#Filename = ResultDirectory + "elastic_result.vtk"
-#af.Create3DTensorFrom2DComponents(Filename, "disp_grad")
+if __name__ == "__main__":
+    main()

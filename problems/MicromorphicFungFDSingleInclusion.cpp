@@ -6,33 +6,27 @@
 // Inclusion radius and radial displacement 
 double r_inc, u_r;
 
-double u_x(double x, double y, double z) {return u_r*x/r_inc;}
-
-double u_y(double x, double y, double z) {return u_r*y/r_inc;}
-
-// phi functions are solution to zero couple strain at the boundary 
-double phi_xx(double x, double y, double z) 
+void u_inc(const mfem::Vector& x, double factor, mfem::Vector& u) 
 {
-    //double phi_xx = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
-    //phi_xx /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    //return phi_xx;
-    return u_r * (1./r_inc - std::pow(x, 2) / std::pow(r_inc, 3));
+    u.SetSize(2);
+    u[0] = u_r*x[0]/r_inc;
+    u[1] = u_r*x[1]/r_inc;
+    u *= factor;
 }
 
-double phi_xy(double x, double y, double z) 
+void phi_inc(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
-    //double phi_xy = r_inc*u_r*x*y;
-    //phi_xy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    //return phi_xy;
-    return u_r * -(x * y / std::pow(r_inc, 3));
-}
-
-double phi_yy(double x, double y, double z) 
-{
-    //double phi_yy = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(y,2) + u_r*std::pow(x,2) + u_r*std::pow(y,2));
-    //phi_yy /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x,2) - u_r*std::pow(y,2)));
-    //return phi_yy;
-    return u_r * (1./r_inc - std::pow(y, 2) / std::pow(r_inc, 3));
+    // phi functions result in 0 couple strain on the boundary
+    phi.SetSize(4);
+    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[1] = r_inc*u_r*x[0]*x[1];
+    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[2] = r_inc*u_r*x[0]*x[1];
+    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi *= factor;
 }
 
 int main(int argc, char** argv)
@@ -143,18 +137,10 @@ int main(int argc, char** argv)
                                 tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 0, &u_x));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 0, 1, &u_y));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 0, &phi_xx));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 1, &phi_xy));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 2, &phi_xy));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(0, 1, 3, &phi_yy));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 1, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 2, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 3, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, u_inc));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_inc));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
@@ -162,11 +148,11 @@ int main(int argc, char** argv)
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-10);
+    cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-6);
-    cns.SetMaxIter(20);
+    cns.SetMaxIter(40);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(96, b, x);
+    cns.SolveSteppedTotalLagrangian(64, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
