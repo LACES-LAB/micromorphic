@@ -72,11 +72,11 @@ class FungMicromorphicMaterial : public MicromorphicMaterial
 
         void Set3DFungProps(mfem::Coefficient& a, mfem::Coefficient& A1, mfem::Coefficient& A2, 
                             mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5, 
-                            mfem::Coefficient& A6,mfem::Coefficient& A7, mfem::Coefficient& A8, 
+                            mfem::Coefficient& A6, mfem::Coefficient& A7, mfem::Coefficient& A8, 
                             mfem::Coefficient& A9, mfem::Coefficient& A10, mfem::Coefficient& A11, 
                             mfem::Coefficient& A12, mfem::Coefficient& A13, mfem::Coefficient& A14, 
                             mfem::Coefficient& A15, mfem::Coefficient& A16, mfem::Coefficient& A17, 
-                            mfem::Coefficient& A18,mfem::Coefficient& A19, mfem::Coefficient& A20, 
+                            mfem::Coefficient& A18, mfem::Coefficient& A19, mfem::Coefficient& A20, 
                             mfem::Coefficient& A21);
 
         void SetEringenProps(mfem::Coefficient& eta, mfem::Coefficient& nu, mfem::Coefficient& kappa, 

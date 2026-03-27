@@ -6,6 +6,7 @@
 #include "MicromorphicMaterial.hpp"
 #include <algorithm>
 #include <memory>
+#include <cmath>
 
 enum Block
 {

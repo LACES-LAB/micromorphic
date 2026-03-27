@@ -2724,10 +2724,10 @@ void FFDMI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElemen
                                 dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
                                 dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
                                 dSdu_(I,J) += (a_/4.)*A_(K,L)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
-                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*(p<=n)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);     
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*(n==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*(p==v)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,n)*Gradu_(v,p)*std::exp(Lambda_);
+                                dSdu_(I,J) += (a_/4.)*dLambdadE_(k,m)*dLambdadE_(n,p)*dNdx_u_(H,p)*Gradu_(v,n)*std::exp(Lambda_);     
                             }
                         }
                         dSdu_(I,J) += tau_*dNdx_u_(H,v)*(k==m);

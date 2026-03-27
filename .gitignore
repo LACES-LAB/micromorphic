@@ -19,5 +19,7 @@ results/UniaxialExtension/*
 results/SizeEffects/*
 !results/SizeEffects/.gitkeep
 
-# All python caches
+# Cached files
 *__pycache__*
+*nohup.out
+
