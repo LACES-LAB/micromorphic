@@ -1,4 +1,4 @@
-dir="/home/runner/work"
+dir="/home/runner/work/micromorphic"
 
 wget https://github.com/catchorg/Catch2/archive/refs/tags/v3.13.0.tar.gz -P "$dir"/
 tar -xzvf "$dir"/v3.13.0.tar.gz -C "$dir"/
