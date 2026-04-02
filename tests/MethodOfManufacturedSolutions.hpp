@@ -50,8 +50,8 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMa
 
 // Compute the BLM residual in the undeformed configuration for the 2-D manufactured solution
 void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
 
 // Compute the BAM residual in the undeformed configuration for the 2-D manufactured solution
 void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);

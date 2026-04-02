@@ -3,7 +3,8 @@ import sympy as sp
 # 0 = Mindlin's Linear Micromorphic Elasticity
 # 1 = Eringen's Linear Micromorphic Elasticity
 # 2 = Eringen's Finite Deformation Micromorphic Elasticity
-formulation = 2
+# 3 = Fung Eringen's Finite Deformation Micromorphic Elasticity
+formulation = 3
 
 # Space dimension (2-D or 3-D)
 dim = 2
@@ -74,9 +75,9 @@ if formulation == 0:
             f[i] += (b3 + g2)*sp.diff(phi[j,i], coords[j])
             f[i] += (b1 + g1)*sp.diff(phi[j,j], coords[i]) # j = p
         f[i] = sp.collect(sp.simplify(sp.factor(f[i])), [Lambda, mu, b1, b2, b3, g1, g2])
-        print(f[i])
+        print(f[i], "\n")
 
-    print("\nMoment Tensor Terms\n")
+    print("Moment Tensor Terms\n")
 
     psi = sp.MutableDenseNDimArray.zeros(dim,dim)
     for i in range(0,dim):
@@ -111,8 +112,7 @@ if formulation == 0:
             
             psi[i,j] = sp.collect(sp.simplify(sp.factor(psi[i,j])), [b1, b2, b3, g1, g2, 
                                         A1, A2, A3, A4, A5, A8, A10, A11, A13, A14, A15])
-            print(psi[i,j])
-    print()
+            print(psi[i,j], "\n")
 
 elif formulation == 1:
 
@@ -133,9 +133,9 @@ elif formulation == 1:
             f[i] -= kappa*sp.diff(phi[j,i], coords[j])
             f[i] -= nu*sp.diff(phi[i,j], coords[j])
         f[i] = sp.collect(sp.simplify(sp.factor(f[i])), [Lambda, mu, eta, nu, kappa, tau, sigma])
-        print(f[i])
+        print(f[i], "\n")
 
-    print("\nMoment Tensor Terms\n")
+    print("Moment Tensor Terms\n")
 
     psi = sp.MutableDenseNDimArray.zeros(dim,dim)
     for i in range(0,dim):
@@ -171,10 +171,9 @@ elif formulation == 1:
             
             psi[i,j] = sp.collect(sp.simplify(sp.factor(psi[i,j])), [eta, nu, kappa, tau, sigma,
                                         tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11])
-            print(psi[i,j])
-    print()
+            print(psi[i,j], "\n")
 
-elif formulation == 2:
+elif formulation == 2 or formulation == 3:
 
     if (dim != 2):
         raise Exception("Finite deformation method of manufactured solutions only implemented for dim=2")
@@ -191,7 +190,7 @@ elif formulation == 2:
             tmp_lcl_2[i] = 0
             for j in range(0,dim):
                 tmp_lcl_2[i] += sp.diff(sp.expand(tmp_lcl_1[j,i]),coords[j])
-            print(sp.simplify(sp.factor(tmp_lcl_2[i])))
+            print(sp.simplify(sp.factor(tmp_lcl_2[i])), "\n")
         return None
 
     def TransSimpPrintSSTComponent(SS_comp, dim, F):
@@ -210,7 +209,7 @@ elif formulation == 2:
         # Extra loops due to printing transpose
         for i in range(0,dim):
             for j in range(0,dim):
-                print(sp.simplify(sp.factor(tmp_lcl_2[j,i])))
+                print(sp.simplify(sp.factor(tmp_lcl_2[j,i])), "\n")
         return None
         
     def TransDivSimpPrintMComponent(M_comp, coords, dim, F, chi):
@@ -234,7 +233,7 @@ elif formulation == 2:
                 tmp_lcl_3[i,j] = 0
                 for k in range(0,dim):
                         tmp_lcl_3[i,j] += sp.diff(sp.expand(tmp_lcl_2[k,i,j]), coords[k])
-                print(sp.simplify(sp.factor(tmp_lcl_3[i,j])))
+                print(sp.simplify(sp.factor(tmp_lcl_3[i,j])), "\n")
         return None
    
     Lambda, mu, eta, nu, kappa, tau, sigma = sp.symbols("lambda mu eta nu kappa tau sigma")
@@ -249,26 +248,68 @@ elif formulation == 2:
     
     print("\nBalance of Linear Momentum Residual Terms\n")
 
-    # lambda + tau term
-    term1 = sp.MutableDenseNDimArray.zeros(dim,dim)
-    for k in range(0,dim):
-        for m in range(0,dim):
-            term1[k,m] = 0
-            if (k==m):
-                for p in range(0,dim):
-                    term1[k,m] += (Lambda+tau)*Gradu[p,p]
-                    for r in range(0,dim):
-                        term1[k,m] += (Lambda+tau)*Gradu[r,p]*Gradu[r,p]/2
-    TransDivSimpPrintSTComponent(term1, coords, dim, F)
+    if formulation == 2:
+    
+        # lambda + tau term
+        term1 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term1[k,m] = 0
+                if (k==m):
+                    for p in range(0,dim):
+                        term1[k,m] += (Lambda+tau)*Gradu[p,p]
+                        for r in range(0,dim):
+                            term1[k,m] += (Lambda+tau)*Gradu[r,p]*Gradu[r,p]/2
+        TransDivSimpPrintSTComponent(term1, coords, dim, F)
 
-    # mu + sigma term
-    term2 = sp.MutableDenseNDimArray.zeros(dim,dim)
-    for k in range(0,dim):
-        for m in range(0,dim):
-            term2[k,m] = (mu+sigma)*(Gradu[k,m]+Gradu[m,k])
-            for p in range(0,dim):
-                term2[k,m] += (mu+sigma)*Gradu[p,k]*Gradu[p,m]
-    TransDivSimpPrintSTComponent(term2, coords, dim, F)
+        # mu + sigma term
+        term2 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term2[k,m] = (mu+sigma)*(Gradu[k,m]+Gradu[m,k])
+                for p in range(0,dim):
+                    term2[k,m] += (mu+sigma)*Gradu[p,k]*Gradu[p,m]
+        TransDivSimpPrintSTComponent(term2, coords, dim, F)
+
+    elif formulation == 3:
+
+        a, A1, A2, A3, A4, A5, A6 = sp.symbols("a A1 A2 A3 A4 A5 A6")
+        
+        E = sp.Rational(1,2)*(F.T @ F - sp.Identity(2))
+
+        fung_exponent = sp.simplify(A1*(E[0,0])**2 + A2*(E[1,1])**2 + 2*A3*E[0,0]*E[1,1]
+                                    + A4*(E[0,1])**2 + 2*A5*E[0,1]*E[0,0] + 2*A6*E[0,1]*E[1,1])
+
+        fung_stress = sp.MutableDenseMatrix.zeros(dim)
+        fung_stress[0,0] = (a/2)*(2*A1*E[0,0] + 2*A3*E[1,1] + 2*A5*E[0,1])*sp.exp(fung_exponent)
+        fung_stress[0,1] = (a/2)*(2*A4*E[0,1] + 2*A5*E[0,0] + 2*A6*E[1,1])*sp.exp(fung_exponent)
+        fung_stress[1,0] = fung_stress[0,1]
+        fung_stress[1,1] = (a/2)*(2*A2*E[1,1] + 2*A3*E[0,0] + 2*A6*E[0,1])*sp.exp(fung_exponent)
+
+        TransDivSimpPrintSTComponent(fung_stress, coords, dim, F)
+
+        # tau term
+        term1 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term1[k,m] = 0
+                if (k==m):
+                    for p in range(0,dim):
+                        term1[k,m] += tau*Gradu[p,p]
+                        for r in range(0,dim):
+                            term1[k,m] += tau*Gradu[r,p]*Gradu[r,p]/2
+        TransDivSimpPrintSTComponent(term1, coords, dim, F)
+
+        # sigma term
+        term2 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term2[k,m] = sigma*(Gradu[k,m]+Gradu[m,k])
+                for p in range(0,dim):
+                    term2[k,m] += sigma*Gradu[p,k]*Gradu[p,m]
+        TransDivSimpPrintSTComponent(term2, coords, dim, F)
+
+    # Other micromorphic terms apply to both formulations 2 and 3
 
     # eta term
     term3 = sp.MutableDenseNDimArray.zeros(dim,dim)
@@ -300,7 +341,7 @@ elif formulation == 2:
                 term5[k,m] += nu*Gradu[p,m]*phi[p,k]
     TransDivSimpPrintSTComponent(term5, coords, dim, F)
 
-    print("\nBalance of Angular Momentum Residual Terms\n")
+    print("Balance of Angular Momentum Residual Terms\n")
 
     # tau1 term
     term1 = sp.MutableDenseNDimArray.zeros(dim,dim,dim)
@@ -527,7 +568,6 @@ elif formulation == 2:
             for p in range(0,dim):
                 term16[q,m] += (nu-sigma)*Gradu[p,m]*phi[p,q]
     TransSimpPrintSSTComponent(term16, dim, F)
-    print()
 
 else:
     raise Exception(f"Method of manufactured solutions not implemented for fomulation: {formulation}")

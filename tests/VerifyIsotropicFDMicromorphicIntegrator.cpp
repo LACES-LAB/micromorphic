@@ -89,14 +89,14 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-12);
+    cns.SetRelTol(1e-14);
     cns.SetAbsTol(1e-10);
     cns.SetMaxIter(30);
     cns.SetPrintLevel(1);
     cns.Mult(mms_residual, x);
 
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
 }
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
@@ -180,14 +180,14 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-12);
+    cns.SetRelTol(1e-14);
     cns.SetAbsTol(1e-10);
     cns.SetMaxIter(30);
     cns.SetPrintLevel(1);
     cns.Mult(mms_residual, x);
 
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-7));
-    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
+    REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
 }
 
 TEST_CASE("Isotropic 2-D Gradient Matrix Finite-Difference Verification")

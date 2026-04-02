@@ -848,8 +848,9 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMa
     }
 }
 
-mfem::Vector ComputeIntPointBLMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                        IsotropicMicromorphicMaterial& MicroMat)
+mfem::Vector ComputeIntPointIsotropicBLMResidual(mfem::ElementTransformation* Tr, 
+                                                    const mfem::IntegrationPoint& int_point, 
+                                                    MicromorphicMaterial& MicroMat)
 {
     mfem::Vector ipc(2), ip_BLM_res(2);
 
@@ -859,12 +860,12 @@ mfem::Vector ComputeIntPointBLMResidual(mfem::ElementTransformation* Tr, const m
     double y = ipc[1];
     
     double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr,int_point);
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr,int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr,int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr,int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr,int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr,int_point);
+    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
+    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
 
     // R_x component 
     ip_BLM_res[0] = 3.*x*(lambda + tau)*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
@@ -893,8 +894,131 @@ mfem::Vector ComputeIntPointBLMResidual(mfem::ElementTransformation* Tr, const m
     return std::move(ip_BLM_res);
 }
 
+mfem::Vector ComputeIntPointFungBLMResidual(mfem::ElementTransformation* Tr, 
+                                            const mfem::IntegrationPoint& int_point, 
+                                            MicromorphicMaterial& MicroMat)
+{
+    mfem::Vector ipc(2), ip_BLM_res(2);
+
+    Tr->SetIntPoint(&int_point);
+    Tr->Transform(int_point, ipc);
+    double x = ipc[0];
+    double y = ipc[1];
+    
+    double a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
+    double A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
+    double A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
+    double A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
+    double A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
+    double A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
+    double A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
+    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+
+    // R_x component
+    ip_BLM_res[0] = A1*A1 * ( 729.*std::pow(x,13) +1458.*std::pow(x,11) + 1053.*std::pow(x,9) 
+                        + 324.*std::pow(x,7) + 36.*std::pow(x,5) );
+    ip_BLM_res[0] += A1*A3 * ( 1458.*std::pow(x,9)*std::pow(y,4) + 972.*std::pow(x,9)*std::pow(y,2)
+                        + 1944.*std::pow(x,7)*std::pow(y,4) + 1296.*std::pow(x,7)*std::pow(y,2) 
+                        + 810.*std::pow(x,5)*std::pow(y,4) + 540.*std::pow(x,5)*std::pow(y,2) 
+                        + 108.*std::pow(x,3)*std::pow(y,4) + 72.*std::pow(x,3)*std::pow(y,2) );
+    ip_BLM_res[0] += A1 * ( 27.*std::pow(x,5) + 18.*std::pow(x,3) + 2.*x );
+    ip_BLM_res[0] += A2*A5 * ( 729.*std::pow(x,6)*std::pow(y,7) + 729.*std::pow(x,6)*std::pow(y,5) 
+                        + 162.*std::pow(x,6)*std::pow(y,3) + 729.*std::pow(x,4)*std::pow(y,7) 
+                        + 729.*std::pow(x,4)*std::pow(y,5) + 162.*std::pow(x,4)*std::pow(y,3) 
+                        + 162.*std::pow(x,2)*std::pow(y,7) + 162.*std::pow(x,2)*std::pow(y,5)
+                        + 36.*std::pow(x,2)*std::pow(y,3) );
+    ip_BLM_res[0] += A2*A6 * ( 729.*std::pow(x,2)*std::pow(y,11) + 1215.*std::pow(x,2)*std::pow(y,9) 
+                        + 648.*std::pow(x,2)*std::pow(y,7) + 108.*std::pow(x,2)*std::pow(y,5)
+                        + 243.*std::pow(y,11) + 405.*std::pow(y,9) + 216.*std::pow(y,7) + 36.*std::pow(y,5) );
+    ip_BLM_res[0] += A3*A3 * ( 729.*std::pow(x,5)*std::pow(y,8) + 972.*std::pow(x,5)*std::pow(y,6)
+                        + 324.*std::pow(x,5)*std::pow(y,4) + 486.*std::pow(x,3)*std::pow(y,8)
+                        + 648.*std::pow(x,3)*std::pow(y,6) + 216.*std::pow(x,3)*std::pow(y,4)
+                        + 81.*x*std::pow(y,8) + 108.*x*std::pow(y,6) + 36.*x*std::pow(y,4) );
+    ip_BLM_res[0] += A3*A5 * ( 729.*std::pow(x,10)*std::pow(y,3) + 243.*std::pow(x,10)*y 
+                        + 1215.*std::pow(x,8)*std::pow(y,3) + 405.*std::pow(x,8)*y 
+                        + 648.*std::pow(x,6)*std::pow(y,3) + 216.*std::pow(x,6)*y 
+                        + 108.*std::pow(x,4)*std::pow(y,3) + 36.*std::pow(x,4)*y );
+    ip_BLM_res[0] += A3*A6 * ( 729.*std::pow(x,6)*std::pow(y,7) + 729.*std::pow(x,6)*std::pow(y,5) 
+                        + 162.*std::pow(x,6)*std::pow(y,3) + 729.*std::pow(x,4)*std::pow(y,7) 
+                        + 729.*std::pow(x,4)*std::pow(y,5) + 162.*std::pow(x,4)*std::pow(y,3) 
+                        + 162.*std::pow(x,2)*std::pow(y,7) + 162.*std::pow(x,2)*std::pow(y,5) 
+                        + 36.*std::pow(x,2)*std::pow(y,3) );
+    ip_BLM_res[0] += A3 * ( 9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) );
+    ip_BLM_res[0] += A6 * ( 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y 
+                        + 6.*std::pow(y,3) + 2.*y );
+    ip_BLM_res[0] *= 3.* a * std::exp( 81.*A1*std::pow(x,8)/4. + 27.*A1*std::pow(x,6) + 9.*A1*std::pow(x,4) 
+                        + 81.*A2*std::pow(y,8)/4. + 27.*A2*std::pow(y,6) + 9.*A2*std::pow(y,4) 
+                        + 81.*A3*std::pow(x,4)*std::pow(y,4)/2. + 27.*A3*std::pow(x,4)*std::pow(y,2) 
+                        + 27.*A3*std::pow(x,2)*std::pow(y,4) + 18.*A3*std::pow(x,2)*std::pow(y,2) );
+    ip_BLM_res[0] += 3.*x*tau*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
+                        + 6.*std::pow(y,2) + 2.);
+    ip_BLM_res[0] += 6.*x*sigma*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 2.);
+    ip_BLM_res[0] += 2.*eta*x*(27.*std::pow(x,4) + 30.*std::pow(x,2) + 9.*std::pow(y,4) 
+                        + 12.*std::pow(y,2) + 4.);
+    ip_BLM_res[0] += 2.*kappa*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) 
+                        + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y +
+                        4.*x + 6.*std::pow(y,3) + y);
+    ip_BLM_res[0] += 2.*nu*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) +
+                        6.*std::pow(x,2)*y + 4.*x + y);
+
+    // R_y component 
+    ip_BLM_res[1] = A1*A5 * ( 729.*std::pow(x,11)*std::pow(y,2) + 243.*std::pow(x,11) 
+                        + 1215.*std::pow(x,9)*std::pow(y,2) + 405.*std::pow(x,9) 
+                        + 648.*std::pow(x,7)*std::pow(y,2) + 216.*std::pow(x,7) 
+                        + 108.*std::pow(x,5)*std::pow(y,2) + 36.*std::pow(x,5) );
+    ip_BLM_res[1] += A1*A6 * ( 729.*std::pow(x,7)*std::pow(y,6) + 729.*std::pow(x,7)*std::pow(y,4) 
+                        + 162.*std::pow(x,7)*std::pow(y,2) + 729.*std::pow(x,5)*std::pow(y,6) 
+                        + 729.*std::pow(x,5)*std::pow(y,4) + 162.*std::pow(x,5)*std::pow(y,2) 
+                        + 162.*std::pow(x,3)*std::pow(y,6) + 162.*std::pow(x,3)*std::pow(y,4) 
+                        + 36.*std::pow(x,3)*std::pow(y,2) );
+    ip_BLM_res[1] += A2*A2 * ( 729.*std::pow(y,13) + 1458.*std::pow(y,11) + 1053.*std::pow(y,9) 
+                        + 324.*std::pow(y,7) + 36.*std::pow(y,5) );
+    ip_BLM_res[1] += A2*A3 * ( 1458.*std::pow(x,4)*std::pow(y,9) + 1944.*std::pow(x,4)*std::pow(y,7) 
+                        + 810.*std::pow(x,4)*std::pow(y,5) + 108.*std::pow(x,4)*std::pow(y,3) 
+                        + 972.*std::pow(x,2)*std::pow(y,9) + 1296.*std::pow(x,2)*std::pow(y,7) 
+                        + 540.*std::pow(x,2)*std::pow(y,5) + 72.*std::pow(x,2)*std::pow(y,3) );
+    ip_BLM_res[1] += A2 * ( 27.*std::pow(y,5) + 18.*std::pow(y,3) + 2.*y );
+    ip_BLM_res[1] += A3*A3 * ( 729.*std::pow(x,8)*std::pow(y,5) + 486.*std::pow(x,8)*std::pow(y,3) 
+                        + 81.*std::pow(x,8)*y + 972.*std::pow(x,6)*std::pow(y,5) 
+                        + 648.*std::pow(x,6)*std::pow(y,3) + 108.*std::pow(x,6)*y 
+                        + 324.*std::pow(x,4)*std::pow(y,5) + 216.*std::pow(x,4)*std::pow(y,3) 
+                        + 36.*std::pow(x,4)*y );
+    ip_BLM_res[1] += A3*A5 * ( 729.*std::pow(x,7)*std::pow(y,6) + 729.*std::pow(x,7)*std::pow(y,4) 
+                        + 162.*std::pow(x,7)*std::pow(y,2) + 729.*std::pow(x,5)*std::pow(y,6) 
+                        + 729.*std::pow(x,5)*std::pow(y,4) + 162.*std::pow(x,5)*std::pow(y,2) 
+                        + 162.*std::pow(x,3)*std::pow(y,6) + 162.*std::pow(x,3)*std::pow(y,4) 
+                        + 36.*std::pow(x,3)*std::pow(y,2) );
+    ip_BLM_res[1] += A3*A6 * (729.*std::pow(x,3)*std::pow(y,10) + 1215.*std::pow(x,3)*std::pow(y,8) 
+                        + 648.*std::pow(x,3)*std::pow(y,6) + 108.*std::pow(x,3)*std::pow(y,4) 
+                        + 243.*x*std::pow(y,10) + 405.*x*std::pow(y,8) 
+                        + 216.*x*std::pow(y,6) + 36.*x*std::pow(y,4) );
+    ip_BLM_res[1] += A3 * ( 9.*std::pow(x,4)*y + 6.*std::pow(x,2)*y );
+    ip_BLM_res[1] += A5 * ( 18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) 
+                        + 6.*x*std::pow(y,2) + 2.*x );
+    ip_BLM_res[1] *= 3. * a * std::exp( 81.*A1*std::pow(x,8)/4. + 27.*A1*std::pow(x,6) + 9.*A1*std::pow(x,4) 
+                        + 81.*A2*std::pow(y,8)/4. + 27.*A2*std::pow(y,6) + 9.*A2*std::pow(y,4) 
+                        + 81.*A3*std::pow(x,4)*std::pow(y,4)/2. + 27.*A3*std::pow(x,4)*std::pow(y,2) 
+                        + 27.*A3*std::pow(x,2)*std::pow(y,4) + 18.*A3*std::pow(x,2)*std::pow(y,2) );
+    ip_BLM_res[1] += 3.*y*tau*(9.*std::pow(x,4) + 6.*std::pow(x,2) + 27.*std::pow(y,4) 
+                        + 18.*std::pow(y,2) + 2.);
+    ip_BLM_res[1] += 6.*y*sigma*(27.*std::pow(y,4) + 18.*std::pow(y,2) + 2.);
+    ip_BLM_res[1] += 2.*eta*y*(9.*std::pow(x,4) + 12.*std::pow(x,2) + 27.*std::pow(y,4) 
+                        + 30.*std::pow(y,2) + 4.);
+    ip_BLM_res[1] += 2.*kappa*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) + 
+                        9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x +27.*std::pow(y,5)
+                        + 30.*std::pow(y,3) + 4.*y);
+    ip_BLM_res[1] += 2.*nu*(9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 27.*std::pow(y,5) 
+                        + 30.*std::pow(y,3) + 4.*y);
+
+    return std::move(ip_BLM_res);
+}
+
 void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual)
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual)
 {
     int NE = fespaces[0]->GetNE();
     int dim = fespaces[0]->GetMesh()->SpaceDimension();
@@ -920,7 +1044,15 @@ void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_u->CalcShape(int_point, N);
 
-            ip_res = ComputeIntPointBLMResidual(Tr, int_point, MicroMat);
+            if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+            {
+                ip_res = ComputeIntPointIsotropicBLMResidual(Tr, int_point, MicroMat);
+            }
+            else if (MicroMat.GetMaterialDescription() == MaterialDescription::FungEringen2D)
+            {
+                ip_res = ComputeIntPointFungBLMResidual(Tr, int_point, MicroMat);
+            }
+            else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
 
             for (int i=0; i<dof; i++)
             {
@@ -931,8 +1063,8 @@ void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespa
     }
 }
 
-mfem::Vector ComputeIntPointBAMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                        IsotropicMicromorphicMaterial& MicroMat)
+mfem::Vector ComputeIntPointIsotropicBAMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
+                                                    MicromorphicMaterial& MicroMat)
 {
     mfem::Vector ipc(2), ip_BAM_res(4);
 
@@ -1117,7 +1249,7 @@ mfem::Vector ComputeIntPointBAMResidual(mfem::ElementTransformation* Tr, const m
 }
 
 void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual)
+                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual)
 {
     int NE = fespaces[1]->GetNE();
     int dim = fespaces[1]->GetMesh()->SpaceDimension();
@@ -1143,7 +1275,12 @@ void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_phi->CalcShape(int_point, N);
 
-            ip_res = ComputeIntPointBAMResidual(Tr, int_point, MicroMat);
+            if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen ||
+                MicroMat.GetMaterialDescription() == MaterialDescription::FungEringen2D)
+            {
+                ip_res = ComputeIntPointIsotropicBAMResidual(Tr, int_point, MicroMat);
+            }
+            else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
 
             for (int i=0; i<dof; i++)
             {

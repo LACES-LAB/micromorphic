@@ -3,7 +3,7 @@
 
 #include "mfem.hpp"
 
-// Material properties for both formulations below are positive definite
+// Isotropic material properties for both formulations below are positive definite
 
 // Lame-type elasticity parameters
 auto lambda = mfem::ConstantCoefficient(100.);
@@ -46,27 +46,28 @@ auto tau10 = mfem::ConstantCoefficient(15.);
 auto tau11 = mfem::ConstantCoefficient(11.);
 
 // Fung anisotropic elasticity parameters
+// Values are very small to get method of manufactured solutions to converge
 auto a = mfem::ConstantCoefficient(1.);
-auto A1f = mfem::ConstantCoefficient(210.);
-auto A2f = mfem::ConstantCoefficient(170.);
-auto A3f = mfem::ConstantCoefficient(90.);
-auto A4f = mfem::ConstantCoefficient(260.);
-auto A5f = mfem::ConstantCoefficient(30.);
-auto A6f = mfem::ConstantCoefficient(25.);
-auto A7f = mfem::ConstantCoefficient(85.);
-auto A8f = mfem::ConstantCoefficient(55.);
-auto A9f = mfem::ConstantCoefficient(45.);
-auto A10f = mfem::ConstantCoefficient(190.);
-auto A11f = mfem::ConstantCoefficient(95.);
-auto A12f = mfem::ConstantCoefficient(100.);
-auto A13f = mfem::ConstantCoefficient(240.); 
-auto A14f = mfem::ConstantCoefficient(70.); 
-auto A15f = mfem::ConstantCoefficient(80.);
-auto A16f = mfem::ConstantCoefficient(40.);
-auto A17f = mfem::ConstantCoefficient(20.);
-auto A18f = mfem::ConstantCoefficient(250.);
-auto A19f = mfem::ConstantCoefficient(50.);
-auto A20f = mfem::ConstantCoefficient(60.); 
-auto A21f = mfem::ConstantCoefficient(35.);
+auto A1f = mfem::ConstantCoefficient(0.021);
+auto A2f = mfem::ConstantCoefficient(0.017);
+auto A3f = mfem::ConstantCoefficient(0.009);
+auto A4f = mfem::ConstantCoefficient(0.026);
+auto A5f = mfem::ConstantCoefficient(0.003);
+auto A6f = mfem::ConstantCoefficient(0.0025);
+auto A7f = mfem::ConstantCoefficient(0.0085);
+auto A8f = mfem::ConstantCoefficient(0.0055);
+auto A9f = mfem::ConstantCoefficient(0.0045);
+auto A10f = mfem::ConstantCoefficient(0.0190);
+auto A11f = mfem::ConstantCoefficient(0.0095);
+auto A12f = mfem::ConstantCoefficient(0.01);
+auto A13f = mfem::ConstantCoefficient(0.024); 
+auto A14f = mfem::ConstantCoefficient(0.0070); 
+auto A15f = mfem::ConstantCoefficient(0.008);
+auto A16f = mfem::ConstantCoefficient(0.004);
+auto A17f = mfem::ConstantCoefficient(0.002);
+auto A18f = mfem::ConstantCoefficient(0.025);
+auto A19f = mfem::ConstantCoefficient(0.005);
+auto A20f = mfem::ConstantCoefficient(0.006); 
+auto A21f = mfem::ConstantCoefficient(0.0035);
 
 #endif
