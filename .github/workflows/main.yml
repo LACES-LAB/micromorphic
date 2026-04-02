@@ -1,0 +1,31 @@
+name: RunTests 
+
+on: push
+
+jobs:
+  UnitTests:
+    name: UnitTests
+    runs-on: ubuntu-22.04
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:        
+
+    - name: UpdatePackages
+      run: sudo apt-get update
+    
+    - name: InstallDependencies
+      run: sudo apt-get install -y libmpfr-dev
+
+    - name: CheckoutRepository
+      uses: actions/checkout@v4
+
+    - name: Build
+      run: bash /home/runner/work/micromorphic/ActionsInstall.sh
+
+    - name: TestCode
+      run: |
+        cd /home/runner/work/micromorphic/build/
+        make test
