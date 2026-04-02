@@ -4,11 +4,11 @@ InclusionRadius = 0.001
 
 FarFieldRadius1 = 1e4 * InclusionRadius
 MeshFile1 = "../meshes/SingleInclusionFarField.msh"
-MeshSizes1 = [InclusionRadius/150., FarFieldRadius1/50.]
+MeshSizes1 = [InclusionRadius/100., FarFieldRadius1/50.]
 
 FarFieldRadius2 = 1e3 * InclusionRadius
 MeshFile2 = "../meshes/CoarseSingleInclusionFarField.msh"
-MeshSizes2 = [InclusionRadius/10., FarFieldRadius2/10.]
+MeshSizes2 = [InclusionRadius/20., FarFieldRadius2/30.]
 
 def main():
 

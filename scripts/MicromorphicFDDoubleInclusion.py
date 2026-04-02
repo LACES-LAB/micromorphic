@@ -1,7 +1,6 @@
 import subprocess
-import AuxFuncs as af
 from DoubleInclusionMesh import InclusionRadius, InclusionSpacing, MeshFile
-from MicromorphicFungFDDoubleInclusion import ResultDirectory, LengthScales, mu, Lambda, kappa
+from MicromorphicFungFDDoubleInclusion import ResultDirectory, LengthScales, mu, Lambda, kappa, u_r
 
 def main():
 
@@ -10,7 +9,7 @@ def main():
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])
     CommandLineInput.extend(["-mu", str(mu)])
-    CommandLineInput.extend(["-eta", str(Lambda)])
+    CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
@@ -27,7 +26,7 @@ def main():
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
-    CommandLineInput.extend(["--RadialDisplacement", str(-0.38*InclusionRadius)])
+    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
     CommandLineInput.extend(["--InclusionSpacing", str(InclusionSpacing)])
 
     processes = []

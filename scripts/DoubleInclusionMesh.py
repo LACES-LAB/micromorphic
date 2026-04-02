@@ -3,7 +3,7 @@ import gmsh
 InclusionRadius = 0.001
 InclusionSpacing = 0.006
 FarFieldRadius = 1e2 * InclusionRadius
-MeshSizes = [InclusionRadius/20., FarFieldRadius/20.]
+MeshSizes = [InclusionRadius/20., FarFieldRadius/10.]
 MeshFile = "../meshes/DoubleInclusionFarField.msh"
 
 def main():

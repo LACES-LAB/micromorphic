@@ -9,8 +9,8 @@ double r_inc, u_r;
 void u_inc(const mfem::Vector& x, double factor, mfem::Vector& u) 
 {
     u.SetSize(2);
-    u[0] = u_r*x[0]/r_inc;
-    u[1] = u_r*x[1]/r_inc;
+    u[0] = u_r * x[0] / r_inc;
+    u[1] = u_r * x[1] / r_inc;
     u *= factor;
 }
 
@@ -18,13 +18,13 @@ void phi_inc(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
-    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
     phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc*u_r*x[0]*x[1];
+    phi[1] = r_inc * u_r * x[0] * x[1];
     phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc*u_r*x[0]*x[1];
+    phi[2] = r_inc * u_r * x[0] * x[1];
     phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
     phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
     phi *= factor;
 }
@@ -152,7 +152,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(40);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(64, b, x);
+    cns.SolveSteppedTotalLagrangian(96, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

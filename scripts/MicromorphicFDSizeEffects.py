@@ -15,8 +15,8 @@ u_eq = 0.001
 phi_eq = 0.
 
 # Traction boundary condition values (applied to all sides)
-T_eq = 2.*E*u_eq
-D_eq = [-T_eq*ls/2. for ls in LengthScales]
+T_eq = (2.*mu)*2.*u_eq
+D_eq = [-mu*ls*2.*u_eq for ls in LengthScales]
 
 def main():
  

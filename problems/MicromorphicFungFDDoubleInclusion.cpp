@@ -9,16 +9,18 @@ double r_inc, u_r, inc_spacing;
 void u_inc1(const mfem::Vector& x, double factor, mfem::Vector &u)
 {
     u.SetSize(2);
-    u[0] = u_r*(x[0]+inc_spacing/2.)/r_inc;
-    u[1] = u_r*x[1]/r_inc;
+    double x_p = x[0] + inc_spacing/2.;
+    u[0] = u_r * x_p / r_inc;
+    u[1] = u_r * x[1] / r_inc;
     u *= factor;
 }
 
 void u_inc2(const mfem::Vector& x, double factor, mfem::Vector &u)
 {
     u.SetSize(2);
-    u[0] = u_r*(x[0]-inc_spacing/2.)/r_inc;
-    u[1] = u_r*x[1]/r_inc;
+    double x_p = x[0] - inc_spacing/2.;
+    u[0] = u_r * x_p / r_inc;
+    u[1] = u_r * x[1] / r_inc;
     u *= factor;
 }
 
@@ -26,15 +28,24 @@ void phi_inc1(const mfem::Vector& x, double factor, mfem::Vector &phi)
 {
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
+    phi = 0.;
     double x_p = x[0] + inc_spacing/2.;
-    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    /*
+    phi[0] = u_r * (1./r_inc - std::pow(x_p, 2) / std::pow(r_inc, 3));
+    phi[1] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
+    phi[2] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
+    phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
+    */
+    
+    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
     phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc*u_r*x_p*x[1];
+    phi[1] = r_inc * u_r * x_p * x[1];
     phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc*u_r*x_p*x[1];
+    phi[2] = r_inc * u_r * x_p * x[1];
     phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
     phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    
     phi *= factor;
 }
 
@@ -42,15 +53,24 @@ void phi_inc2(const mfem::Vector& x, double factor, mfem::Vector &phi)
 {
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
+    phi = 0.;
     double x_p = x[0] - inc_spacing/2.;
-    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
-    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc*u_r*x[0]*x[1];
-    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc*u_r*x[0]*x[1];
-    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
-    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    /*
+    phi[0] = u_r * (1./r_inc - std::pow(x_p, 2) / std::pow(r_inc, 3));
+    phi[1] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
+    phi[2] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
+    phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
+    */
+    
+    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[1] = r_inc * u_r * x_p * x[1];
+    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[2] = r_inc * u_r * x_p * x[1];
+    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
+    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
+    
     phi *= factor;
 }
 
@@ -98,7 +118,7 @@ int main(int argc, char** argv)
     {
        args.PrintUsage(std::cout);
        return 1;
-    }    
+    }
 
     auto a_coeff = mfem::ConstantCoefficient(a);
     auto A1_coeff = mfem::ConstantCoefficient(A1);
@@ -168,16 +188,16 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-10);
+    cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-6);
-    cns.SetMaxIter(20);
-    cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(76, b, x);
+    cns.SetMaxIter(100);
+    cns.SetPrintLevel(1);
+    cns.SolveSteppedTotalLagrangian(100, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
@@ -189,12 +209,19 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_space);
     CalcGreenLagrangeStrain(u, E);
 
+    mfem::GridFunction Eps(&dg_space);
+    CalcEringenFDRelativeStrain(u, phi, Eps);
+
+    mfem::GridFunction Sigma(&dg_space);
+    CalcFungEringenFDUnsymCauchyStress<2>(u, E, Eps, MicroMat, Sigma);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
+    Sigma.SaveVTK(file, "sigma", 0);
     file.close();
     
     return 0;

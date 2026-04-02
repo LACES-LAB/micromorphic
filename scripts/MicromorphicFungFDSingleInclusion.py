@@ -7,9 +7,9 @@ ResultDirectory = "../results/SingleInclusion/"
 E = 20.
 nu = 0.
 LengthScales = [InclusionRadius*i/10. for i in range(1,16)]
-mu = af.ComputeMu(E,nu)
-Lambda = af.ComputeLambda(E,nu)
-kappa = mu 
+mu = af.ComputeMu(E, nu)
+Lambda = af.ComputeLambda(E, nu)
+kappa = 2.*mu 
 
 def main():
 
