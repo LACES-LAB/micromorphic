@@ -9,17 +9,17 @@
 // Compute the element-wise displacment gradient grad
 void CalcDispGrad(const mfem::GridFunction& u, mfem::GridFunction& disp_grad);
 
-// Compute the element-wise strain
+// Compute the element-wise linearized strain
 void CalcStrain(const mfem::GridFunction& u, mfem::GridFunction& eps);
 
-// Compute the element-wise 
+// Compute the element-wise Green-Lagrange strain
 void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E);
 
-// Compute the element-wise Cauchy Stress (assumes isotropy)
+// Compute the element-wise isotropic Cauchy Stress
 void CalcCauchyStress(const mfem::GridFunction& eps, mfem::Coefficient& mu,
                         mfem::Coefficient& lambda, mfem::GridFunction& sigma);
 
-// Compute the element-wise Von-Mises stress
+// Compute the element-wise Von-Mises equivalent stress
 void CalcVonMisesStress(mfem::GridFunction& sigma, mfem::GridFunction& VMStress);
 
 // Compute the element-wise relative strain for Mindlin's linear formulation
@@ -94,5 +94,17 @@ template<int dim>
 void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
                                         const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& s);
+
+// Compute the element-wise unsymmetric PK1 stress for the exponentially stiffening Fung-Eringen formulation
+template<int dim>
+void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        mfem::GridFunction& P_unsym);
+
+// Compute the element-wise symmetric PK1 stress for the exponentially stiffening Fung-Eringen formulation
+template<int dim>
+void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        mfem::GridFunction& P_sym);
 
 #endif

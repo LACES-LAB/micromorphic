@@ -155,7 +155,7 @@ void IMM::CheckPositiveDefinite(mfem::ElementTransformation &Tr, const mfem::Int
         if ((kappa + nu) < (2.*sigma)) {flags[3]++;}
         
         // Condition 5
-        if ((kappa + nu + 3.*eta) < std::pow((3.*tau + 2.*sigma), 2)) {flags[4]++;}
+        if ((kappa + nu + 3.*eta) < (3.*tau + 2.*sigma)) {flags[4]++;}
         
         // Condition 6
         if (((kappa + nu - 2.*sigma)*mu) < (2.*std::pow(sigma, 2))) {flags[5]++;}
