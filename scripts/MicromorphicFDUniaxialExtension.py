@@ -1,6 +1,6 @@
 import subprocess
 from MicromorphicFungFDUniaxialExtension import MeshFile, ResultDirectory
-from MicromorphicFungFDUniaxialExtension import nu, Lambda, mu, kappa, tau7, strains
+from MicromorphicFungFDUniaxialExtension import nu, Lambda, mu, kappa, tau7, strains, sigma
 
 def main():
 
@@ -25,14 +25,26 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-u_r", str(strains[0])])
-    CommandLineInput.extend(["-phi_e", str(-nu*strains[0])])
+    CommandLineInput.extend(["-u_x", str(strains[0])])
+    CommandLineInput.extend(["-phi_xx", str(-strains[0]/(strains[0]+1.))])
+    CommandLineInput.extend(["-phi_yy", str(nu*strains[0]/(-nu*strains[0]+1.))])
 
     processes = []
-    for i in range(0,len(strains)):
+    for i in range(0, len(strains)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
         CommandLineInput[42] = str(strains[i])
-        CommandLineInput[44] = str(-nu*strains[i])
+        CommandLineInput[44] = str(-strains[i]/(strains[i]+1.))
+        CommandLineInput[46] = str(nu*strains[i]/(-nu*strains[i]+1.))
+        process = subprocess.Popen(CommandLineInput)
+        processes.append(process)
+
+    # Non-zero sigma runs
+    CommandLineInput[18] = str(sigma)
+    for i in range(0, len(strains)):
+        CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(len(strains) + i) + ".vtk")
+        CommandLineInput[42] = str(strains[i])
+        CommandLineInput[44] = str(-strains[i]/(strains[i]+1.))
+        CommandLineInput[46] = str(nu*strains[i]/(-nu*strains[i]+1.))
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

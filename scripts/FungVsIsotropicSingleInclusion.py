@@ -24,25 +24,28 @@ for i in range(0,len(LengthScales)):
     u_r = np.abs(af.GetRadialProjection(nodes,u))
     Fung_u_r.append(u_r)
 
-ls_idx = 0
-fig1 = plt.figure(figsize=[8.25,4.5])
+ls_idx = 8
+fig1 = plt.figure(figsize=[8,4])
 if fig1:
-    plt.scatter(r/InclusionRadius, Isotropic_u_r[ls_idx]/InclusionRadius, 
-                s=6, label="Isotropic", color="royalblue")
-    plt.scatter(r/InclusionRadius, Fung_u_r[ls_idx]/InclusionRadius, 
-                s=6, label="Fung", color="mediumpurple")
+    #plt.scatter(r/InclusionRadius, Isotropic_u_r[ls_idx]/InclusionRadius, 
+    #            s=6, label="Isotropic", color="royalblue")
+    plt.scatter(r/InclusionRadius, Fung_u_r[0]/InclusionRadius, s=6, label=r"$l=r_{inc}/4$")
+    plt.scatter(r/InclusionRadius, Fung_u_r[1]/InclusionRadius, s=6, label=r"$l=r_{inc}/2$")
+    plt.scatter(r/InclusionRadius, Fung_u_r[3]/InclusionRadius, s=6, label=r"$l=r_{inc}$")
+    plt.scatter(r/InclusionRadius, Fung_u_r[5]/InclusionRadius, s=6, label=r"$l=2r_{inc}$")
+    plt.scatter(r/InclusionRadius, Fung_u_r[7]/InclusionRadius, s=6, label=r"$l=4r_{inc}$")
     plt.plot([1., 10.], [0.32, af.ElasticFunc(10.,0.32,1)], color="black", linewidth=2, 
-             linestyle="dashed", label="Linear Elasticity")
+             linestyle="dashed", label="Elasticity")
     
     # Nonlocal slope triangle
-    x2_start = 1.1e0
-    y2_start = 1.1*af.ElasticFunc(x2_start, 0.32, 0.52)
-    x2_end = 2.2e0
-    y2_end = 1.1*af.ElasticFunc(x2_end, 0.32, 0.52)
+    x2_start = 1.05
+    y2_start = 1.08*af.ElasticFunc(x2_start, 0.32, 0.52)
+    x2_end = 2.1
+    y2_end = 1.08*af.ElasticFunc(x2_end, 0.32, 0.52)
     plt.plot([x2_end, x2_end], [y2_start, y2_end], color="black", linewidth=af.LineWidth)
     plt.plot([x2_start, x2_end], [y2_start, y2_start], color="black", linewidth=af.LineWidth)
     plt.plot([x2_start, x2_end], [y2_start, y2_end], color="black", linewidth=af.LineWidth)
-    plt.text(x2_start*1.5, y2_start*0.85, "-0.52", fontsize=20)
+    plt.text(x2_start*1.53, y2_start*0.82, "-0.52", fontsize=20)
 
     # Elastic slope triangle
     x3_start = 3.9e0
@@ -54,7 +57,7 @@ if fig1:
     plt.plot([x3_start, x3_end], [y3_end, y3_start], color="black", linewidth=af.LineWidth)
     plt.text(x3_start*1.04, y3_start*1.08, "-1.0", fontsize=20)
 
-    plt.legend(fontsize=af.FontSize)
+    plt.legend(fontsize=af.FontSize-2)
     plt.xscale("log")
     plt.xlim([1., 10.])
     plt.xlabel(r"$r/r_{inc}$", fontsize=af.FontSize+2)

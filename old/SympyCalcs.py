@@ -33,28 +33,12 @@ for i in range(0,dim):
 
 print("\nUniaxial extension phi BC\n")
 
-u2 = sp.symbols("u_2")
+u_x, nu = sp.symbols("u_x, nu")
 
-Gradu2 = sp.MutableDenseMatrix.zeros(dim,dim)
-Gradu2[0,0] = u2 
-Gradu2 = sp.Matrix(Gradu2)
+Gradu = sp.Matrix([[u_x, 0],[0, -nu*u_x]])
+phi_bc = - (Gradu + sp.Identity(dim)).inv() * Gradu.T
 
-tmp2 = sp.MutableDenseMatrix.zeros(dim,dim)
 for i in range(0,dim):
     for j in range(0,dim):
-        if i==j:
-            tmp2[i,j] = Gradu2[j,i] + 1
-        else:
-            tmp2[i,j] = Gradu2[j,i]
-tmp2 = sp.Matrix(tmp2)
-tmp2_inv = tmp2.inv()
-
-bc2 = sp.MutableDenseMatrix.zeros(dim,dim)
-for i in range(0,dim):
-    for j in range(0,dim):
-        for k in range(0,dim):
-            bc2[i,j] -= tmp2_inv[i,k]*Gradu2[j,k]
-        print(sp.simplify(sp.factor(bc2[i,j])))
-
-
-
+        print(phi_bc[i,j])
+print()

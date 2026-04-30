@@ -9,8 +9,8 @@ int main(int argc, char** argv)
     double lambda, mu, eta, nu, kappa, tau, sigma;
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
-    // Displacement boundary condition for right edge
-    double u_right = 0., phi_edge = 0.;
+    // Boundary condition values
+    double u_x = 0., phi_xx = 0., phi_yy = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -36,8 +36,9 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&u_right, "-u_r", "--u_r", "Right Displacement");
-    args.AddOption(&phi_edge, "-phi_e", "--phi_e", "Edge micro displacement gradient");
+    args.AddOption(&u_x, "-u_x", "--u_x", "u_x");
+    args.AddOption(&phi_xx, "-phi_xx", "--phi_xx", "phi_xx");
+    args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "phi_yy");
     args.Parse();
     if (!args.Good())
     {
@@ -100,17 +101,17 @@ int main(int argc, char** argv)
                                 tau_coeff, tau10_coeff, tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_x, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0., 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_xx, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_edge, 3));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, u_right, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_xx, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_edge, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_yy, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
@@ -122,7 +123,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_right/0.01)), b, x);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_x/0.003)), b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

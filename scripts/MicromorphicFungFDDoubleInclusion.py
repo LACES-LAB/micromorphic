@@ -4,12 +4,13 @@ from DoubleInclusionMesh import InclusionRadius, InclusionSpacing, MeshFile
 
 ResultDirectory = "../results/DoubleInclusion/"
 
-E = 8.
+E = 10.
 nu = 0.
 LengthScales = [InclusionRadius*i for i in range(1,7)]
-mu = af.ComputeMu(E, nu)
-Lambda = af.ComputeLambda(E, nu)
-kappa = mu 
+a = 5.*E
+Lambda = a*af.ComputeLambda(E, nu)
+mu = a*af.ComputeMu(E, nu)
+kappa = mu
 u_r = -InclusionRadius/2.
 
 def main():
@@ -17,13 +18,13 @@ def main():
     CommandLineInput = ["../build/MicromorphicFungFDDoubleInclusion"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
-    CommandLineInput.extend(["-a", str(64.)]) 
-    CommandLineInput.extend(["-A1", str(2.*mu)])
-    CommandLineInput.extend(["-A2", str(2.*mu)])
-    CommandLineInput.extend(["-A3", str(mu)])
-    CommandLineInput.extend(["-A4", str(mu)])
-    CommandLineInput.extend(["-A5", str(0.)])
-    CommandLineInput.extend(["-A6", str(0.)])
+    CommandLineInput.extend(["-a", str(a)]) 
+    CommandLineInput.extend(["-A1", str(E)])
+    CommandLineInput.extend(["-A2", str(E)])
+    CommandLineInput.extend(["-A3", str(E/2.)])
+    CommandLineInput.extend(["-A4", str(E/2.)])
+    CommandLineInput.extend(["-A5", "0."])
+    CommandLineInput.extend(["-A6", "0."])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])

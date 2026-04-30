@@ -21,7 +21,7 @@ D_eq = [-mu*ls*2.*u_eq for ls in LengthScales]
 def main():
  
     CommandLineInput = ["../build/MicromorphicFDSizeEffects"]
-    CommandLineInput.extend(["--MeshFile", "../meshes/Square_8.msh"]) # 8 corresponds to 2116 elements 
+    CommandLineInput.extend(["--MeshFile", "../meshes/Square_8.msh"])
     CommandLineInput.extend(["--ResultFile", ""])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(mu)])
