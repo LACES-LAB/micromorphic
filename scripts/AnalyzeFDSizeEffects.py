@@ -6,16 +6,17 @@ from MicromorphicFDSizeEffects import SizeRatios, ResultDirectory
 # Mesh is identical for all results
 nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 
-# Compute ratio of force to equivalent for applied displacement BC
-Voigt_bound_data = []
+Voigt_bound_data = [] # Compute ratio of force to equivalent for applied displacement BC
+
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
     s0 = af.GetArray(FileName, "s0")
     T_avg = af.GetSquareEdgeBoundaryIntegral(nodes, s0, 1)
     Voigt_bound_data.append((abs(T_avg)/(abs(u_eq) + (u_eq**2)/2.))/(2.*E))
 
-# Compute ratio of displacement to equivalent for applied force BC
-Reuss_bound_data = []
+
+Reuss_bound_data = [] # Compute ratio of displacement to equivalent for applied force BC
+
 for i in range(0, len(SizeRatios)):
     FileName = str(ResultDirectory + "FD_micromorphic_result_" + str(i+len(SizeRatios)) + ".vtk")
     u_x = af.GetArray(FileName, "u")[:,0]

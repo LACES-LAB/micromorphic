@@ -1270,6 +1270,224 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
     }
 }
 
+void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    mfem::GridFunction& P_unsym)
+{
+    int NE = u.FESpace()->GetNE();
+    int dim = u.FESpace()->GetMesh()->SpaceDimension();
+
+    // Check that u, E, Eps, and P_unsym are defined on the same mesh.
+    MFEM_VERIFY(NE == E.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == E.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Eps.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == P_unsym.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == P_unsym.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    
+    int idx_ij, idx_ji, idx_k;
+    double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
+    mfem::DenseMatrix F, S, dNdeta, dNdx, tmp1;
+    mfem::Array<int> vdofs;
+
+    F.SetSize(dim);
+    S.SetSize(dim);
+    tmp1.SetSize(dim);
+    
+    P_unsym = 0.;
+    for(int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = u.FESpace()->GetFE(el);
+        int dof = FE->GetDof();
+
+        dNdeta.SetSize(dof, dim);
+        dNdx.SetSize(dof, dim);
+        vdofs.SetSize(dim*dof);
+
+        u.FESpace()->GetElementVDofs(el, vdofs);
+
+        E_trace = 0.;
+        Eps_trace = 0.;
+        for(int k=0; k<dim; k++)
+        {
+            idx_k = NE*(dim*k+k)+el;
+            E_trace += E[idx_k];
+            Eps_trace += Eps[idx_k]; 
+        }
+
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        mfem::ElementTransformation *Tr = u.FESpace()->GetElementTransformation(el);
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+            FE->CalcDShape(int_point, dNdeta);
+            mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
+
+            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+
+            F = 0.;
+            S = 0.;
+            for(int i=0; i<dim; i++)
+            {
+                for(int j=0; j<dim; j++)
+                {
+                    idx_ij = NE*(dim*i+j) + el;
+                    idx_ji = NE*(dim*j+i) + el;
+
+                    for (int A=0; A<dof; A++)
+                    {
+                        F(i,j) += dNdx(A,j) * u[vdofs[A+i*dof]];
+                    }
+
+                    if (i == j)
+                    {
+                        F(i,j) += 1.;
+                    }
+
+                    S(i,j) += 2. * (mu + sigma_) * E[idx_ij]; 
+                    S(i,j) += kappa * Eps[idx_ij];
+                    S(i,j) += nu * Eps[idx_ji];
+
+                    if(i == j)
+                    {
+                        S(i,j) += (lambda + tau) * E_trace;
+                        S(i,j) += eta * Eps_trace;
+                    }
+                }
+            }
+
+            J = F.Det();
+            mfem::MultABt(S, F, tmp1);
+
+            for (int i=0; i<dim; i++)
+            {
+                for (int j=0; j<dim; j++)
+                {
+                    idx_ij = NE*(dim*i+j) + el;
+                    P_unsym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                }
+            }
+        }
+    }
+}
+
+void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    mfem::GridFunction& P_sym)
+{
+    int NE = u.FESpace()->GetNE();
+    int dim = u.FESpace()->GetMesh()->SpaceDimension();
+
+    // Check that u, E, Eps, and _sym are defined on the same mesh.
+    MFEM_VERIFY(NE == E.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == E.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Eps.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == P_sym.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == P_sym.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    
+    int idx_ij, idx_ji, idx_k;
+    double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
+    mfem::DenseMatrix F, Sigma, dNdeta, dNdx, tmp1;
+    mfem::Array<int> vdofs;
+
+    F.SetSize(dim);
+    Sigma.SetSize(dim);
+    tmp1.SetSize(dim);
+    
+    P_sym = 0.;
+    for(int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = u.FESpace()->GetFE(el);
+        int dof = FE->GetDof();
+
+        dNdeta.SetSize(dof, dim);
+        dNdx.SetSize(dof, dim);
+        vdofs.SetSize(dim*dof);
+
+        u.FESpace()->GetElementVDofs(el, vdofs);
+
+        E_trace = 0.;
+        Eps_trace = 0.;
+        for(int k=0; k<dim; k++)
+        {
+            idx_k = NE*(dim*k+k)+el;
+            E_trace += E[idx_k];
+            Eps_trace += Eps[idx_k];
+        }
+
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        mfem::ElementTransformation *Tr = u.FESpace()->GetElementTransformation(el);
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+            FE->CalcDShape(int_point, dNdeta);
+            mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
+
+            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+
+            F = 0.;
+            Sigma = 0.;
+            for(int i=0; i<dim; i++)
+            {
+                for(int j=0; j<dim; j++)
+                {
+                    idx_ij = NE*(dim*i+j) + el;
+                    idx_ji = NE*(dim*j+i) + el;
+
+                    for (int A=0; A<dof; A++)
+                    {
+                        F(i,j) += dNdx(A,j) * u[vdofs[A+i*dof]];
+                    }
+
+                    if (i == j)
+                    {
+                        F(i,j) += 1.;
+                    }
+
+                    Sigma(i,j) += 2. * (mu + 2.*sigma_) * E[idx_ij]; 
+                    Sigma(i,j) += (kappa + nu - sigma_) * (Eps[idx_ij] + Eps[idx_ji]);
+
+                    if(i == j)
+                    {
+                        Sigma(i,j) += (lambda + 2.*tau) * E_trace;
+                        Sigma(i,j) += (2.*eta - tau) * Eps_trace;
+                    }
+                }
+            }
+
+            J = F.Det();
+
+            mfem::MultABt(Sigma, F, tmp1);
+
+            for (int i=0; i<dim; i++)
+            {
+                for (int j=0; j<dim; j++)
+                {
+                    idx_ij = NE*(dim*i+j) + el;
+                    P_sym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                }
+            }
+        }
+    }
+}
+
 void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
                                 const mfem::GridFunction& Gamma, IsotropicMicromorphicMaterial& MicroMat,
                                 mfem::GridFunction& m)
@@ -1876,7 +2094,7 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
 {
     int NE = u.FESpace()->GetNE();
 
-    // Check that u, E, Eps, and sigma are defined on the same mesh.
+    // Check that u, E, Eps, and P_unsym are defined on the same mesh.
     MFEM_VERIFY(NE == E.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(dim == E.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
@@ -1888,14 +2106,13 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, S, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F, E_, S, dNdeta, dNdx, tmp1;
     mfem::Array<int> vdofs;
 
     F.SetSize(dim);
     E_.SetSize(dim);
     S.SetSize(dim);
     tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
     
     P_unsym = 0.;
     for(int el=0; el<NE; el++)
@@ -2075,7 +2292,7 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
 {
     int NE = u.FESpace()->GetNE();
 
-    // Check that u, E, Eps, and sigma are defined on the same mesh.
+    // Check that u, E, Eps, and P_sym are defined on the same mesh.
     MFEM_VERIFY(NE == E.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(dim == E.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
@@ -2087,14 +2304,13 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, Sigma, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F, E_, Sigma, dNdeta, dNdx, tmp1;
     mfem::Array<int> vdofs;
 
     F.SetSize(dim);
     E_.SetSize(dim);
     Sigma.SetSize(dim);
     tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
     
     P_sym = 0.;
     for(int el=0; el<NE; el++)

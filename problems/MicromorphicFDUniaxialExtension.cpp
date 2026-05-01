@@ -141,12 +141,16 @@ int main(int argc, char** argv)
     mfem::GridFunction sigma_(&dg_space);
     CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, sigma_);
 
+    mfem::GridFunction P(&dg_space);
+    CalcEringenFDUnsymPK1Stress(u, E, Eps, MicroMat, P);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     sigma_.SaveVTK(file, "sigma", 0);
+    P.SaveVTK(file, "P", 0);
     file.close();
     
     return 0;

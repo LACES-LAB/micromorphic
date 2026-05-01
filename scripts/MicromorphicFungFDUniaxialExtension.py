@@ -13,7 +13,7 @@ mu = a*af.ComputeMu(E, nu)
 kappa = mu
 sigma = 0.3*mu
 tau7 = mu*ls**2
-strains = [0.03*i for i in range(1,11)]
+strains = [0.01*i for i in range(1,31)]
 
 def main():
  

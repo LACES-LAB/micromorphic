@@ -78,6 +78,18 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
                                     const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& s);
 
+// Compute the element-wise unsymmetric PK1 stress for Eringen's finite deformation formulation
+// Here "unsymmetric" refers to the micromorphic stress measure S before the force is pushed forward
+void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    mfem::GridFunction& P_unsym);
+
+// Compute the element-wise symmetric PK1 stress for Eringen's finite deformation formulation
+// Here "symmetric" refers to the micromorphic stress measure SIGMA before the force is pushed forward
+void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    mfem::GridFunction& P_sym);
+
 // Compute the element-wise double stress for Eringen's finite deformation formulation
 void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
                                 const mfem::GridFunction& Gamma, IsotropicMicromorphicMaterial& MicroMat,
@@ -103,7 +115,7 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
 
 // Compute the element-wise symmetric PK1 stress for the exponentially stiffening Fung-Eringen formulation
 template<int dim>
-void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
+void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
                                         const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& P_sym);
 
