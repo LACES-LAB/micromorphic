@@ -159,7 +159,7 @@ int main(int argc, char** argv)
     
     if (bc_type == 1)
     {
-        B.AddBoundaryIntegrator(new FDMicromorphicTractionIntegrator());
+        B.AddBoundaryIntegrator(new FDMicromorphicPK1TractionIntegrator());
         B.SetTractionBoundaryConditions(tr_bcs);
     }
 
