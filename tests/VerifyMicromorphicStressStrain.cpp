@@ -913,6 +913,166 @@ TEST_CASE("Eringen Finite Deformation Symmetric Cauchy Stress")
     REQUIRE_THAT(s[3], Catch::Matchers::WithinAbs(tmp2(1,1), 1e-12));
 }
 
+TEST_CASE("Eringen Finite Deformation Unsymmetric PK1 Stress")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    double lambda_c = lambda.constant;
+    double mu_c = mu.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                    tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[7] = u[1] = delta;
+    u[6] = u[2] = (3./2.)*delta;
+    u[5] = u[3] = delta/2.;
+
+    mfem::GridFunction E(&dg_space);
+    E[0] = (delta/2)*((5./4.)*delta+2.);
+    E[1] = (delta/2.)*(delta+1.);
+    E[2] = (delta/2.)*(delta+1.);
+    E[3] = (delta/2)*((5./4.)*delta+2.);
+
+    mfem::GridFunction Eps(&dg_space);
+    Eps[0] = delta*(delta + 2.);
+    Eps[1] = (delta/2.)*(delta + 1.);
+    Eps[2] = (delta/2.)*(delta + 1.);
+    Eps[3] = delta;
+
+    auto S = mfem::DenseMatrix(2);
+    S = 0.;
+    
+    S(0,0) += (lambda_c + tau_c) * (E[0] + E[3]);
+    S(0,0) += 2. * (mu_c + sigma_c) * E[0];
+    S(0,0) += eta_c * (Eps[0] + Eps[3]);
+    S(0,0) += (nu_c + kappa_c) * Eps[0];
+
+    S(0,1) += 2. * (mu_c + sigma_c ) * E[1];
+    S(0,1) += kappa_c * Eps[1] + nu_c * Eps[2];
+
+    S(1,0) += 2. * (mu_c + sigma_c ) * E[2];
+    S(1,0) += nu_c * Eps[1] + kappa_c * Eps[2];
+
+    S(1,1) += (lambda_c + tau_c) * (E[0] + E[3]);
+    S(1,1) += 2. * (mu_c + sigma_c) * E[3];
+    S(1,1) += eta_c * (Eps[0] + Eps[3]);
+    S(1,1) += (nu_c + kappa_c) * Eps[3];
+
+    auto F = mfem::DenseMatrix(2);
+    F(0,0) = 1. + delta;
+    F(0,1) = delta/2.;
+    F(1,0) = delta/2.;
+    F(1,1) = 1. + delta;
+
+    auto tmp1 = mfem::DenseMatrix(2);
+    mfem::MultABt(S, F, tmp1);
+
+    mfem::GridFunction P(&dg_space);
+    CalcEringenFDUnsymPK1Stress(u, E, Eps, MicroMat, P);
+
+    REQUIRE_THAT(P[0], Catch::Matchers::WithinAbs(tmp1(0,0), 1e-12)); 
+    REQUIRE_THAT(P[1], Catch::Matchers::WithinAbs(tmp1(0,1), 1e-12)); 
+    REQUIRE_THAT(P[2], Catch::Matchers::WithinAbs(tmp1(1,0), 1e-12)); 
+    REQUIRE_THAT(P[3], Catch::Matchers::WithinAbs(tmp1(1,1), 1e-12));
+}
+
+TEST_CASE("Eringen Finite Deformation Symmetric PK1 Stress")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    double lambda_c = lambda.constant;
+    double mu_c = mu.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                    tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[7] = u[1] = delta;
+    u[6] = u[2] = (3./2.)*delta;
+    u[5] = u[3] = delta/2.;
+
+    mfem::GridFunction E(&dg_space);
+    E[0] = (delta/2)*((5./4.)*delta+2.);
+    E[1] = (delta/2.)*(delta+1.);
+    E[2] = (delta/2.)*(delta+1.);
+    E[3] = (delta/2)*((5./4.)*delta+2.);
+
+    mfem::GridFunction Eps(&dg_space);
+    Eps[0] = delta*(delta + 2.);
+    Eps[1] = (delta/2.)*(delta + 1.);
+    Eps[2] = (delta/2.)*(delta + 1.);
+    Eps[3] = delta;
+    
+    auto Sigma = mfem::DenseMatrix(2);
+    Sigma = 0.;
+    
+    Sigma(0,0) += (lambda_c + 2.*tau_c) * (E[0] + E[3]);
+    Sigma(0,0) += 2. * (mu_c + 2.*sigma_c) * E[0];
+    Sigma(0,0) += (2.*eta_c - tau_c) * (Eps[0] + Eps[3]);
+    Sigma(0,0) += (nu_c + kappa_c - sigma_c)*2.*Eps[0];
+
+    Sigma(0,1) += 2. * (mu_c + 2.*sigma_c) * E[1];
+    Sigma(0,1) += (nu_c + kappa_c - sigma_c)*(Eps[1] + Eps[2]);
+
+    Sigma(1,0) += 2. * (mu_c + 2.*sigma_c) * E[2];
+    Sigma(1,0) += (nu_c + kappa_c - sigma_c)*(Eps[1] + Eps[2]);
+
+    Sigma(1,1) += (lambda_c + 2.*tau_c) * (E[0] + E[3]);
+    Sigma(1,1) += 2. * (mu_c + 2.*sigma_c) * E[3];
+    Sigma(1,1) += (2.*eta_c - tau_c) * (Eps[0] + Eps[3]);
+    Sigma(1,1) += (nu_c + kappa_c - sigma_c)*2.*Eps[3];
+
+    auto F = mfem::DenseMatrix(2);
+    F(0,0) = 1. + delta;
+    F(0,1) = delta/2.;
+    F(1,0) = delta/2.;
+    F(1,1) = 1. + delta;
+
+    auto tmp1 = mfem::DenseMatrix(2);
+    mfem::MultABt(Sigma, F, tmp1);
+
+    mfem::GridFunction P(&dg_space);
+    CalcEringenFDSymPK1Stress(u, E, Eps, MicroMat, P);
+
+    REQUIRE_THAT(P[0], Catch::Matchers::WithinAbs(tmp1(0,0), 1e-12)); 
+    REQUIRE_THAT(P[1], Catch::Matchers::WithinAbs(tmp1(0,1), 1e-12)); 
+    REQUIRE_THAT(P[2], Catch::Matchers::WithinAbs(tmp1(1,0), 1e-12)); 
+    REQUIRE_THAT(P[3], Catch::Matchers::WithinAbs(tmp1(1,1), 1e-12));
+}
+
 TEST_CASE("Eringen Finite Deformation Double Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
@@ -990,7 +1150,7 @@ TEST_CASE("Eringen Finite Deformation Double Stress")
     REQUIRE_THAT(m[7], Catch::Matchers::WithinAbs(m_222, 1e-12));   
 }
 
-TEST_CASE("Fung-Eringen Finite Deformation Unsymmetric Cauchy Stress")
+TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1093,7 +1253,7 @@ TEST_CASE("Fung-Eringen Finite Deformation Unsymmetric Cauchy Stress")
     REQUIRE_THAT((sigma[3]-tmp2(1,1))/sigma[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung-Eringen Finite Deformation Symmetric Cauchy Stress")
+TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1194,4 +1354,201 @@ TEST_CASE("Fung-Eringen Finite Deformation Symmetric Cauchy Stress")
     REQUIRE_THAT((s[1]-tmp2(0,1))/s[1], Catch::Matchers::WithinAbs(0., 1e-12)); 
     REQUIRE_THAT((s[2]-tmp2(1,0))/s[2], Catch::Matchers::WithinAbs(0., 1e-12)); 
     REQUIRE_THAT((s[3]-tmp2(1,1))/s[3], Catch::Matchers::WithinAbs(0., 1e-12));
+}
+
+TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    const int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    double a_c = a.constant;
+    double A1f_c = A1f.constant;
+    double A2f_c = A2f.constant;
+    double A3f_c = A3f.constant;
+    double A4f_c = A4f.constant;
+    double A5f_c = A5f.constant;
+    double A6f_c = A6f.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+
+    FungMicromorphicMaterial MicroMat;
+    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[7] = u[1] = delta;
+    u[6] = u[2] = (3./2.)*delta;
+    u[5] = u[3] = delta/2.;
+
+    mfem::GridFunction E(&dg_space);
+    E[0] = (delta/2)*((5./4.)*delta+2.);
+    E[1] = (delta/2.)*(delta+1.);
+    E[2] = (delta/2.)*(delta+1.);
+    E[3] = (delta/2)*((5./4.)*delta+2.);
+
+    mfem::GridFunction Eps(&dg_space);
+    Eps[0] = delta*(delta + 2.);
+    Eps[1] = (delta/2.)*(delta + 1.);
+    Eps[2] = (delta/2.)*(delta + 1.);
+    Eps[3] = delta;
+
+    double Lambda = A1f_c*std::pow(E[0], 2);
+    Lambda += A2f_c*std::pow(E[3], 2);
+    Lambda += 2.*A3f_c*E[0]*E[3];
+    Lambda += A4f_c*std::pow(E[1], 2);
+    Lambda += 2.*A5f_c*E[1]*E[0];
+    Lambda += 2.*A6f_c*E[1]*E[3];
+    
+    auto S = mfem::DenseMatrix(2);
+    S = 0.;
+    
+    S(0,0) += a_c * (A1f_c*E[0] + A3f_c*E[3] + A5f_c*E[1]) * std::exp(Lambda);
+    S(0,0) += tau_c * (E[0] + E[3]);
+    S(0,0) += 2. * sigma_c * E[0];
+    S(0,0) += eta_c * (Eps[0] + Eps[3]);
+    S(0,0) += (nu_c + kappa_c) * Eps[0];
+
+    S(0,1) += a_c * (A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3]) * std::exp(Lambda);
+    S(0,1) += 2. * sigma_c * E[1];
+    S(0,1) += kappa_c * Eps[1] + nu_c * Eps[2];
+
+    S(1,0) += a_c * (A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3]) * std::exp(Lambda);
+    S(1,0) += 2. * sigma_c * E[2];
+    S(1,0) += nu_c * Eps[1] + kappa_c * Eps[2];
+
+    S(1,1) += a_c * (A2f_c*E[3] + A3f_c*E[0] + A6f_c*E[1]) * std::exp(Lambda);
+    S(1,1) += tau_c * (E[0] + E[3]);
+    S(1,1) += 2. * sigma_c * E[3];
+    S(1,1) += eta_c * (Eps[0] + Eps[3]);
+    S(1,1) += (nu_c + kappa_c) * Eps[3];
+
+    auto F = mfem::DenseMatrix(2);
+    F(0,0) = 1. + delta;
+    F(0,1) = delta/2.;
+    F(1,0) = delta/2.;
+    F(1,1) = 1. + delta;
+
+    auto tmp1 = mfem::DenseMatrix(2);
+    mfem::MultABt(S, F, tmp1);
+
+    mfem::GridFunction P(&dg_space);
+    CalcFungEringenFDUnsymPK1Stress<2>(u, E, Eps, MicroMat, P);
+
+    // Relative difference is used because stress values are very large due to exponential stiffening
+    REQUIRE_THAT((P[0]-tmp1(0,0))/P[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[1]-tmp1(0,1))/P[1], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[2]-tmp1(1,0))/P[2], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[3]-tmp1(1,1))/P[3], Catch::Matchers::WithinAbs(0., 1e-12));
+}
+
+TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
+{
+
+        std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    const int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    double a_c = a.constant;
+    double A1f_c = A1f.constant;
+    double A2f_c = A2f.constant;
+    double A3f_c = A3f.constant;
+    double A4f_c = A4f.constant;
+    double A5f_c = A5f.constant;
+    double A6f_c = A6f.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+
+    FungMicromorphicMaterial MicroMat;
+    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[7] = u[1] = delta;
+    u[6] = u[2] = (3./2.)*delta;
+    u[5] = u[3] = delta/2.;
+
+    mfem::GridFunction E(&dg_space);
+    E[0] = (delta/2)*((5./4.)*delta+2.);
+    E[1] = (delta/2.)*(delta+1.);
+    E[2] = (delta/2.)*(delta+1.);
+    E[3] = (delta/2)*((5./4.)*delta+2.);
+
+    mfem::GridFunction Eps(&dg_space);
+    Eps[0] = delta*(delta + 2.);
+    Eps[1] = (delta/2.)*(delta + 1.);
+    Eps[2] = (delta/2.)*(delta + 1.);
+    Eps[3] = delta;
+
+    double Lambda = A1f_c*std::pow(E[0], 2);
+    Lambda += A2f_c*std::pow(E[3], 2);
+    Lambda += 2.*A3f_c*E[0]*E[3];
+    Lambda += A4f_c*std::pow(E[1], 2);
+    Lambda += 2.*A5f_c*E[1]*E[0];
+    Lambda += 2.*A6f_c*E[1]*E[3];
+    
+    auto Sigma = mfem::DenseMatrix(2);
+    Sigma = 0.;
+    
+    Sigma(0,0) += a_c*(A1f_c*E[0] + A3f_c*E[3] + A5f_c*E[1])*std::exp(Lambda);
+    Sigma(0,0) += 2. * tau_c * (E[0] + E[3]);
+    Sigma(0,0) += 4. * sigma_c * E[0];
+    Sigma(0,0) += (2.*eta_c - tau_c) * (Eps[0] + Eps[3]);
+    Sigma(0,0) += (nu_c + kappa_c - sigma_c)*2.*Eps[0];
+
+    Sigma(0,1) += a_c*(A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3])*std::exp(Lambda);
+    Sigma(0,1) += 4. * sigma_c * E[1];
+    Sigma(0,1) += (nu_c + kappa_c - sigma_c)*(Eps[1] + Eps[2]);
+
+    Sigma(1,0) += a_c*(A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3])*std::exp(Lambda);
+    Sigma(1,0) += 4. * sigma_c * E[2];
+    Sigma(1,0) += (nu_c + kappa_c - sigma_c)*(Eps[1] + Eps[2]);
+
+    Sigma(1,1) += a_c*(A2f_c*E[3] + A3f_c*E[0] + A6f_c*E[1])*std::exp(Lambda);
+    Sigma(1,1) += 2. * tau_c * (E[0] + E[3]);
+    Sigma(1,1) += 4. * sigma_c * E[3];
+    Sigma(1,1) += (2.*eta_c - tau_c) * (Eps[0] + Eps[3]);
+    Sigma(1,1) += (nu_c + kappa_c - sigma_c)*2.*Eps[3];
+
+    auto F = mfem::DenseMatrix(2);
+    F(0,0) = 1. + delta;
+    F(0,1) = delta/2.;
+    F(1,0) = delta/2.;
+    F(1,1) = 1. + delta;
+
+    auto tmp1 = mfem::DenseMatrix(2);
+    mfem::MultABt(Sigma, F, tmp1);
+
+    mfem::GridFunction P(&dg_space);
+    CalcFungEringenFDSymPK1Stress<2>(u, E, Eps, MicroMat, P);
+
+    // Relative difference is used because stress values are very large due to exponential stiffening
+    REQUIRE_THAT((P[0]-tmp1(0,0))/P[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[1]-tmp1(0,1))/P[1], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[2]-tmp1(1,0))/P[2], Catch::Matchers::WithinAbs(0., 1e-12)); 
+    REQUIRE_THAT((P[3]-tmp1(1,1))/P[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }

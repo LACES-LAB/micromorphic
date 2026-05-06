@@ -1364,7 +1364,6 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
                 }
             }
 
-            J = F.Det();
             mfem::MultABt(S, F, tmp1);
 
             for (int i=0; i<dim; i++)
@@ -1372,7 +1371,7 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
                 for (int j=0; j<dim; j++)
                 {
                     idx_ij = NE*(dim*i+j) + el;
-                    P_unsym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                    P_unsym[idx_ij] += tmp1(i,j)*int_point.weight;
                 }
             }
         }
@@ -1472,8 +1471,6 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
                 }
             }
 
-            J = F.Det();
-
             mfem::MultABt(Sigma, F, tmp1);
 
             for (int i=0; i<dim; i++)
@@ -1481,7 +1478,7 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
                 for (int j=0; j<dim; j++)
                 {
                     idx_ij = NE*(dim*i+j) + el;
-                    P_sym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                    P_sym[idx_ij] += tmp1(i,j)*int_point.weight;
                 }
             }
         }
@@ -2260,7 +2257,6 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
                 S(2,2) += a*(A7*E_(0,1) + A10*E_(2,2) + A11*E_(0,0) + A12*E_(1,1) + A16*E_(0,2) + A12*E_(2,3))*std::exp(Lambda);                
             }
 
-            J = F.Det();
             mfem::MultABt(S, F, tmp1);
 
             for (int i=0; i<dim; i++)
@@ -2268,7 +2264,7 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
                 for (int j=0; j<dim; j++)
                 {
                     idx_ij = NE*(dim*i+j) + el;
-                    P_unsym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                    P_unsym[idx_ij] += tmp1(i,j)*int_point.weight;
                 }
             }
         }
@@ -2457,8 +2453,6 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
                 Sigma(2,2) += a*(A7*E_(0,1) + A10*E_(2,2) + A11*E_(0,0) + A12*E_(1,1) + A16*E_(0,2) + A12*E_(2,3))*std::exp(Lambda);                
             }
 
-            J = F.Det();
-
             mfem::MultABt(Sigma, F, tmp1);
 
             for (int i=0; i<dim; i++)
@@ -2466,7 +2460,7 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
                 for (int j=0; j<dim; j++)
                 {
                     idx_ij = NE*(dim*i+j) + el;
-                    P_sym[idx_ij] += tmp1(i,j)*int_point.weight/J;
+                    P_sym[idx_ij] += tmp1(i,j)*int_point.weight;
                 }
             }
         }
