@@ -276,7 +276,7 @@ void CBNF::UpdateTractionBoundaryConditions(const double factor) const
         int vdim;
         const int dim = fes[0]->GetMesh()->SpaceDimension();
         const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
-        auto* fdmti = dynamic_cast<FDMicromorphicTractionIntegrator*>(bnfi[0]);
+        auto* fdmti = dynamic_cast<FDMicromorphicPK1TractionIntegrator*>(bnfi[0]);
 
         trac_coeffs_.SetSize(fes.Size());
 

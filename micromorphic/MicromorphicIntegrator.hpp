@@ -254,91 +254,17 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 };
 
-class FDMicromorphicTractionIntegrator : public mfem::BlockNonlinearFormIntegrator
-{
-    protected: 
-        
-        // Matrices, vectors, and tensors used to compute the element matrices
-        mfem::DenseMatrix Gradu_, phi_, F_, chi_, dNdeta_u_, dNdx_u_;
-        mfem::Vector N_u_, N_phi_, T_vec_, DT_vec_, tmp1_, tmp2_;
-
-        // Traction Coefficients
-        mfem::VectorCoefficient* T_; // Cauchy-type tractions
-        mfem::VectorCoefficient* DT_; // Double tractions
-        bool owns_T_, owns_DT_; // Ownership flags
-
-    public:
-
-        FDMicromorphicTractionIntegrator();
-
-        // Set the Cauchy (space = 0) or double (space = 1) traction vector coefficient
-        void SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, 
-                                    const bool owns_T = true);
-
-        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                    mfem::ElementTransformation& Tr, 
-                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                    const mfem::Array<mfem::Vector*>& elvec) override
-        {MFEM_ABORT("Cannot assemble element vector for base class FDMicromorphicTractionIntegrator.");}
- 
-        void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
-                                mfem::ElementTransformation& Tr,
-                                const mfem::Array<const mfem::Vector*>& elfun,
-                                const mfem::Array2D<mfem::DenseMatrix*>& elmats) override
-        {MFEM_ABORT("Cannot assemble element gradient matrix for base class FDMicromorphicTractionIntegrator.");}
-
-        ~FDMicromorphicTractionIntegrator();
-};
-
-class FDMicromorphicPK2TractionIntegrator : public FDMicromorphicTractionIntegrator
-{
-    private:
-
-        void ComputeForceTractionResidual(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
-                                            const mfem::Vector& u_fun, mfem::Vector& el_trac_vec);
-
-        void ComputeDoubleTractionResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                            mfem::ElementTransformation& Tr, 
-                                            const mfem::Array<const mfem::Vector*>& elfun, 
-                                            mfem::Vector& el_dub_trac_vec);
-        
-        void ComputeForceTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                mfem::ElementTransformation& Tr, 
-                                                mfem::DenseMatrix& elgradmat);
-
-        void ComputeForceTractionuGradient(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
-                                            mfem::DenseMatrix& elgradmat);
-
-        void ComputeDoubleTractionuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                            mfem::ElementTransformation& Tr,
-                                            const mfem::Array<const mfem::Vector*>& elfun,
-                                            mfem::DenseMatrix& elgradmat);
-        
-        void ComputeDoubleTractionphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                mfem::ElementTransformation& Tr,
-                                                const mfem::Array<const mfem::Vector*>& elfun,
-                                                mfem::DenseMatrix& elgradmat);
-    
-    public:
-
-        FDMicromorphicPK2TractionIntegrator() {}
-        
-        // Assemble the total lagrangian PK2 traction residuals
-        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                    mfem::ElementTransformation& Tr, 
-                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                    const mfem::Array<mfem::Vector*>& elvec) override;
-
-        // Assemble the total lagrangian PK2 traction gradients 
-        void AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
-                                    mfem::ElementTransformation& Tr,
-                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
-};
-
-class FDMicromorphicPK1TractionIntegrator : public FDMicromorphicTractionIntegrator
+class FDMicromorphicPK1TractionIntegrator : public mfem::BlockNonlinearFormIntegrator
 {
     private: 
+
+        // Vectors to compute the element residual and gradient matrix
+        mfem::Vector N_u_, N_phi_, T_vec_, DT_vec_;
+
+        // Traction coefficients
+        mfem::VectorCoefficient* T_; // Force tractions
+        mfem::VectorCoefficient* DT_; // Double tractions
+        bool owns_T_, owns_DT_; // Ownership flags
 
         void ComputeForceTractionResidual(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
                                             mfem::Vector& el_trac_vec);
@@ -348,7 +274,11 @@ class FDMicromorphicPK1TractionIntegrator : public FDMicromorphicTractionIntegra
 
     public:
 
-        FDMicromorphicPK1TractionIntegrator() {}
+        FDMicromorphicPK1TractionIntegrator();
+
+        // Set the Cauchy (space = 0) or double (space = 1) traction vector coefficient
+        void SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, 
+                                    const bool owns_T = true);
         
         // Assemble the total lagrangian PK1 traction residuals
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
@@ -361,6 +291,8 @@ class FDMicromorphicPK1TractionIntegrator : public FDMicromorphicTractionIntegra
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
+
+        ~FDMicromorphicPK1TractionIntegrator();
 };
 
 #endif
