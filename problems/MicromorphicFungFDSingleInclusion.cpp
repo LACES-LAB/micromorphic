@@ -163,11 +163,18 @@ int main(int argc, char** argv)
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    mfem::GridFunction Eps(&dg_space);
+    CalcEringenFDRelativeStrain(u, phi, Eps);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    Eps.SaveVTK(file, "Eps", 0);
     file.close();
     
     return 0;

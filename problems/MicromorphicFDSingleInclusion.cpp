@@ -10,8 +10,8 @@ double r_inc, u_r;
 void u_inc(const mfem::Vector& x, double factor, mfem::Vector& u) 
 {
     u.SetSize(2);
-    u[0] = u_r*x[0]/r_inc;
-    u[1] = u_r*x[1]/r_inc;
+    u[0] = u_r * x[0] / r_inc;
+    u[1] = u_r * x[1] / r_inc;
     u *= factor;
 }
 
@@ -24,14 +24,14 @@ void phi_inc(const mfem::Vector& x, double factor, mfem::Vector& phi)
     //phi[2] = u_r * -(x[0] * x[1] / std::pow(r_inc, 3));
     //phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
 
-    phi[0] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
-    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc*u_r*x[0]*x[1];
-    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc*u_r*x[0]*x[1];
-    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r*(-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
-    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[0] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[1] = r_inc * u_r * x[0] * x[1];
+    phi[1] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[2] = r_inc * u_r * x[0] * x[1];
+    phi[2] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
+    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
+    phi[3] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
     phi *= factor;
 }
 
@@ -150,11 +150,18 @@ int main(int argc, char** argv)
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    mfem::GridFunction Eps(&dg_space);
+    CalcEringenFDRelativeStrain(u, phi, Eps);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    Eps.SaveVTK(file, "Eps", 0);
     file.close();
     
     return 0;

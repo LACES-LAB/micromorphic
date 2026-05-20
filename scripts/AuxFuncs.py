@@ -202,3 +202,39 @@ def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0
         raise NotImplementedError("bdr must be 0-3")
 
     return (field_value_sum/node_count)
+
+def GetRadialDisplacements(filename):
+    nodes = GetArray(filename, "nodes")
+    u = GetArray(filename, "u")
+    return np.abs(GetRadialProjection(nodes, u))
+
+def GetBestFitExponent(filename, FitBounds):
+    nodes = GetArray(filename, "nodes")
+    r = ConvertNodesToPolarCoordinates(nodes)[:,0]
+    u = GetArray(filename, "u")
+    u_r = np.abs(GetRadialProjection(nodes, u))
+    return FitRegion(ElasticFunc, r, u_r, FitBounds)[1]
+
+def Get2DTensorInPolarCoordinates(filename, arrayname):
+    
+    t0 = GetArray(filename, str(arrayname + "0"))
+    t1 = GetArray(filename, str(arrayname + "1"))
+    t2 = GetArray(filename, str(arrayname + "2"))
+    t3 = GetArray(filename, str(arrayname + "3"))
+
+    nodes = GetArray(filename, "nodes")
+    theta = ConvertNodesToPolarCoordinates(nodes)[:,1]
+
+    t_pc_array = np.zeros((4, t0.size))
+
+    for i in range(0, theta.size):
+        t = np.array([[t0[i], t1[i]], [t2[i], t3[i]]])
+        Q = np.array([[np.cos(theta[i]), np.sin(theta[i])], 
+                        [-np.sin(theta[i]), np.cos(theta[i])]])
+        t_pc = Q @ t @ Q.T
+        t_pc_array[0,i] = t_pc[0,0]
+        t_pc_array[1,i] = t_pc[0,1]
+        t_pc_array[2,i] = t_pc[1,0]
+        t_pc_array[3,i] = t_pc[1,1]
+    
+    return t_pc_array

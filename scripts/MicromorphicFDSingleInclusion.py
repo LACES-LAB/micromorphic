@@ -1,14 +1,15 @@
 import subprocess
+import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius, MeshFile2
-from MicromorphicFungFDSingleInclusion import LengthScales, mu, Lambda, kappa, ResultDirectory
+from MicromorphicFungFDSingleInclusion import LengthScales, E, nu, a, kappa, ResultDirectory
 
 def main():
 
     CommandLineInput = ["../build/MicromorphicFDSingleInclusion"]
     CommandLineInput.extend(["--MeshFile", MeshFile2])
     CommandLineInput.extend(["--ResultFile", " "])
-    CommandLineInput.extend(["-lambda", str(Lambda)])
-    CommandLineInput.extend(["-mu", str(mu)])
+    CommandLineInput.extend(["-lambda", str(a*af.ComputeLambda(E, nu))])
+    CommandLineInput.extend(["-mu", str(a*af.ComputeMu(E, nu))])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])
@@ -20,7 +21,7 @@ def main():
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
-    CommandLineInput.extend(["-tau7", str(mu*LengthScales[0]**2)])
+    CommandLineInput.extend(["-tau7", str(kappa*LengthScales[0]**2)])
     CommandLineInput.extend(["-tau8", "0."])
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
@@ -31,7 +32,7 @@ def main():
     processes = []
     for i in range(0,len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
-        CommandLineInput[32] = str(mu*LengthScales[i]**2)
+        CommandLineInput[32] = str(kappa*LengthScales[i]**2)
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

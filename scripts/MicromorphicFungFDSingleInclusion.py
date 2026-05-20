@@ -6,11 +6,9 @@ ResultDirectory = "../results/SingleInclusion/"
 
 E = 10.
 nu = 0.
-LengthScales = [InclusionRadius*i/4. for i in range(1,9)]
+LengthScales = [0.01*InclusionRadius*(2.**i) for i in range(0,9)]
 a = 5.*E
-Lambda = a*af.ComputeLambda(E, nu)
-mu = a*af.ComputeMu(E, nu)
-kappa = mu
+kappa = a*af.ComputeMu(E, nu)
 
 def main():
 
@@ -35,7 +33,7 @@ def main():
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
-    CommandLineInput.extend(["-tau7", str(mu*LengthScales[0]**2)])
+    CommandLineInput.extend(["-tau7", str(kappa*LengthScales[0]**2)])
     CommandLineInput.extend(["-tau8", "0."])
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
@@ -46,7 +44,7 @@ def main():
     processes = []
     for i in range(0,len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "Fung_FD_micromorphic_result_" + str(i) + ".vtk") 
-        CommandLineInput[42] = str(mu*LengthScales[i]**2)
+        CommandLineInput[42] = str(kappa*LengthScales[i]**2)
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
