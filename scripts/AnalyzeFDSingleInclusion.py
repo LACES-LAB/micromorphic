@@ -26,10 +26,10 @@ for i in range(0,len(LengthScales)):
 # Plot of Fung displacement fields for different length scales
 fig1 = plt.figure(figsize=[8,4])
 if fig1:
-    plt.scatter(r/InclusionRadius, Fung_u_r[2]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 0.04 r_{inc}$", color="firebrick")
-    plt.scatter(r/InclusionRadius, Fung_u_r[4]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 0.16 r_{inc}$", color="darkorange")
+    plt.scatter(r/InclusionRadius, Fung_u_r[0]/InclusionRadius, 
+                s=af.MarkerSize, label=r"$l = 0.01 r_{inc}$", color="firebrick")
+    plt.scatter(r/InclusionRadius, Fung_u_r[5]/InclusionRadius, 
+                s=af.MarkerSize, label=r"$l = 0.32 r_{inc}$", color="darkorange")
     plt.scatter(r/InclusionRadius, Fung_u_r[6]/InclusionRadius,
                 s=af.MarkerSize, label=r"$l = 0.64 r_{inc}$", color="forestgreen")
     plt.scatter(r/InclusionRadius, Fung_u_r[8]/InclusionRadius, 
@@ -73,14 +73,14 @@ if fig1:
 # Plot of isotropic displacement fields for different length scales
 fig2 = plt.figure(figsize=[8,4])
 if fig2:
-    plt.scatter(r/InclusionRadius, isotropic_u_r[2]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 0.04 r_{inc}$", color="firebrick")
-    plt.scatter(r/InclusionRadius, isotropic_u_r[4]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 0.16 r_{inc}$", color="darkorange")
+    plt.scatter(r/InclusionRadius, isotropic_u_r[0]/InclusionRadius, 
+                s=af.MarkerSize, label=r"$l = 0.01 r_{inc}$", color="royalblue")
+    plt.scatter(r/InclusionRadius, isotropic_u_r[5]/InclusionRadius, 
+                s=af.MarkerSize, label=r"$l = 0.32 r_{inc}$", color="mediumpurple")
     plt.scatter(r/InclusionRadius, isotropic_u_r[6]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 0.64 r_{inc}$", color="forestgreen")
+                s=af.MarkerSize, label=r"$l = 0.64 r_{inc}$", color="firebrick")
     plt.scatter(r/InclusionRadius, isotropic_u_r[8]/InclusionRadius, 
-                s=af.MarkerSize, label=r"$l = 2.56 r_{inc}$", color="royalblue")
+                s=af.MarkerSize, label=r"$l = 2.56 r_{inc}$", color="darkorange")
     plt.plot([1., 10.], [0.32, af.ElasticFunc(10.,0.32,1)], color="black", 
              linewidth=2, linestyle="dashed", label="Elasticity")
     
@@ -150,10 +150,10 @@ if affine_file_path.is_file():
     if fig4:
         plt.scatter(r_affine/InclusionRadius, u_r_affine/InclusionRadius, 
                     label="Affine Fung", color="firebrick", s=af.MarkerSize)
-        plt.scatter(r/InclusionRadius, Fung_u_r[6]/InclusionRadius, 
-                    label="Micromorphic Fung", color="darkorange", s=af.MarkerSize)
+        plt.scatter(r/InclusionRadius, Fung_u_r[4]/InclusionRadius, 
+                    label=r"Micromorphic Fung $(l = 0.16 r_{inc})$", color="darkorange", s=af.MarkerSize)
         plt.plot([1., 10.], [0.32, af.ElasticFunc(10.,0.32,1)], color="black", 
-                    linewidth=2, linestyle="dashed", label="Elasticity")
+                    linewidth=2, linestyle="dashed", label="Linear Elasticity")
     
         # Elastic slope triangle
         x_start = 2e0
@@ -178,25 +178,27 @@ if affine_file_path.is_file():
         plt.savefig(af.PlotDirectory + "AffineVsMicromorphicSingleInclusion.png", dpi=300)
         plt.close(fig4)
 
-filename = ResultDirectory + "Fung_FD_micromorphic_result_0.vtk"
-Eps_small_l = af.Get2DTensorInPolarCoordinates(filename, "Eps")
-
-filename = ResultDirectory + "Fung_FD_micromorphic_result_8.vtk"
-Eps_big_l = af.Get2DTensorInPolarCoordinates(filename, "Eps")
+Eps = []
+idxs = [2, 6, 8]
+for i in idxs:
+    filename = ResultDirectory + "Fung_FD_micromorphic_result_" + str(i) + ".vtk"
+    Eps.append(af.Get2DTensorInPolarCoordinates(filename, "Eps"))
 
 # Plot of the radial relative strain (representative of nonaffinity)
 fig5 = plt.figure(figsize=[8,4])
 if fig5:
-    plt.scatter(r/InclusionRadius, Eps_small_l[0,:], label=r"$l = 0.01 r_{inc}$", 
-                color="navy", s=af.MarkerSize)
-    plt.scatter(r/InclusionRadius, Eps_big_l[0,:], label=r"$l = 2.56 r_{inc}$", 
-                color="royalblue", s=af.MarkerSize)
+    plt.scatter(r/InclusionRadius, Eps[0][0,:], label=r"$l = 0.04 r_{inc}$", 
+                color="royalblue", s=af.MarkerSize-6)
+    plt.scatter(r/InclusionRadius, Eps[1][0,:], label=r"$l = 0.64 r_{inc}$", 
+                color="navy", s=af.MarkerSize-6)
+    plt.scatter(r/InclusionRadius, Eps[2][0,:], label=r"$l = 2.56 r_{inc}$", 
+                color="rebeccapurple", s=af.MarkerSize-6)
     plt.legend(fontsize=af.FontSize)
     plt.xscale("log")
     plt.xlabel(r"$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
-    plt.ylabel(r"Relative Strain $\mathcal{E}_{rr}$", fontsize=af.FontSize+2)
+    plt.ylabel(r"Relative Radial Strain $\mathcal{E}_{rr}$", fontsize=af.FontSize+2)
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)
     plt.savefig(af.PlotDirectory + "AffineVsMicromorphicDifference.png", dpi=300)

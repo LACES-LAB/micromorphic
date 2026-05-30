@@ -163,6 +163,7 @@ int main(int argc, char** argv)
     phi.SaveVTK(file, "phi", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     P.SaveVTK(file, "P", 0);
+    Eps.SaveVTK(file, "Eps", 0);
     file.close();
 
     return 0;

@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.optimize import curve_fit 
 import vtk
-import vtk.util.numpy_support as vns #type: ignore
+import vtk.util.numpy_support as vns # type: ignore
 
 # Global tolerance
 tol = 1e-12
@@ -12,13 +12,16 @@ FontSize = 16
 MarkerSize = 10
 LineWidth = 3.0
 
+
 def ComputeLambda(E, nu):
     """Computes Lame parameter lambda."""
     return E * (nu/((1+nu)*(1-2*nu)))
 
+
 def ComputeMu(E, nu):
     """Computes the shear modulus mu."""
     return E * (1./(2*(1+nu)))
+
 
 def ConvertNodesToPolarCoordinates(nodes, x_c=0., y_c=0.):
     """Converts nodes to 2D polar coordinates equivalent [r, theta, 0]."""
@@ -32,7 +35,8 @@ def ConvertNodesToPolarCoordinates(nodes, x_c=0., y_c=0.):
         if y_r < 0.:
             polar_nodes[i,1] += np.pi
     return polar_nodes
-        
+
+
 def GetRadialProjection(nodes, u, x_c=0., y_c=0.):
     """Get projection of u in radial direction defined by nodes."""
     e_r = np.zeros_like(nodes)
@@ -48,14 +52,17 @@ def GetRadialProjection(nodes, u, x_c=0., y_c=0.):
         for k in range(0, nodes.shape[1]):
             u_r[j] += e_r[j,k] * u[j,k]
     return u_r
-    
+
+
 def NotbohmFunc(x, A, B, n):
     """Functional form to fit to the radial displacements."""
     return (A * x**(-n)) + (B * x**(n))
 
+
 def ElasticFunc(x, A, n):
     """Functional form to fit to the radial displacements."""
     return A * x**(-n)
+
 
 def ProjectFunction(r, C, func, return_sorted_r=False):
     """Determine nodal values of funtion, func, at radial locations, r."""
@@ -67,6 +74,7 @@ def ProjectFunction(r, C, func, return_sorted_r=False):
         return proj, r_s
     else:
         return proj
+
 
 def GetIndicesInSlice(polar_nodes, bound):
     """Get indices of nodes in slice defined by +/- bound."""
@@ -83,6 +91,7 @@ def GetIndicesInSlice(polar_nodes, bound):
             k += 1
     return idxs
 
+
 def GetIndicesInRing(min_r, max_r, r):
     """Get the indices within a given ring of the domain."""
     ring_idxs = []
@@ -91,11 +100,13 @@ def GetIndicesInRing(min_r, max_r, r):
             ring_idxs.append(i)
     return np.array(ring_idxs)
 
+
 def FitRegion(func, r, u_r, bounds):
     """Fits Region u_r = func(r) from bounds[0] to bounds[1]."""
     region_idxs = GetIndicesInRing(bounds[0], bounds[1], r)
     coeffs, _ = curve_fit(func, r[region_idxs], u_r[region_idxs])
     return coeffs
+
 
 def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
     """Assembles a VTK tensor quantity from individual 2D components."""
@@ -136,12 +147,14 @@ def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
     
     return None
 
+
 def GetArray(Filename, Array):
     """Get a numpy array from the vtk file described by <Filename>."""
     Reader = vtk.vtkUnstructuredGridReader()
     Reader.SetFileName(Filename)
-    Reader.ReadAllVectorsOn()
     Reader.ReadAllScalarsOn()
+    Reader.ReadAllVectorsOn()
+    Reader.ReadAllTensorsOn()
     Reader.Update()
     Output = Reader.GetOutput()
     
@@ -151,6 +164,7 @@ def GetArray(Filename, Array):
         ArrayData = vns.vtk_to_numpy(Output.GetPointData().GetArray(Array))
     
     return ArrayData
+
 
 def PopulateListFromFile(filename):
     """Create a list from the entries in file where # is a comment."""
@@ -162,6 +176,7 @@ def PopulateListFromFile(filename):
         else:
             list.append(float(line))
     return list
+
 
 def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0.,1.]):
     """
@@ -203,20 +218,26 @@ def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0
 
     return (field_value_sum/node_count)
 
+
 def GetRadialDisplacements(filename):
+    """ Get the magnitude of the radial displacements assuming an axisymmetric problem."""
     nodes = GetArray(filename, "nodes")
     u = GetArray(filename, "u")
     return np.abs(GetRadialProjection(nodes, u))
 
+
 def GetBestFitExponent(filename, FitBounds):
+    """ Get the best fit exponent between FitBounds for a """
     nodes = GetArray(filename, "nodes")
     r = ConvertNodesToPolarCoordinates(nodes)[:,0]
     u = GetArray(filename, "u")
     u_r = np.abs(GetRadialProjection(nodes, u))
     return FitRegion(ElasticFunc, r, u_r, FitBounds)[1]
 
+
 def Get2DTensorInPolarCoordinates(filename, arrayname):
-    
+    """ Transform a the 2D tensor defined as scalars in filename 
+         into the polar frame. """
     t0 = GetArray(filename, str(arrayname + "0"))
     t1 = GetArray(filename, str(arrayname + "1"))
     t2 = GetArray(filename, str(arrayname + "2"))
@@ -238,3 +259,83 @@ def Get2DTensorInPolarCoordinates(filename, arrayname):
         t_pc_array[3,i] = t_pc[1,1]
     
     return t_pc_array
+
+
+def ComputeFieldDifference(file1, file2, output_file, field_names, association="point"):
+    """ Read a scalar/vector field from two VTK unstructured grid files,
+        subtract field2 from field1, and write the result to a new VTK file. """
+
+    reader1 = vtk.vtkUnstructuredGridReader()
+    reader1.SetFileName(file1)
+    reader1.ReadAllScalarsOn()
+    reader1.ReadAllVectorsOn()
+    reader1.ReadAllTensorsOn()
+    reader1.Update()
+    grid1 = reader1.GetOutput()
+
+    reader2 = vtk.vtkUnstructuredGridReader()
+    reader2.SetFileName(file2)
+    reader2.ReadAllScalarsOn()
+    reader2.ReadAllVectorsOn()
+    reader2.ReadAllTensorsOn()
+    reader2.Update()
+    grid2 = reader2.GetOutput()
+
+    output_grid = vtk.vtkUnstructuredGrid()
+    output_grid.DeepCopy(grid1)
+
+    if association.lower() == "point":
+        output_grid.GetPointData().Initialize()
+    elif association.lower() == "cell":
+        output_grid.GetCellData().Initialize()
+
+    for field_name in field_names:
+
+        if association.lower() == "point":
+            data1 = grid1.GetPointData().GetArray(field_name)
+            data2 = grid2.GetPointData().GetArray(field_name)
+        elif association.lower() == "cell":
+            data1 = grid1.GetCellData().GetArray(field_name)
+            data2 = grid2.GetCellData().GetArray(field_name)
+        else:
+            raise ValueError("association must be 'point' or 'cell'")
+
+        if data1 is None:
+            raise RuntimeError(f"Field '{field_name}' not found in {file1}")
+
+        if data2 is None:
+            raise RuntimeError(f"Field '{field_name}' not found in {file2}")
+
+        n_tuples = data1.GetNumberOfTuples()
+        n_components = data1.GetNumberOfComponents()
+
+        if n_tuples != data2.GetNumberOfTuples():
+            raise RuntimeError("Field sizes do not match")
+
+        if n_components != data2.GetNumberOfComponents():
+            raise RuntimeError("Field component counts do not match")
+
+        result = vtk.vtkDoubleArray()
+        result.SetName(f"{field_name}_difference")
+        result.SetNumberOfComponents(n_components)
+        result.SetNumberOfTuples(n_tuples)
+
+        for i in range(n_tuples):
+            val1 = data1.GetTuple(i)
+            val2 = data2.GetTuple(i)
+            diff = [(val1[j] - val2[j]) for j in range(n_components)]
+            result.SetTuple(i, diff)
+
+        if association.lower() == "point":
+            output_grid.GetPointData().AddArray(result)
+        elif association.lower() == "cell":
+            output_grid.GetCellData().AddArray(result)
+
+    output_grid.Modified()
+
+    writer = vtk.vtkUnstructuredGridWriter()
+    writer.SetFileName(output_file)
+    writer.SetInputData(output_grid)
+    writer.Write()
+
+    return None

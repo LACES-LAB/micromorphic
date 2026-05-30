@@ -22,7 +22,7 @@ def main():
         gmsh.model.occ.fragment([(2, square)], [(1, hline), (1, vline)])
         gmsh.model.occ.synchronize()
 
-        surfaces = gmsh.model.getEntities(2)
+    
         edges = gmsh.model.getEntities(1)
 
         left, right, bottom, top, hsplit, vsplit = [], [], [], [], [], []
@@ -50,6 +50,7 @@ def main():
         gmsh.model.addPhysicalGroup(1, hsplit, tag=5, name="hSplit")
         gmsh.model.addPhysicalGroup(1, vsplit, tag=6, name="vSplit")
 
+        surfaces = gmsh.model.getEntities(2)
         domain = [s[1] for s in surfaces]
         gmsh.model.addPhysicalGroup(2, domain, tag=8, name="Domain")
 

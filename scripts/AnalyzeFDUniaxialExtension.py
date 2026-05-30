@@ -62,16 +62,16 @@ if affine_file_path.is_file():
 fig1 = plt.figure(figsize=[8,4])
 if fig1:
     plt.plot(strains, Fung_micromorphic_Cauchy_stresses[0], color="navy", marker="o", 
-             label=r"Micromorphic Fung, $\sigma = 0$", linewidth=af.LineWidth, markersize=af.MarkerSize+1)
-    plt.plot(strains, Fung_micromorphic_Cauchy_stresses[1], color="mediumpurple", marker="s", 
-             label=r"Micromorphic Fung, $\sigma > 0$", linewidth=af.LineWidth, markersize=af.MarkerSize)
-    
+             label="Micromorphic Fung", linewidth=af.LineWidth, markersize=af.MarkerSize+1)
+    # plt.plot(strains, Fung_micromorphic_Cauchy_stresses[1], color="mediumpurple", marker="s", 
+    #          label=r"Micromorphic Fung, $\sigma > 0$", linewidth=af.LineWidth, markersize=af.MarkerSize)
+    #  
     if affine_file_path.is_file():
         plt.plot(strains,  Fung_affine_Cauchy_stresses, color="royalblue", marker="^",
                     label="Affine Fung", linewidth=af.LineWidth, markersize=af.MarkerSize-1)
     
     plt.plot(strains,  [Elasticity1D(eps, mu, Lambda) for eps in strains], color="black", 
-             linewidth=af.LineWidth, linestyle="dashed", label="Elasticity")
+             linewidth=af.LineWidth, linestyle="dashed", label="Linear Elasticity")
     plt.legend(fontsize=af.FontSize)
     plt.xlabel("Green-Lagrange Strain", fontsize=af.FontSize)
     plt.xticks(fontsize=af.FontSize)
@@ -101,8 +101,8 @@ if fig2:
     plt.plot([x_start, x_end], [y_start, y_start], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_end, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(2.*x_start, 1.5*y_start, f"{(np.log(y_end) - np.log(y_start)) \
-                / (np.log(x_end) - np.log(x_start)):.1f}", fontsize=20)
+    slope = (np.log(y_end) - np.log(y_start)) / (np.log(x_end) - np.log(x_start))
+    plt.text(2.*x_start, 1.5*y_start, f"{slope:.1f}", fontsize=20)
 
     # Top slope triangle
     x_start = 1e2
@@ -112,8 +112,8 @@ if fig2:
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(1.1*x_start, 1.6*y_start, f"{(np.log(y_end) - np.log(y_start)) \
-                / (np.log(x_end) - np.log(x_start)):.1f}", fontsize=20)
+    slope = (np.log(y_end) - np.log(y_start)) / (np.log(x_end) - np.log(x_start))
+    plt.text(1.1*x_start, 1.6*y_start, f"{slope:.1f}", fontsize=20)
 
     plt.legend(fontsize=af.FontSize)
     plt.xscale("log")
