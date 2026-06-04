@@ -4,7 +4,7 @@ from MicromorphicUniaxialExtension import ResultDirectory, mu, Lambda, displacem
 def main():
 
     # Command line input for displacement boundary condition run
-    CommandLineInput = ["../build/ElasticUniaxialExtension"]
+    CommandLineInput = ["../build/problems/EUE"]
     CommandLineInput.extend(["--MeshFile", "../meshes/Square_8.msh"])
     CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "elastic_result_0.vtk")])
     CommandLineInput.extend(["--lambda", str(Lambda)])

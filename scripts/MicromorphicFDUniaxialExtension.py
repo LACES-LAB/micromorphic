@@ -1,14 +1,14 @@
 import subprocess
 from MicromorphicFungFDUniaxialExtension import MeshFile, ResultDirectory
-from MicromorphicFungFDUniaxialExtension import nu, Lambda, mu, kappa, tau7, strains, sigma
+from MicromorphicFungFDUniaxialExtension import kappa, tau7, strains, sigma
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicFDUniaxialExtension"]
+    CommandLineInput = ["../build/problems/MFDUE"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
-    CommandLineInput.extend(["-lambda", str(Lambda)])
-    CommandLineInput.extend(["-mu", str(mu)])
+    CommandLineInput.extend(["-lambda", "0."])
+    CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])
@@ -27,14 +27,13 @@ def main():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u_x", str(strains[0])])
     CommandLineInput.extend(["-phi_xx", str(-strains[0]/(strains[0]+1.))])
-    CommandLineInput.extend(["-phi_yy", str(nu*strains[0]/(-nu*strains[0]+1.))])
+    CommandLineInput.extend(["-phi_yy", "0."])
 
     processes = []
     for i in range(0, len(strains)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
         CommandLineInput[42] = str(strains[i])
         CommandLineInput[44] = str(-strains[i]/(strains[i]+1.))
-        CommandLineInput[46] = str(nu*strains[i]/(-nu*strains[i]+1.))
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -44,7 +43,6 @@ def main():
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(len(strains) + i) + ".vtk")
         CommandLineInput[42] = str(strains[i])
         CommandLineInput[44] = str(-strains[i]/(strains[i]+1.))
-        CommandLineInput[46] = str(nu*strains[i]/(-nu*strains[i]+1.))
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

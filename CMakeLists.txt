@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 
 if (MFEM_USE_CUDA)
-    project(MicromorphicProject CXX CUDA)
+    project(micromorphic CXX CUDA)
 else()
-    project(MicromorphicProject CXX)
+    project(micromorphic CXX)
 endif()
 
 find_package(MFEM REQUIRED)

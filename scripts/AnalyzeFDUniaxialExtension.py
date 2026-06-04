@@ -1,5 +1,5 @@
 import AuxFuncs as af
-from MicromorphicFungFDUniaxialExtension import ResultDirectory, strains, mu, Lambda
+from MicromorphicFungFDUniaxialExtension import ResultDirectory, strains, kappa
 import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
@@ -16,7 +16,7 @@ def Elasticity1D(eps, mu, Lambda):
 nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 
 # Does the affine file exist?
-affine_filename = "../../TotalLagrangianIntegrators/results/Fung_Uniaxial_Extension_Result_0.vtk"
+affine_filename = "../../affine/results/Fung_Uniaxial_Extension_Result_0.vtk"
 affine_file_path = Path(affine_filename)
 
 Fung_micromorphic_Cauchy_stresses = [[], []]
@@ -38,8 +38,7 @@ for i in range(0, len(strains)):
 
     # Data for the affine case if it exists
     if affine_file_path.is_file():
-        filename = str("../../TotalLagrangianIntegrators/results/" \
-                       "Fung_Uniaxial_Extension_Result_" + str(i) + ".vtk")
+        filename = str("../../affine/results/Fung_Uniaxial_Extension_Result_" + str(i) + ".vtk")
         GetStress(filename, Fung_affine_Cauchy_stresses, "sigma0")
         GetStress(filename, Fung_affine_PK1_stresses, "P0")
 
@@ -70,7 +69,7 @@ if fig1:
         plt.plot(strains,  Fung_affine_Cauchy_stresses, color="royalblue", marker="^",
                     label="Affine Fung", linewidth=af.LineWidth, markersize=af.MarkerSize-1)
     
-    plt.plot(strains,  [Elasticity1D(eps, mu, Lambda) for eps in strains], color="black", 
+    plt.plot(strains,  [Elasticity1D(eps, kappa, 0.) for eps in strains], color="black", 
              linewidth=af.LineWidth, linestyle="dashed", label="Linear Elasticity")
     plt.legend(fontsize=af.FontSize)
     plt.xlabel("Green-Lagrange Strain", fontsize=af.FontSize)
@@ -94,9 +93,9 @@ if fig2:
                     linewidth=af.LineWidth, markersize=af.MarkerSize-1, label="Affine Fung")
 
     # Bottom slope triangle
-    x_start = 1e2
+    x_start = 4e5
     x_end = 3.*x_start
-    y_start = 5e2
+    y_start = 1.8e6
     y_end = 5.*y_start
     plt.plot([x_start, x_end], [y_start, y_start], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
@@ -105,9 +104,9 @@ if fig2:
     plt.text(2.*x_start, 1.5*y_start, f"{slope:.1f}", fontsize=20)
 
     # Top slope triangle
-    x_start = 1e2
+    x_start = 4e5
     x_end = 3.*x_start
-    y_start = 2e3
+    y_start = 7.5e6
     y_end = 3.*y_start
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)

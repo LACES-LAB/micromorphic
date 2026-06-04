@@ -6,7 +6,7 @@ from MicromorphicSingleInclusion import ResultDirectory, mu, Lambda, u_r
 def main():
 
     # Create command line input 
-    CommandLineInput = ["../build/ElasticSingleInclusion"]
+    CommandLineInput = ["../build/problems/ESI"]
     CommandLineInput.extend(["--MeshFile", "../meshes/SingleInclusionFarField.msh"])
     CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "elastic_result.vtk")])
     CommandLineInput.extend(["--lambda", str(Lambda)])

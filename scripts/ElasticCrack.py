@@ -8,7 +8,7 @@ def main():
 
     print("Running elastic crack cases... ")
 
-    CommandLineInput = ["../build/ElasticCrack"]
+    CommandLineInput = ["../build/problems/EC"]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["--mu", str(mu)])

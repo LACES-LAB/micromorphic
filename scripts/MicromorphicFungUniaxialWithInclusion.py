@@ -1,27 +1,25 @@
 import subprocess
-import AuxFuncs as af
 
 MeshFile = "../meshes/UnitSquareWithInclusion.msh"
 ResultDirectory = "../results/UniaxialExtension/"
 
-E = 10.
-nu = 0.
+A0 = 10.
+a = 200e3
+kappa = a*A0/2.
 ls = 0.2
-a = 5.*E
-kappa = a*af.ComputeMu(E, nu)
 tau7 = kappa*ls**2
 strain = 0.01
 
 def main():
  
-    CommandLineInput = ["../build/MicromorphicFungFDUniaxialExtension"]
+    CommandLineInput = ["../build/problems/MFFDUE"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "MicromorphicSquareWithInclusion.vtk")])
     CommandLineInput.extend(["-a", str(a)])
-    CommandLineInput.extend(["-A1", str(E)])
-    CommandLineInput.extend(["-A2", str(E)])
-    CommandLineInput.extend(["-A3", str(E/2.)])
-    CommandLineInput.extend(["-A4", str(E/2.)])
+    CommandLineInput.extend(["-A1", str(A0)])
+    CommandLineInput.extend(["-A2", str(A0)])
+    CommandLineInput.extend(["-A3", str(A0/2.)])
+    CommandLineInput.extend(["-A4", str(A0/2.)])
     CommandLineInput.extend(["-A5", "0."])
     CommandLineInput.extend(["-A6", "0."])
     CommandLineInput.extend(["-eta", "0."])
@@ -42,7 +40,7 @@ def main():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u_x", str(strain)])
     CommandLineInput.extend(["-phi_xx", str(-strain/(strain+1.))])
-    CommandLineInput.extend(["-phi_yy", str(nu*strain/(-nu*strain+1.))])
+    CommandLineInput.extend(["-phi_yy", "0."])
 
     _ = subprocess.run(CommandLineInput)
 

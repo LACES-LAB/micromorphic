@@ -1,25 +1,23 @@
 import subprocess
-import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius, MeshFile2
 
 ResultDirectory = "../results/SingleInclusion/"
 
-E = 10.
-nu = 0.
+A0 = 10.
+a = 200e3
 LengthScales = [0.01*InclusionRadius*(2.**i) for i in range(0,9)]
-a = 5.*E
-kappa = a*af.ComputeMu(E, nu)
+kappa = a*A0/2.
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicFungFDSingleInclusion"]
+    CommandLineInput = ["../build/problems/MFFDSI"]
     CommandLineInput.extend(["--MeshFile", MeshFile2])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(a)])
-    CommandLineInput.extend(["-A1", str(E)])
-    CommandLineInput.extend(["-A2", str(E)])
-    CommandLineInput.extend(["-A3", str(E/2.)])
-    CommandLineInput.extend(["-A4", str(E/2.)])
+    CommandLineInput.extend(["-A1", str(A0)])
+    CommandLineInput.extend(["-A2", str(A0)])
+    CommandLineInput.extend(["-A3", str(A0/2.)])
+    CommandLineInput.extend(["-A4", str(A0/2.)])
     CommandLineInput.extend(["-A5", "0."])
     CommandLineInput.extend(["-A6", "0."])
     CommandLineInput.extend(["-eta", "0."])

@@ -38,7 +38,7 @@ def RunMFEM(CommandLineInput):
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicSingleInclusion"]
+    CommandLineInput = ["../build/problems/MSI"]
     CommandLineInput.extend(["--MeshFile", MeshFile1])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])

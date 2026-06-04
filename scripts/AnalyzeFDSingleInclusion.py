@@ -134,7 +134,7 @@ if fig3:
     plt.savefig(af.PlotDirectory + "FungVsIsotropicExponentComparison.png", dpi=300)
     plt.close(fig3)
 
-filename = "../../TotalLagrangianIntegrators/results/FungSingleInclusion.vtk"
+filename = "../../affine/results/FungSingleInclusion.vtk"
 affine_file_path = Path(filename)
 
 if affine_file_path.is_file():

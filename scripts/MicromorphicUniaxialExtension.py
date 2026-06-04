@@ -19,7 +19,7 @@ phi = displacement
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicUniaxialExtension"]
+    CommandLineInput = ["../build/problems/MUE"]
     CommandLineInput.extend(["--MeshFile", "../meshes/Square_8.msh"])
     CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "micromorphic_result_0.vtk")])
     CommandLineInput.extend(["-lambda", str(Lambda)])
@@ -54,7 +54,7 @@ def main():
     _ = subprocess.run(CommandLineInput)
 
     # Displacement boundary condition partial assembly run
-    CommandLineInput[0] = "../build/MicromorphicPAUniaxialExtension"
+    CommandLineInput[0] = "../build/problems/MPAUE"
     CommandLineInput[4] = str(ResultDirectory + "PA_micromorphic_result_0.vtk")
     CommandLineInput[42] = "0"
     _ = subprocess.run(CommandLineInput)

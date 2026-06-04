@@ -1,49 +1,47 @@
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-
 if (NOT MFEM_USE_CUDA)
 
     if (BUILD_ELASTIC)
 
-        add_executable(ElasticCrack ElasticCrack.cpp)
-        target_link_libraries(ElasticCrack PUBLIC mfem micromorphic)
+        add_executable(EC ElasticCrack.cpp)
+        target_link_libraries(EC PRIVATE mfem micromorphic)
 
-        add_executable(ElasticSingleInclusion ElasticSingleInclusion.cpp)
-        target_link_libraries(ElasticSingleInclusion PUBLIC mfem)
+        add_executable(ESI ElasticSingleInclusion.cpp)
+        target_link_libraries(ESI PRIVATE mfem)
 
-        add_executable(ElasticUniaxialExtension ElasticUniaxialExtension.cpp)
-        target_link_libraries(ElasticUniaxialExtension PUBLIC mfem)
+        add_executable(EUE ElasticUniaxialExtension.cpp)
+        target_link_libraries(EUE PRIVATE mfem)
     
     endif()
     
-    add_executable(MicromorphicCrack MicromorphicCrack.cpp)
-    target_link_libraries(MicromorphicCrack PUBLIC mfem micromorphic)
+    add_executable(MC MicromorphicCrack.cpp)
+    target_link_libraries(MC PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicSingleInclusion MicromorphicSingleInclusion.cpp)
-    target_link_libraries(MicromorphicSingleInclusion PUBLIC mfem micromorphic)
+    add_executable(MSI MicromorphicSingleInclusion.cpp)
+    target_link_libraries(MSI PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicUniaxialExtension MicromorphicUniaxialExtension.cpp)
-    target_link_libraries(MicromorphicUniaxialExtension PUBLIC mfem micromorphic)
+    add_executable(MUE MicromorphicUniaxialExtension.cpp)
+    target_link_libraries(MUE PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFDSingleInclusion MicromorphicFDSingleInclusion.cpp)
-    target_link_libraries(MicromorphicFDSingleInclusion PUBLIC mfem micromorphic)
+    add_executable(MFDSI MicromorphicFDSingleInclusion.cpp)
+    target_link_libraries(MFDSI PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFDUniaxialExtension MicromorphicFDUniaxialExtension.cpp)
-    target_link_libraries(MicromorphicFDUniaxialExtension PUBLIC mfem micromorphic)
+    add_executable(MFDUE MicromorphicFDUniaxialExtension.cpp)
+    target_link_libraries(MFDUE PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFDDoubleInclusion MicromorphicFDDoubleInclusion.cpp)
-    target_link_libraries(MicromorphicFDDoubleInclusion PUBLIC mfem micromorphic)
+    add_executable(MFDDI MicromorphicFDDoubleInclusion.cpp)
+    target_link_libraries(MFDDI PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFDSizeEffects MicromorphicFDSizeEffects.cpp)
-    target_link_libraries(MicromorphicFDSizeEffects PUBLIC mfem micromorphic)
+    add_executable(MFDSE MicromorphicFDSizeEffects.cpp)
+    target_link_libraries(MFDSE PRIVATE mfem micromorphic)
     
-    add_executable(MicromorphicFungFDUniaxialExtension MicromorphicFungFDUniaxialExtension.cpp)
-    target_link_libraries(MicromorphicFungFDUniaxialExtension PUBLIC mfem micromorphic)
+    add_executable(MFFDUE MicromorphicFungFDUniaxialExtension.cpp)
+    target_link_libraries(MFFDUE PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFungFDSingleInclusion MicromorphicFungFDSingleInclusion.cpp)
-    target_link_libraries(MicromorphicFungFDSingleInclusion PUBLIC mfem micromorphic)
+    add_executable(MFFDSI MicromorphicFungFDSingleInclusion.cpp)
+    target_link_libraries(MFFDSI PRIVATE mfem micromorphic)
 
-    add_executable(MicromorphicFungFDDoubleInclusion MicromorphicFungFDDoubleInclusion.cpp)
-    target_link_libraries(MicromorphicFungFDDoubleInclusion PUBLIC mfem micromorphic)
+    add_executable(MFFDDI MicromorphicFungFDDoubleInclusion.cpp)
+    target_link_libraries(MFFDDI PRIVATE mfem micromorphic)
 
 else()
 
@@ -57,5 +55,5 @@ else()
 
 endif()
 
-add_executable(MicromorphicPAUniaxialExtension MicromorphicPAUniaxialExtension.cpp)
-target_link_libraries(MicromorphicPAUniaxialExtension PUBLIC mfem micromorphic)
+add_executable(MPAUE MicromorphicPAUniaxialExtension.cpp)
+target_link_libraries(MPAUE PRIVATE mfem micromorphic)

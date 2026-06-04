@@ -119,7 +119,7 @@ int main(int argc, char** argv)
     
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
-    cns.SetRelTol(1e-14);
+    cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(1);

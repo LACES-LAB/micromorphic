@@ -1,15 +1,14 @@
 import subprocess
-import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius, MeshFile2
-from MicromorphicFungFDSingleInclusion import LengthScales, E, nu, a, kappa, ResultDirectory
+from MicromorphicFungFDSingleInclusion import LengthScales, kappa, ResultDirectory
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicFDSingleInclusion"]
+    CommandLineInput = ["../build/problems/MFDSI"]
     CommandLineInput.extend(["--MeshFile", MeshFile2])
     CommandLineInput.extend(["--ResultFile", " "])
-    CommandLineInput.extend(["-lambda", str(a*af.ComputeLambda(E, nu))])
-    CommandLineInput.extend(["-mu", str(a*af.ComputeMu(E, nu))])
+    CommandLineInput.extend(["-lambda", "0."])
+    CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])

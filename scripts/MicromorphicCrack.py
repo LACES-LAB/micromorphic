@@ -24,7 +24,7 @@ def main():
 
     print("Running micromorphic crack cases... ")
 
-    CommandLineInput = ["../build/MicromorphicCrack"]
+    CommandLineInput = ["../build/problems/MC"]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", str(Lambda)])

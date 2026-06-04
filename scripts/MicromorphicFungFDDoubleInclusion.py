@@ -4,25 +4,22 @@ from DoubleInclusionMesh import InclusionRadius, InclusionSpacing, MeshFile
 
 ResultDirectory = "../results/DoubleInclusion/"
 
-E = 10.
-nu = 0.
+A0 = 10.
+a = 200e3
+kappa = a*A0/2.
 LengthScales = [InclusionRadius*i for i in range(1,7)]
-a = 5.*E
-Lambda = a*af.ComputeLambda(E, nu)
-mu = a*af.ComputeMu(E, nu)
-kappa = mu
 u_r = -InclusionRadius/2.
 
 def main():
 
-    CommandLineInput = ["../build/MicromorphicFungFDDoubleInclusion"]
+    CommandLineInput = ["../build/problems/MFFDDI"]
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(a)]) 
-    CommandLineInput.extend(["-A1", str(E)])
-    CommandLineInput.extend(["-A2", str(E)])
-    CommandLineInput.extend(["-A3", str(E/2.)])
-    CommandLineInput.extend(["-A4", str(E/2.)])
+    CommandLineInput.extend(["-A1", str(A0)])
+    CommandLineInput.extend(["-A2", str(A0)])
+    CommandLineInput.extend(["-A3", str(A0/2.)])
+    CommandLineInput.extend(["-A4", str(A0/2.)])
     CommandLineInput.extend(["-A5", "0."])
     CommandLineInput.extend(["-A6", "0."])
     CommandLineInput.extend(["-eta", "0."])
@@ -36,7 +33,7 @@ def main():
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
-    CommandLineInput.extend(["-tau7", str(mu*LengthScales[0]**2)])
+    CommandLineInput.extend(["-tau7", str(kappa*LengthScales[0]**2)])
     CommandLineInput.extend(["-tau8", "0."])
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
@@ -48,7 +45,7 @@ def main():
     processes = []
     for i in range(0,len(LengthScales)):
         CommandLineInput[4] = str(ResultDirectory + "Fung_FD_micromorphic_result_" + str(i) + ".vtk")
-        CommandLineInput[42] = str(mu*LengthScales[i]**2)
+        CommandLineInput[42] = str(kappa*LengthScales[i]**2)
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
