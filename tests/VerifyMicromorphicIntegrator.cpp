@@ -12,7 +12,7 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
     
-    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
+    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -380,7 +380,7 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
         
-    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
+    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 

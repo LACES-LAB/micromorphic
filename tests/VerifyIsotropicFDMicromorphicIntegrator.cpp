@@ -7,6 +7,8 @@
 #include "TestMaterialProperties.hpp"
 #include <random>
 #include <cmath>
+#include <string>
+#include <filesystem>
 
 TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
 {
@@ -14,7 +16,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
-    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare.msh";
+    std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
@@ -92,7 +94,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     cns.SetRelTol(1e-14);
     cns.SetAbsTol(1e-10);
     cns.SetMaxIter(30);
-    cns.SetPrintLevel(1);
+    cns.SetPrintLevel(0);
     cns.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
@@ -183,7 +185,7 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     cns.SetRelTol(1e-14);
     cns.SetAbsTol(1e-10);
     cns.SetMaxIter(30);
-    cns.SetPrintLevel(1);
+    cns.SetPrintLevel(0);
     cns.Mult(mms_residual, x);
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
