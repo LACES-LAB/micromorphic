@@ -43,6 +43,12 @@ if (NOT MFEM_USE_CUDA)
     add_executable(MFFDDI MicromorphicFungFDDoubleInclusion.cpp)
     target_link_libraries(MFFDDI PRIVATE mfem micromorphic)
 
+    add_executable(MFFDBE MicromorphicFungFDBiaxialExtension.cpp)
+    target_link_libraries(MFFDBE PRIVATE mfem micromorphic)
+
+    add_executable(MFDBE MicromorphicFDBiaxialExtension.cpp)
+    target_link_libraries(MFDBE PRIVATE mfem micromorphic)
+
 else()
 
     find_package(CUDAToolkit REQUIRED)

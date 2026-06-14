@@ -1,0 +1,25 @@
+import subprocess
+from problems.MicromorphicUniaxialExtension import ResultDir, mu, Lambda, displacement, force
+from AuxiliaryFunctions import BinaryDir, MeshDir
+
+def main():
+
+    # Command line input for displacement boundary condition run
+    CommandLineInput = [BinaryDir + "EUE"]
+    CommandLineInput.extend(["--MeshFile", str(MeshDir + "Square_8.msh")])
+    CommandLineInput.extend(["--ResultFile", str(ResultDir + "elastic_result_0.vtk")])
+    CommandLineInput.extend(["--lambda", str(Lambda)])
+    CommandLineInput.extend(["--mu", str(mu)])
+    CommandLineInput.extend(["-b", "0"])
+    CommandLineInput.extend(["-u", str(displacement)])
+    CommandLineInput.extend(["-f", str(force)])
+    _ = subprocess.run(CommandLineInput)
+
+    # Update command line input for force boundary condition run
+    CommandLineInput[4] = str(ResultDir + "elastic_result_1.vtk")
+    CommandLineInput[10] = "1"
+    _ = subprocess.run(CommandLineInput)
+
+
+if __name__ == "__main__":
+    main()

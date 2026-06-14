@@ -20,6 +20,8 @@ results/SizeEffects/*
 !results/SizeEffects/.gitkeep
 results/MoMS/*
 !results/MoMS/.gitkeep
+results/BiaxialExtension/*
+!results/BiaxialExtension/.gitkeep
 
 # Cached files
 *__pycache__*

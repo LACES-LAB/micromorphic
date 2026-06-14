@@ -13,10 +13,11 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // Boundary condition values
-    double u_x = 0., phi_xx = 0., phi_yy = 0.;
+    double u_mag = 0., phi_mag = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
+    int output_csv = 0;
 
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
@@ -44,9 +45,9 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&u_x, "-u_x", "--u_x", "u_x");
-    args.AddOption(&phi_xx, "-phi_xx", "--phi_xx", "phi_xx");
-    args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "phi_yy");
+    args.AddOption(&u_mag, "-u", "--u", "Right Displacement");
+    args.AddOption(&phi_mag, "-phi", "--phi", "Right/Left Micro Displacement Gradient");
+    args.AddOption(&output_csv, "-o", "--output_csv", "Output the CSV Data Files");
     args.Parse();
     if (!args.Good())
     {
@@ -117,18 +118,17 @@ int main(int argc, char** argv)
                                 tau11_coeff);
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_x, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0.));
-    //ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_yy, 3));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
@@ -140,7 +140,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_x/0.0005)), b, x);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_mag/0.0005)), b, x);
 
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<double> elapsed = end - start;
@@ -180,20 +180,20 @@ int main(int argc, char** argv)
     Eps.SaveVTK(file, "Eps", 0);
     file.close();
     
-    if ((std::abs(sigma) < 1e-6) && (MeshFile == "../meshes/Square_8.msh"))
+    if (output_csv)
     {
         std::string DOF_file_name = "../results/UniaxialExtension/Fung_DOF.csv";
         if (std::filesystem::exists(DOF_file_name)) 
         {
             std::ofstream DOF_file(DOF_file_name, std::ios::app);
-            DOF_file << u_x << ", " << x.Size() << "\n";
+            DOF_file << u_mag << ", " << x.Size() << "\n";
             DOF_file.close();
         } 
         else 
         {
             std::ofstream DOF_file(DOF_file_name);
             DOF_file << "# DOF counts\n";
-            DOF_file << u_x << ", " << x.Size() << "\n";
+            DOF_file << u_mag << ", " << x.Size() << "\n";
             DOF_file.close();
         }
 
@@ -201,14 +201,14 @@ int main(int argc, char** argv)
         if (std::filesystem::exists(solve_time_file_name)) 
         {
             std::ofstream solve_time_file(solve_time_file_name, std::ios::app);
-            solve_time_file << u_x << ", " << elapsed.count() << "\n";
+            solve_time_file << u_mag << ", " << elapsed.count() << "\n";
             solve_time_file.close();
         } 
         else 
         {
             std::ofstream solve_time_file(solve_time_file_name);
             solve_time_file << "# Solve times for each strain\n";
-            solve_time_file << u_x << ", " << elapsed.count() << "\n";
+            solve_time_file << u_mag << ", " << elapsed.count() << "\n";
             solve_time_file.close();
         }
     
@@ -216,14 +216,14 @@ int main(int argc, char** argv)
         if (std::filesystem::exists(free_energy_file_name))
         {
             std::ofstream free_energy_file(free_energy_file_name, std::ios::app);
-            free_energy_file << u_x << ", " << free_energy << "\n";
+            free_energy_file << u_mag << ", " << free_energy << "\n";
             free_energy_file.close();
         } 
         else 
         {
             std::ofstream free_energy_file(free_energy_file_name);
             free_energy_file << "# Total Helmholtz free energy for each strain\n";
-            free_energy_file << u_x << ", " << free_energy << "\n";
+            free_energy_file << u_mag << ", " << free_energy << "\n";
             free_energy_file.close();
         }
     }
