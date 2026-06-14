@@ -31,14 +31,17 @@ void CalcMindlinDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 
 // Compute the element-wise Cauchy stress for Mindlin's linear formulation
 void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,  
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+                                const IsotropicMicromorphicMaterial& MicroMat, 
+                                mfem::GridFunction& sigma);
 
 // Compute the element-wise unsymmetric relative stress for Mindlin's linear formulation
 void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFunction& e, 
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+                                const IsotropicMicromorphicMaterial& MicroMat, 
+                                mfem::GridFunction& s);
     
 // Compute the element-wise double stress for Mindlin's linear formulation
-void CalcMindlinDoubleStress(const mfem::GridFunction& K, IsotropicMicromorphicMaterial& MicroMat, 
+void CalcMindlinDoubleStress(const mfem::GridFunction& K, 
+                                const IsotropicMicromorphicMaterial& MicroMat, 
                                 mfem::GridFunction& S);
 
 // Compute the element-wise relative strain for Eringen's linear formulation
@@ -50,14 +53,17 @@ void CalcEringenDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 
 // Compute the element-wise unsymmetric Cauchy stress for Eringen's linear formulation
 void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                    IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+                                    const IsotropicMicromorphicMaterial& MicroMat, 
+                                    mfem::GridFunction& sigma);
 
 // Compute the element-wise symmetric Cauchy stress for Eringen's linear formulation
 void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+                                const IsotropicMicromorphicMaterial& MicroMat, 
+                                mfem::GridFunction& s);
 
 // Compute the element-wise double stress for Eringen's linear formulation
-void CalcEringenDoubleStress(const mfem::GridFunction& gamma, IsotropicMicromorphicMaterial& MicroMat, 
+void CalcEringenDoubleStress(const mfem::GridFunction& gamma, 
+                                const IsotropicMicromorphicMaterial& MicroMat, 
                                 mfem::GridFunction& m);
 
 // Compute the element-wise relative strain for Eringen's finite deformation formulation
@@ -70,53 +76,75 @@ void CalcEringenFDDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunc
 
 // Compute the element-wise unsymmetric Cauchy stress for Eringen's finite deformation formulation
 void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, 
+                                    const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& sigma);
 
 // Compute the element-wise symmetric Cauchy stress for Eringen's finite deformation formulation
 void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, 
+                                    const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& s);
 
 // Compute the element-wise unsymmetric PK1 stress for Eringen's finite deformation formulation
 // Here "unsymmetric" refers to the micromorphic stress measure S before the force is pushed forward
 void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, 
+                                    const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& P_unsym);
 
 // Compute the element-wise symmetric PK1 stress for Eringen's finite deformation formulation
 // Here "symmetric" refers to the micromorphic stress measure SIGMA before the force is pushed forward
 void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, 
+                                    const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& P_sym);
 
 // Compute the element-wise double stress for Eringen's finite deformation formulation
 void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                const mfem::GridFunction& Gamma, IsotropicMicromorphicMaterial& MicroMat,
+                                const mfem::GridFunction& Gamma, 
+                                const IsotropicMicromorphicMaterial& MicroMat,
                                 mfem::GridFunction& m);
+
+// Returns the total Helmholtz free energy over the domain for the isotropic finite deformation formulation
+double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& E, 
+                                                    const mfem::GridFunction& Eps, 
+                                                    const mfem::GridFunction& Gamma, 
+                                                    const IsotropicMicromorphicMaterial &MicroMat);
 
 // Compute the element-wise unsymmetric Cauchy stress for the exponentially stiffening Fung-Eringen formulation
 template<int dim>
 void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, 
+                                        const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& sigma);
 
 // Compute the element-wise symmetric Cauchy stress for the exponentially stiffening Fung-Eringen formulation
 template<int dim>
 void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, 
+                                        const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& s);
 
 // Compute the element-wise unsymmetric PK1 stress for the exponentially stiffening Fung-Eringen formulation
 template<int dim>
 void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, 
+                                        const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& P_unsym);
 
 // Compute the element-wise symmetric PK1 stress for the exponentially stiffening Fung-Eringen formulation
 template<int dim>
 void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, 
+                                        const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& P_sym);
+
+// Returns the total Helmholtz free energy over the domain for the Fung micromorphic FD formulation
+template<int dim>
+double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& E, 
+                                            const mfem::GridFunction& Eps,
+                                            const mfem::GridFunction& Gamma, 
+                                            const FungMicromorphicMaterial& MicroMat);
 
 #endif

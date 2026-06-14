@@ -106,10 +106,8 @@ void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E)
     MFEM_VERIFY(NE == E.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(dim == E.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
 
-    mfem::DenseMatrix dNdeta, dNdx, Gradu;
+    mfem::DenseMatrix dNdeta, dNdx, Gradu(dim);
     mfem::Array<int> vdofs;
-
-    Gradu.SetSize(dim);
 
     E = 0.;
     for(int el=0; el<NE; el++)
@@ -361,7 +359,7 @@ void CalcMindlinDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 }
 
 void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
 {
     int NE = eps.FESpace()->GetNE();
     int dim = eps.FESpace()->GetMesh()->SpaceDimension();
@@ -424,7 +422,7 @@ void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunc
 }
 
 void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
 {
     int NE = eps.FESpace()->GetNE();
     int dim = eps.FESpace()->GetMesh()->SpaceDimension();
@@ -489,7 +487,7 @@ void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFu
     }
 }
 
-void CalcMindlinDoubleStress(const mfem::GridFunction& K, IsotropicMicromorphicMaterial& MicroMat, 
+void CalcMindlinDoubleStress(const mfem::GridFunction& K, const IsotropicMicromorphicMaterial& MicroMat, 
                             mfem::GridFunction& S)
 {
     int NE = K.FESpace()->GetNE(); 
@@ -650,7 +648,7 @@ void CalcEringenDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 }
 
 void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                    IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
 {
     int NE = e.FESpace()->GetNE();
     int dim = e.FESpace()->GetMesh()->SpaceDimension();
@@ -718,7 +716,7 @@ void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridF
 }
 
 void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
 {
     int NE = e.FESpace()->GetNE();
     int dim = e.FESpace()->GetMesh()->SpaceDimension();
@@ -785,7 +783,7 @@ void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFun
     }
 }
 
-void CalcEringenDoubleStress(const mfem::GridFunction& gamma, IsotropicMicromorphicMaterial& MicroMat, 
+void CalcEringenDoubleStress(const mfem::GridFunction& gamma, const IsotropicMicromorphicMaterial& MicroMat, 
                                 mfem::GridFunction& m)
 {
     int NE = gamma.FESpace()->GetNE(); 
@@ -889,12 +887,9 @@ void CalcEringenFDRelativeStrain(const mfem::GridFunction& u, const mfem::GridFu
     MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(dim == Eps.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
 
-    mfem::DenseMatrix dNdeta, dNdx, Gradu, phi_;
+    mfem::DenseMatrix dNdeta, dNdx, Gradu(dim), phi_(dim);
     mfem::Vector N;
     mfem::Array<int> u_vdofs, phi_vdofs;
-    
-    Gradu.SetSize(dim);
-    phi_.SetSize(dim);
 
     Eps = 0.;
     for(int el=0; el<NE; el++)
@@ -966,13 +961,10 @@ void CalcEringenFDDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunc
     MFEM_VERIFY(NE == Gamma.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
     MFEM_VERIFY(dim == Gamma.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
     
-    mfem::DenseMatrix dNdeta_u, dNdx_u, dNdeta_phi, dNdx_phi, Gradu;
-    mfem::DenseTensor Gradphi;
+    mfem::DenseMatrix dNdeta_u, dNdx_u, dNdeta_phi, dNdx_phi, Gradu(dim);
+    mfem::DenseTensor Gradphi(dim, dim, dim);
     mfem::Array<int> u_vdofs, phi_vdofs;
     int idx_Gamma, idx_phi;
-
-    Gradu.SetSize(dim);
-    Gradphi.SetSize(dim, dim, dim);
     
     Gamma = 0.;
     for(int el=0; el<NE; el++)
@@ -1049,7 +1041,7 @@ void CalcEringenFDDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunc
 }
 
 void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
@@ -1065,14 +1057,9 @@ void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::Gri
     
     int idx_ij, idx_ji, idx_k;
     double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, S, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F(dim), S(dim), dNdeta, dNdx, tmp1(dim), tmp2(dim);
     mfem::Array<int> vdofs;
 
-    F.SetSize(dim);
-    S.SetSize(dim);
-    tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
-    
     sigma = 0.;
     for(int el=0; el<NE; el++)
     {
@@ -1160,7 +1147,7 @@ void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::Gri
 }
 
 void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& s)
 {
     int NE = u.FESpace()->GetNE();
@@ -1176,13 +1163,8 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
     
     int idx_ij, idx_ji, idx_k;
     double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, Sigma, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F(dim), Sigma(dim), dNdeta, dNdx, tmp1(dim), tmp2(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    Sigma.SetSize(dim);
-    tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
     
     s = 0.;
     for(int el=0; el<NE; el++)
@@ -1271,7 +1253,7 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
 }
 
 void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& P_unsym)
 {
     int NE = u.FESpace()->GetNE();
@@ -1287,12 +1269,8 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
     
     int idx_ij, idx_ji, idx_k;
     double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, S, dNdeta, dNdx, tmp1;
+    mfem::DenseMatrix F(dim), S(dim), dNdeta, dNdx, tmp1(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    S.SetSize(dim);
-    tmp1.SetSize(dim);
     
     P_unsym = 0.;
     for(int el=0; el<NE; el++)
@@ -1379,7 +1357,7 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
 }
 
 void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, IsotropicMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, const IsotropicMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& P_sym)
 {
     int NE = u.FESpace()->GetNE();
@@ -1395,12 +1373,8 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
     
     int idx_ij, idx_ji, idx_k;
     double lambda, mu, eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, Sigma, dNdeta, dNdx, tmp1;
+    mfem::DenseMatrix F(dim), Sigma(dim), dNdeta, dNdx, tmp1(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    Sigma.SetSize(dim);
-    tmp1.SetSize(dim);
     
     P_sym = 0.;
     for(int el=0; el<NE; el++)
@@ -1486,7 +1460,7 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
 }
 
 void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                const mfem::GridFunction& Gamma, IsotropicMicromorphicMaterial& MicroMat,
+                                const mfem::GridFunction& Gamma, const IsotropicMicromorphicMaterial& MicroMat,
                                 mfem::GridFunction& m)
 {
     int NE = u.FESpace()->GetNE(); 
@@ -1503,15 +1477,9 @@ void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunc
     int idx_kij;
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11, J;
     mfem::Vector Gamma_pip(dim), Gamma_ppi(dim), Gamma_ipp(dim), N_phi;
-    mfem::DenseMatrix F, chi, dNdeta_u, dNdx_u;
-    mfem::DenseTensor M, tmp1, tmp2;
+    mfem::DenseMatrix F(dim), chi(dim), dNdeta_u, dNdx_u;
+    mfem::DenseTensor M(dim, dim, dim), tmp1(dim, dim, dim), tmp2(dim, dim, dim);
     mfem::Array<int> u_vdofs, phi_vdofs;
-
-    F.SetSize(dim);
-    chi.SetSize(dim);
-    M.SetSize(dim, dim, dim);
-    tmp1.SetSize(dim, dim, dim);
-    tmp2.SetSize(dim, dim, dim);
     
     m = 0.;
     for(int el=0; el<NE; el++)
@@ -1684,9 +1652,124 @@ void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunc
     }
 }
 
+double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& E, const mfem::GridFunction& Eps, 
+                                                    const mfem::GridFunction& Gamma, 
+                                                    const IsotropicMicromorphicMaterial &MicroMat)
+{
+    int NE = E.FESpace()->GetNE();
+    int dim = E.FESpace()->GetMesh()->SpaceDimension();
+
+    MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Eps.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == Gamma.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Gamma.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+
+    double lambda, mu, eta, nu, kappa, tau, sigma;
+    double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
+    double ip_free_energy, total_free_energy = 0.;
+    mfem::DenseMatrix E_(dim), Eps_(dim);
+    mfem::DenseTensor Gamma_(dim, dim, dim);
+    int idx_ij;
+    
+    for (int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = E.FESpace()->GetFE(el);
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        mfem::ElementTransformation *Tr = E.FESpace()->GetElementTransformation(el);
+
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                idx_ij = NE*(dim*i+j) + el;
+                E_(i,j) = E[idx_ij];
+                Eps_(i,j) = Eps[idx_ij];
+                
+                for (int k=0; k<dim; k++)
+                {
+                    Gamma_(i,j,k) = Gamma[NE*(dim*dim*i+dim*j+k) + el];
+                }
+            }
+        }
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+
+            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+        
+            ip_free_energy = 0.;
+            for (int k=0; k<dim; k++)
+            {
+                for (int l=0; l<dim; l++)
+                {
+                    for (int m=0; m<dim; m++)
+                    {
+                        for (int n=0; n<dim; n++)
+                        {
+                            ip_free_energy += E_(k,l) * lambda*(k==l)*(m==n) * E_(m,n) / 2.;
+                            ip_free_energy += E_(k,l) * mu*((k==m)*(l==n) + (k==n)*(l==n)) * E_(m,n) / 2.;
+
+                            ip_free_energy += Eps_(k,l) * (eta-tau)*(k==l)*(m==n) * Eps_(m,n) / 2.;
+                            ip_free_energy += Eps_(k,l) * (kappa-sigma)*(k==m)*(l==n) * Eps_(m,n) / 2.;
+                            ip_free_energy += Eps_(k,l) * (nu-sigma)*(k==n)*(l==m) * Eps_(m,n) / 2.;
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                for (int q=0; q<dim; q++)
+                                {
+                                    ip_free_energy += Gamma_(k,l,m) * tau1*(k==l)*(m==n)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau1*(k==q)*(l==m)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau2*(k==l)*(m==p)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau2*(k==m)*(l==q)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau3*(k==l)*(m==q)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau4*(k==n)*(l==m)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau5*(k==m)*(l==n)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau5*(k==p)*(l==m)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau6*(k==m)*(l==p)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau7*(k==n)*(l==p)*(m==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau8*(k==p)*(l==q)*(m==n) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau8*(k==q)*(l==n)*(m==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau9*(k==n)*(l==q)*(m==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau10*(k==p)*(l==n)*(m==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau11*(k==q)*(l==p)*(m==n) * Gamma_(n,p,q) / 2.;
+                                }
+                            }
+
+                            ip_free_energy += E_(k,l) * tau*(k==l)*(m==n) * Eps_(m,n);
+                            ip_free_energy += E_(k,l) * sigma*((k==m)*(l==n) + (k==n)*(l==m)) * Eps_(m,n);
+                        }
+                    }
+                }
+            }
+            total_free_energy += ip_free_energy * int_point.weight * Tr->Weight();
+        }
+    }
+
+    return total_free_energy;
+}
+
 template<int dim>
 void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                            const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                            const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                             mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
@@ -1703,14 +1786,8 @@ void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem:
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, S, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F(dim), E_(dim), S(dim), dNdeta, dNdx, tmp1(dim), tmp2(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    E_.SetSize(dim);
-    S.SetSize(dim);
-    tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
     
     sigma = 0.;
     for(int el=0; el<NE; el++)
@@ -1876,17 +1953,17 @@ void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem:
 
 // Explicit instantiations for 2-D
 template void CalcFungEringenFDUnsymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& sigma);
 
 // Explicit instantiation for 3-D
 template void CalcFungEringenFDUnsymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& sigma);
 
 template<int dim>
 void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& s)
 {
     int NE = u.FESpace()->GetNE();
@@ -1903,14 +1980,8 @@ void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::G
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, Sigma, dNdeta, dNdx, tmp1, tmp2;
+    mfem::DenseMatrix F(dim), E_(dim), Sigma(dim), dNdeta, dNdx, tmp1(dim), tmp2(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    E_.SetSize(dim);
-    Sigma.SetSize(dim);
-    tmp1.SetSize(dim);
-    tmp2.SetSize(dim);
     
     s = 0.;
     for(int el=0; el<NE; el++)
@@ -2076,17 +2147,17 @@ void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::G
 
 // Explicit instantiation for 2-D
 template void CalcFungEringenFDSymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& s);
 
 // Explicit instantiation for 3-D
 template void CalcFungEringenFDSymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& s);
 
 template<int dim>
 void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                        const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                        const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& P_unsym)
 {
     int NE = u.FESpace()->GetNE();
@@ -2103,13 +2174,8 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, S, dNdeta, dNdx, tmp1;
+    mfem::DenseMatrix F(dim), E_(dim), S(dim), dNdeta, dNdx, tmp1(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    E_.SetSize(dim);
-    S.SetSize(dim);
-    tmp1.SetSize(dim);
     
     P_unsym = 0.;
     for(int el=0; el<NE; el++)
@@ -2273,17 +2339,17 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
 
 // Explicit instantiations for 2-D
 template void CalcFungEringenFDUnsymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& P_unsym);
 
 // Explicit instantiation for 3-D
 template void CalcFungEringenFDUnsymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                     mfem::GridFunction& P_unsym);
 
 template<int dim>
 void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                    const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                    const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                     mfem::GridFunction& P_sym)
 {
     int NE = u.FESpace()->GetNE();
@@ -2300,13 +2366,8 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
     double eta, nu, kappa, tau, sigma_, E_trace, Eps_trace, J;
-    mfem::DenseMatrix F, E_, Sigma, dNdeta, dNdx, tmp1;
+    mfem::DenseMatrix F(dim), E_(dim), Sigma(dim), dNdeta, dNdx, tmp1(dim);
     mfem::Array<int> vdofs;
-
-    F.SetSize(dim);
-    E_.SetSize(dim);
-    Sigma.SetSize(dim);
-    tmp1.SetSize(dim);
     
     P_sym = 0.;
     for(int el=0; el<NE; el++)
@@ -2469,10 +2530,190 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
 
 // Explicit instantiation for 2-D
 template void CalcFungEringenFDSymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                 mfem::GridFunction& P_sym);
 
 // Explicit instantiation for 3-D
 template void CalcFungEringenFDSymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& E, 
-                                                const mfem::GridFunction& Eps, FungMicromorphicMaterial& MicroMat, 
+                                                const mfem::GridFunction& Eps, const FungMicromorphicMaterial& MicroMat, 
                                                 mfem::GridFunction& P_sym);
+
+template<int dim> 
+double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& E, const mfem::GridFunction& Eps,
+                                            const mfem::GridFunction& Gamma, 
+                                            const FungMicromorphicMaterial& MicroMat)
+{
+    int NE = E.FESpace()->GetNE();
+
+    MFEM_VERIFY(NE == Eps.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Eps.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(NE == Gamma.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == Gamma.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+
+    double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
+    double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, Lambda;
+    double eta, nu, kappa, tau, sigma;
+    double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
+    double ip_free_energy, total_free_energy = 0.;
+    mfem::DenseMatrix E_(dim), Eps_(dim);
+    mfem::DenseTensor Gamma_(dim, dim, dim);
+    int idx_ij;
+
+    for (int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = E.FESpace()->GetFE(el);
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        mfem::ElementTransformation *Tr = E.FESpace()->GetElementTransformation(el);
+
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                idx_ij = NE*(dim*i+j) + el;
+                E_(i,j) = E[idx_ij];
+                Eps_(i,j) = Eps[idx_ij];
+                
+                for (int k=0; k<dim; k++)
+                {
+                    Gamma_(i,j,k) = Gamma[NE*(dim*dim*i+dim*j+k) + el];
+                }
+            }
+        }
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+        
+            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+
+            if constexpr (dim == 2)
+            {
+                Lambda = A1*std::pow(E_(0,0), 2);
+                Lambda += A2*std::pow(E_(1,1), 2);
+                Lambda += 2.*A3*E_(0,0)*E_(1,1);
+                Lambda += A4*std::pow(E_(0,1), 2);
+                Lambda += 2.*A5*E_(0,1)*E_(0,0);
+                Lambda += 2.*A6*E_(0,1)*E_(1,1);
+            }
+            else if constexpr (dim == 3)
+            {
+                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+
+                Lambda = A1*std::pow(E_(0,0), 2);
+                Lambda += A2*std::pow(E_(1,1), 2);
+                Lambda += 2.*A3*E_(0,0)*E_(1,1);
+                Lambda += A4*std::pow(E_(0,1), 2);
+                Lambda += 2.*A5*E_(0,1)*E_(0,0);
+                Lambda += 2.*A6*E_(0,1)*E_(1,1);
+                Lambda += 2.*A7*E_(0,1)*E_(2,2);
+                Lambda += 2.*A8*E_(0,1)*E_(1,2);
+                Lambda += 2.*A9*E_(0,1)*E_(0,2);
+                Lambda += A10*std::pow(E_(2,2), 2);
+                Lambda += 2.*A11*E_(0,0)*E_(2,2);
+                Lambda += 2.*A12*E_(1,1)*E_(2,2);
+                Lambda += A13*std::pow(E_(0,2), 2);
+                Lambda += 2.*A14*E_(0,2)*E_(0,0);
+                Lambda += 2.*A15*E_(0,2)*E_(1,1);
+                Lambda += 2.*A16*E_(0,2)*E_(2,2);
+                Lambda += 2.*A17*E_(0,2)*E_(1,2);
+                Lambda += A18*std::pow(E_(1,2), 2);
+                Lambda += 2.*A19*E_(1,2)*E_(0,0);
+                Lambda += 2.*A20*E_(1,2)*E_(1,1);
+                Lambda += 2.*A21*E_(1,2)*E_(2,2);
+            }
+
+            ip_free_energy = (a/2.)*(std::exp(Lambda) - 1.);
+
+            for (int k=0; k<dim; k++)
+            {
+                for (int l=0; l<dim; l++)
+                {
+                    for (int m=0; m<dim; m++)
+                    {
+                        for (int n=0; n<dim; n++)
+                        {
+                            ip_free_energy += Eps_(k,l) * (eta-tau)*(k==l)*(m==n) * Eps_(m,n) / 2.;
+                            ip_free_energy += Eps_(k,l) * (kappa-sigma)*(k==m)*(l==n) * Eps_(m,n) / 2.;
+                            ip_free_energy += Eps_(k,l) * (nu-sigma)*(k==n)*(l==m) * Eps_(m,n) / 2.;
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                for (int q=0; q<dim; q++)
+                                {
+                                    ip_free_energy += Gamma_(k,l,m) * tau1*(k==l)*(m==n)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau1*(k==q)*(l==m)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau2*(k==l)*(m==p)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau2*(k==m)*(l==q)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau3*(k==l)*(m==q)*(n==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau4*(k==n)*(l==m)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau5*(k==m)*(l==n)*(p==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau5*(k==p)*(l==m)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau6*(k==m)*(l==p)*(n==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau7*(k==n)*(l==p)*(m==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau8*(k==p)*(l==q)*(m==n) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau8*(k==q)*(l==n)*(m==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau9*(k==n)*(l==q)*(m==p) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau10*(k==p)*(l==n)*(m==q) * Gamma_(n,p,q) / 2.;
+                                    ip_free_energy += Gamma_(k,l,m) * tau11*(k==q)*(l==p)*(m==n) * Gamma_(n,p,q) / 2.;
+                                }
+                            }
+
+                            ip_free_energy += E_(k,l) * tau*(k==l)*(m==n) * Eps_(m,n);
+                            ip_free_energy += E_(k,l) * sigma*((k==m)*(l==n) + (k==n)*(l==m)) * Eps_(m,n);
+                        }
+                    }
+                }
+            }
+            total_free_energy += ip_free_energy * int_point.weight * Tr->Weight();
+        }
+    }
+
+    return total_free_energy;
+}
+
+// Explicit instantiation for 2-D
+template double GetFDFungMicromorphicHelmholtzEnergy<2>(const mfem::GridFunction& E, const mfem::GridFunction& Eps,
+                                                        const mfem::GridFunction& Gamma, 
+                                                        const FungMicromorphicMaterial& MicroMat);
+
+// Explicit instantiation for 3-D
+template double GetFDFungMicromorphicHelmholtzEnergy<3>(const mfem::GridFunction& E, const mfem::GridFunction& Eps,
+                                                        const mfem::GridFunction& Gamma, 
+                                                        const FungMicromorphicMaterial& MicroMat);

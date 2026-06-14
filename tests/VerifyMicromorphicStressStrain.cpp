@@ -1150,6 +1150,151 @@ TEST_CASE("Eringen Finite Deformation Double Stress")
     REQUIRE_THAT(m[7], Catch::Matchers::WithinAbs(m_222, 1e-12));   
 }
 
+TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz 2-D Free Energy Computation")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
+
+    IsotropicMicromorphicMaterial MicroMat;
+    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                    tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[5] = u[2] = u[1] = delta;
+    u[8] = u[6] = u[4] = delta/2;
+    u[15] = u[12] = u[11] = delta;
+    u[17] = u[16] = u[14] = delta/2;
+
+    double dphi = 0.1;
+    mfem::GridFunction phi(&phi_space);
+    phi = 0.;
+    phi[3] = phi[0] = -dphi;
+    phi[2] = phi[1] = dphi;
+    phi[15] = phi[14] = dphi;
+    phi[13] = phi[12] = -dphi;
+
+    mfem::GridFunction E_gf(&dg_space_2);
+    CalcGreenLagrangeStrain(u, E_gf);
+
+    mfem::GridFunction Eps_gf(&dg_space_2);
+    CalcEringenFDRelativeStrain(u, phi, Eps_gf);
+
+    mfem::GridFunction Gamma_gf(&dg_space_3);
+    CalcEringenFDDoubleStrain(u, phi, Gamma_gf);
+
+    mfem::DenseMatrix E(dim), Eps(dim);
+    mfem::DenseTensor Gamma(dim, dim, dim);
+
+    for (int i=0; i<dim; i++)
+    {
+        for (int j=0; j<dim; j++)
+        {
+            E(i,j) = E_gf[dim*i+j];
+            Eps(i,j) = Eps_gf[dim*i+j];
+            
+            for (int k=0; k<dim; k++)
+            {
+                Gamma(i,j,k) = Gamma_gf[dim*dim*i+dim*j+k];
+            }
+        }
+    }
+
+    double lambda_c = lambda.constant;
+    double mu_c = mu.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+    double tau1_c = tau1.constant;
+    double tau2_c = tau2.constant;
+    double tau3_c = tau3.constant;
+    double tau4_c = tau4.constant;
+    double tau5_c = tau5.constant;
+    double tau6_c = tau6.constant;
+    double tau7_c = tau7.constant;
+    double tau8_c = tau8.constant;
+    double tau9_c = tau9.constant;
+    double tau10_c = tau10.constant;
+    double tau11_c = tau11.constant;
+
+    double E_trace = 0., E_contraction = 0.;
+    double Eps_trace = 0., Eps_contraction = 0., Eps_contraction_T = 0.;
+    double E_Eps_contraction = 0., E_Eps_contraction_T = 0.;
+    double term1a = 0., term1b = 0., term2a = 0., term2b = 0., term3  = 0.;
+    double term4  = 0., term5a = 0., term5b = 0., term6  = 0., term7  = 0.;
+    double term8a = 0., term8b = 0., term9  = 0., term10 = 0., term11 = 0.;
+    mfem::Vector Gamma_jji(dim), Gamma_ijj(dim), Gamma_jij(dim);
+    Gamma_jji = 0., Gamma_ijj = 0., Gamma_jij = 0.;
+
+    for (int k=0; k<dim; k++)
+    {
+        E_trace += E(k,k);
+        Eps_trace += Eps(k,k);
+
+        for (int l=0; l<dim; l++)
+        {
+            E_contraction += E(k,l) * E(k,l);
+            Eps_contraction += Eps(k,l) * Eps(k,l);
+            Eps_contraction_T += Eps(k,l) * Eps(l,k);
+            E_Eps_contraction  += E(k,l) * Eps(k,l);
+            E_Eps_contraction_T += E(k,l) * Eps(l,k);
+
+            Gamma_jji[k] += Gamma(l,l,k);
+            Gamma_ijj[k] += Gamma(k,l,l);
+            Gamma_jij[k] += Gamma(l,k,l);
+        
+            for (int m=0; m<dim; m++)
+            {
+                term7  += Gamma(k,l,m)*Gamma(k,l,m);
+                term8a += Gamma(k,l,m)*Gamma(m,k,l);
+                term8b += Gamma(k,l,m)*Gamma(l,m,k);
+                term9  += Gamma(k,l,m)*Gamma(k,m,l);
+                term10 += Gamma(k,l,m)*Gamma(l,k,m);
+                term11 += Gamma(k,l,m)*Gamma(m,l,k);
+            }
+        }
+
+        term1a += Gamma_jji[k] * Gamma_ijj[k];
+        term1b += Gamma_ijj[k] * Gamma_jji[k];
+        term2a += Gamma_jji[k] * Gamma_jij[k];
+        term2b += Gamma_jji[k] * Gamma_jji[k];
+        term3  += Gamma_jji[k] * Gamma_jji[k];
+        term4  += Gamma_ijj[k] * Gamma_ijj[k];
+        term5a += Gamma_jji[k] * Gamma_ijj[k];
+        term5b += Gamma_ijj[k] * Gamma_jij[k];
+        term6  += Gamma_jji[k] * Gamma_jij[k];
+    }
+
+    double free_energy = lambda_c * E_trace * E_trace / 2.;
+    free_energy += mu_c * E_contraction;
+    free_energy += (eta_c - tau_c) * Eps_trace * Eps_trace / 2.;
+    free_energy += (kappa_c - sigma_c) * Eps_contraction / 2.;
+    free_energy += (nu_c - sigma_c) * Eps_contraction_T / 2.;
+    free_energy += (tau1_c*(term1a + term1b) + tau2_c*(term2a + term2b)) / 2.;
+    free_energy += (tau3_c*term3 + tau4_c*term4 + tau5_c*(term5a + term5b)) / 2.;
+    free_energy += (tau6_c*term6 + tau7_c*term7 + tau8_c*(term8a + term8b)) / 2.;
+    free_energy += (tau9_c*term9 + tau10_c*term10 + tau11_c*term11) / 2.;
+    free_energy += tau_c * E_trace * Eps_trace;
+    free_energy += sigma_c * (E_Eps_contraction + E_Eps_contraction_T);
+
+    double computed_free_energy = GetFDIsotropicMicromorphicHelmholtzEnergy(E_gf, Eps_gf, Gamma_gf, MicroMat);
+    REQUIRE_THAT(computed_free_energy, Catch::Matchers::WithinAbs(free_energy, 1e-12));
+}
+
 TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
@@ -1457,7 +1602,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
 TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
 {
 
-        std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     const int dim = mesh.SpaceDimension();
 
@@ -1551,4 +1696,160 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
     REQUIRE_THAT((P[1]-tmp1(0,1))/P[1], Catch::Matchers::WithinAbs(0., 1e-12)); 
     REQUIRE_THAT((P[2]-tmp1(1,0))/P[2], Catch::Matchers::WithinAbs(0., 1e-12)); 
     REQUIRE_THAT((P[3]-tmp1(1,1))/P[3], Catch::Matchers::WithinAbs(0., 1e-12));
+}
+
+TEST_CASE("Fung Micromorphic Finite Deformation Helmholtz 2-D Free Energy Computation")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
+
+    FungMicromorphicMaterial MicroMat;
+    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
+
+    double delta = 0.2;
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    u[5] = u[2] = u[1] = delta;
+    u[8] = u[6] = u[4] = delta/2;
+    u[15] = u[12] = u[11] = delta;
+    u[17] = u[16] = u[14] = delta/2;
+
+    double dphi = 0.1;
+    mfem::GridFunction phi(&phi_space);
+    phi = 0.;
+    phi[3] = phi[0] = -dphi;
+    phi[2] = phi[1] = dphi;
+    phi[15] = phi[14] = dphi;
+    phi[13] = phi[12] = -dphi;
+
+    mfem::GridFunction E_gf(&dg_space_2);
+    CalcGreenLagrangeStrain(u, E_gf);
+
+    mfem::GridFunction Eps_gf(&dg_space_2);
+    CalcEringenFDRelativeStrain(u, phi, Eps_gf);
+
+    mfem::GridFunction Gamma_gf(&dg_space_3);
+    CalcEringenFDDoubleStrain(u, phi, Gamma_gf);
+
+    mfem::DenseMatrix E(dim), Eps(dim);
+    mfem::DenseTensor Gamma(dim, dim, dim);
+
+    for (int i=0; i<dim; i++)
+    {
+        for (int j=0; j<dim; j++)
+        {
+            E(i,j) = E_gf[dim*i+j];
+            Eps(i,j) = Eps_gf[dim*i+j];
+            
+            for (int k=0; k<dim; k++)
+            {
+                Gamma(i,j,k) = Gamma_gf[dim*dim*i+dim*j+k];
+            }
+        }
+    }
+    
+    double a_c = a.constant;
+    double A1f_c = A1f.constant;
+    double A2f_c = A2f.constant;
+    double A3f_c = A3f.constant;
+    double A4f_c = A4f.constant;
+    double A5f_c = A5f.constant;
+    double A6f_c = A6f.constant;
+    double eta_c = eta.constant;
+    double nu_c = nu.constant;
+    double kappa_c = kappa.constant;
+    double tau_c = tau.constant;
+    double sigma_c = sigma.constant;
+    double tau1_c = tau1.constant;
+    double tau2_c = tau2.constant;
+    double tau3_c = tau3.constant;
+    double tau4_c = tau4.constant;
+    double tau5_c = tau5.constant;
+    double tau6_c = tau6.constant;
+    double tau7_c = tau7.constant;
+    double tau8_c = tau8.constant;
+    double tau9_c = tau9.constant;
+    double tau10_c = tau10.constant;
+    double tau11_c = tau11.constant;
+
+    double E_trace = 0., E_contraction = 0.;
+    double Eps_trace = 0., Eps_contraction = 0., Eps_contraction_T = 0.;
+    double E_Eps_contraction = 0., E_Eps_contraction_T = 0.;
+    double term1a = 0., term1b = 0., term2a = 0., term2b = 0., term3  = 0.;
+    double term4  = 0., term5a = 0., term5b = 0., term6  = 0., term7  = 0.;
+    double term8a = 0., term8b = 0., term9  = 0., term10 = 0., term11 = 0.;
+    mfem::Vector Gamma_jji(dim), Gamma_ijj(dim), Gamma_jij(dim);
+    Gamma_jji = 0., Gamma_ijj = 0., Gamma_jij = 0.;
+
+    for (int k=0; k<dim; k++)
+    {
+        E_trace += E(k,k);
+        Eps_trace += Eps(k,k);
+
+        for (int l=0; l<dim; l++)
+        {
+            Eps_contraction += Eps(k,l) * Eps(k,l);
+            Eps_contraction_T += Eps(k,l) * Eps(l,k);
+            E_Eps_contraction  += E(k,l) * Eps(k,l);
+            E_Eps_contraction_T += E(k,l) * Eps(l,k);
+
+            Gamma_jji[k] += Gamma(l,l,k);
+            Gamma_ijj[k] += Gamma(k,l,l);
+            Gamma_jij[k] += Gamma(l,k,l);
+        
+            for (int m=0; m<dim; m++)
+            {
+                term7  += Gamma(k,l,m)*Gamma(k,l,m);
+                term8a += Gamma(k,l,m)*Gamma(m,k,l);
+                term8b += Gamma(k,l,m)*Gamma(l,m,k);
+                term9  += Gamma(k,l,m)*Gamma(k,m,l);
+                term10 += Gamma(k,l,m)*Gamma(l,k,m);
+                term11 += Gamma(k,l,m)*Gamma(m,l,k);
+            }
+        }
+
+        term1a += Gamma_jji[k] * Gamma_ijj[k];
+        term1b += Gamma_ijj[k] * Gamma_jji[k];
+        term2a += Gamma_jji[k] * Gamma_jij[k];
+        term2b += Gamma_jji[k] * Gamma_jji[k];
+        term3  += Gamma_jji[k] * Gamma_jji[k];
+        term4  += Gamma_ijj[k] * Gamma_ijj[k];
+        term5a += Gamma_jji[k] * Gamma_ijj[k];
+        term5b += Gamma_ijj[k] * Gamma_jij[k];
+        term6  += Gamma_jji[k] * Gamma_jij[k];
+    }
+
+    double Lambda = A1f_c*std::pow(E(0,0), 2);
+    Lambda += A2f_c*std::pow(E(1,1), 2);
+    Lambda += 2.*A3f_c*E(0,0)*E(1,1);
+    Lambda += A4f_c*std::pow(E(0,1), 2);
+    Lambda += 2.*A5f_c*E(0,1)*E(0,0);
+    Lambda += 2.*A6f_c*E(0,1)*E(1,1);
+
+    double free_energy = (a_c/2.) * (std::exp(Lambda) - 1.);
+    free_energy += (eta_c - tau_c) * Eps_trace * Eps_trace / 2.;
+    free_energy += (kappa_c - sigma_c) * Eps_contraction / 2.;
+    free_energy += (nu_c - sigma_c) * Eps_contraction_T / 2.;
+    free_energy += (tau1_c*(term1a + term1b) + tau2_c*(term2a + term2b)) / 2.;
+    free_energy += (tau3_c*term3 + tau4_c*term4 + tau5_c*(term5a + term5b)) / 2.;
+    free_energy += (tau6_c*term6 + tau7_c*term7 + tau8_c*(term8a + term8b)) / 2.;
+    free_energy += (tau9_c*term9 + tau10_c*term10 + tau11_c*term11) / 2.;
+    free_energy += tau_c * E_trace * Eps_trace;
+    free_energy += sigma_c * (E_Eps_contraction + E_Eps_contraction_T);
+
+    double computed_free_energy = GetFDFungMicromorphicHelmholtzEnergy<2>(E_gf, Eps_gf, Gamma_gf, MicroMat);
+    REQUIRE_THAT(computed_free_energy, Catch::Matchers::WithinAbs(free_energy, 1e-12));
 }

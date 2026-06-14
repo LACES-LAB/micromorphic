@@ -2,6 +2,8 @@
 #include "micromorphic.hpp"
 #include <string>
 #include <fstream>
+#include <chrono>
+#include <filesystem>
 
 int main(int argc, char** argv)
 {
@@ -51,6 +53,8 @@ int main(int argc, char** argv)
        args.PrintUsage(std::cout);
        return 1;
     }
+
+    auto start = std::chrono::system_clock::now();
 
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
@@ -114,8 +118,9 @@ int main(int argc, char** argv)
 
     std::vector<EssentialBoundaryCondition> ess_bcs;
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_x, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0., 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 0., 1));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0.));
+    //ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_xx, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
@@ -134,28 +139,37 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
-    cns.SetPrintLevel(1);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_x/0.001)), b, x);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_x/0.0005)), b, x);
+
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
     
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
 
-    mfem::GridFunction E(&dg_space);
+    mfem::GridFunction E(&dg_space_2);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction Eps(&dg_space);
+    mfem::GridFunction Eps(&dg_space_2);
     CalcEringenFDRelativeStrain(u, phi, Eps);
 
-    mfem::GridFunction sigma_(&dg_space);
+    mfem::GridFunction Gamma(&dg_space_3);
+    CalcEringenFDDoubleStrain(u, phi, Gamma);
+
+    mfem::GridFunction sigma_(&dg_space_2);
     CalcFungEringenFDUnsymCauchyStress<2>(u, E, Eps, MicroMat, sigma_);
 
-    mfem::GridFunction P(&dg_space);
+    mfem::GridFunction P(&dg_space_2);
     CalcFungEringenFDUnsymPK1Stress<2>(u, E, Eps, MicroMat, P);
-    
+
+    double free_energy = GetFDFungMicromorphicHelmholtzEnergy<2>(E, Eps, Gamma, MicroMat);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
@@ -165,6 +179,54 @@ int main(int argc, char** argv)
     P.SaveVTK(file, "P", 0);
     Eps.SaveVTK(file, "Eps", 0);
     file.close();
+    
+    if ((std::abs(sigma) < 1e-6) && (MeshFile == "../meshes/Square_8.msh"))
+    {
+        std::string DOF_file_name = "../results/UniaxialExtension/Fung_DOF.csv";
+        if (std::filesystem::exists(DOF_file_name)) 
+        {
+            std::ofstream DOF_file(DOF_file_name, std::ios::app);
+            DOF_file << u_x << ", " << x.Size() << "\n";
+            DOF_file.close();
+        } 
+        else 
+        {
+            std::ofstream DOF_file(DOF_file_name);
+            DOF_file << "# DOF counts\n";
+            DOF_file << u_x << ", " << x.Size() << "\n";
+            DOF_file.close();
+        }
+
+        std::string solve_time_file_name = "../results/UniaxialExtension/Fung_solve_time.csv";
+        if (std::filesystem::exists(solve_time_file_name)) 
+        {
+            std::ofstream solve_time_file(solve_time_file_name, std::ios::app);
+            solve_time_file << u_x << ", " << elapsed.count() << "\n";
+            solve_time_file.close();
+        } 
+        else 
+        {
+            std::ofstream solve_time_file(solve_time_file_name);
+            solve_time_file << "# Solve times for each strain\n";
+            solve_time_file << u_x << ", " << elapsed.count() << "\n";
+            solve_time_file.close();
+        }
+    
+        std::string free_energy_file_name = "../results/UniaxialExtension/Fung_free_energy.csv";
+        if (std::filesystem::exists(free_energy_file_name))
+        {
+            std::ofstream free_energy_file(free_energy_file_name, std::ios::app);
+            free_energy_file << u_x << ", " << free_energy << "\n";
+            free_energy_file.close();
+        } 
+        else 
+        {
+            std::ofstream free_energy_file(free_energy_file_name);
+            free_energy_file << "# Total Helmholtz free energy for each strain\n";
+            free_energy_file << u_x << ", " << free_energy << "\n";
+            free_energy_file.close();
+        }
+    }
 
     return 0;
 }

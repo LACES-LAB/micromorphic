@@ -494,7 +494,7 @@ TEST_CASE("Eringen-Fung FD Micromorphic Elasticity MoMS Convergence")
         REQUIRE(((errors[i+1] < errors[i]) && (errors[i] < 1e-4)));
     }
 
-    std::ofstream num_elements_file("../../results/MoMS/Fung_MoMS_NE.txt");
+    std::ofstream num_elements_file("../../results/MoMS/Fung_MoMS_NE.csv");
     num_elements_file << "# Number of elements for each MoMS simulation\n";
     for (int i=0; i<num_elements.Size(); i++)
     {
@@ -502,7 +502,7 @@ TEST_CASE("Eringen-Fung FD Micromorphic Elasticity MoMS Convergence")
     }
     num_elements_file.close();
 
-    std::ofstream error_file("../../results/MoMS/Fung_MoMS_error_convergence.txt");
+    std::ofstream error_file("../../results/MoMS/Fung_MoMS_error_convergence.csv");
     error_file << "# Convergence of MoMS error\n";
     for (int i=0; i<errors.Size(); i++)
     {
