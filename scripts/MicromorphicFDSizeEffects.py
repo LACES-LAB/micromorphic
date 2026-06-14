@@ -1,6 +1,6 @@
 import subprocess
-import AuxFuncs as af
 from math import sqrt
+from AuxFuncs import ComputeMu, ProcessBarrier
 
 ResultDirectory = "../results/SizeEffects/"
 
@@ -8,7 +8,7 @@ E = 1e6
 nu = 0.
 SizeRatios = [sqrt(2.)**power for power in range(4, 19)]
 LengthScales = [1./Ratio for Ratio in SizeRatios]
-mu = af.ComputeMu(E, nu)
+mu = ComputeMu(E, nu)
 
 # Essential boundary condition values (applied to all sides)
 u_eq = 0.001
@@ -52,9 +52,7 @@ def main():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
     
-    for process in processes:
-        returncode = process.wait()
-        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
+    ProcessBarrier(processes)
 
     # Update command line input
     CommandLineInput[41:43] = ["-T", str(T_eq)]
@@ -69,9 +67,7 @@ def main():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    for process in processes:
-        returncode = process.wait()
-        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
+    ProcessBarrier(processes)
 
 if __name__ == "__main__":
     main()

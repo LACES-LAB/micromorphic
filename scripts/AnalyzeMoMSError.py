@@ -2,9 +2,9 @@ import AuxFuncs as af
 import matplotlib.pyplot as plt
 from numpy import log
 
-NE = af.PopulateListFromFile("../results/MoMS/Fung_MoMS_NE.txt")
+NE = af.GetCSVFile("../results/MoMS/Fung_MoMS_NE.csv")
 h = [1./ne for ne in NE]
-error = af.PopulateListFromFile("../results/MoMS/Fung_MoMS_error_convergence.txt")
+error = af.GetCSVFile("../results/MoMS/Fung_MoMS_error_convergence.csv")
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1:
@@ -24,7 +24,7 @@ if fig1:
     plt.gca().invert_xaxis()
     plt.xscale("log")
     plt.xticks(fontsize=af.FontSize)
-    plt.xlabel(r"Mesh Edge Size, $h$ (m)", fontsize=af.FontSize)
+    plt.xlabel(r"Mesh Size, $h$ (m)", fontsize=af.FontSize)
     plt.yscale("log")
     plt.yticks(fontsize=af.FontSize)
     plt.ylabel("Error", fontsize=af.FontSize)

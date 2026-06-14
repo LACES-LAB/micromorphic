@@ -1,13 +1,11 @@
 import AuxFuncs as af
 from MicromorphicFungUniaxialWithInclusion import ResultDirectory
-from pathlib import Path
 
-filename2 = "../../affine/results/SquareWithInclusion.vtk"
-affine_file_path = Path(filename2)
+affine_filename = "../../affine/results/SquareWithInclusion.vtk"
 
-if affine_file_path.is_file():
+if af.CheckExistence(affine_filename):
 
-    filename1 = str(ResultDirectory + "MicromorphicSquareWithInclusion.vtk")
+    micromorphic_filename = str(ResultDirectory + "MicromorphicSquareWithInclusion.vtk")
     output_filename = str(ResultDirectory + "FieldDifference.vtk")
     field_names = ["sigma0", "sigma3"]
-    af.ComputeFieldDifference(filename1, filename2, output_filename, field_names)
+    af.ComputeFieldDifference(micromorphic_filename, affine_filename, output_filename, field_names)

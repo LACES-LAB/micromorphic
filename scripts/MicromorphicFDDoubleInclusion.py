@@ -1,6 +1,7 @@
 import subprocess
 from DoubleInclusionMesh import InclusionRadius, InclusionSpacing, MeshFile
 from MicromorphicFungFDDoubleInclusion import ResultDirectory, LengthScales, kappa, u_r
+from AuxFuncs import ProcessBarrier
 
 def main():
 
@@ -36,9 +37,7 @@ def main():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    for process in processes:
-        returncode = process.wait()
-        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
+    ProcessBarrier(processes)
 
 if __name__ == "__main__":
     main()

@@ -2,6 +2,7 @@ import numpy as np
 from scipy.optimize import curve_fit 
 import vtk
 import vtk.util.numpy_support as vns # type: ignore
+from pathlib import Path
 
 # Global tolerance
 tol = 1e-12
@@ -14,17 +15,17 @@ LineWidth = 3.0
 
 
 def ComputeLambda(E, nu):
-    """Computes Lame parameter lambda."""
+    """ Computes Lame parameter lambda. """
     return E * (nu/((1+nu)*(1-2*nu)))
 
 
 def ComputeMu(E, nu):
-    """Computes the shear modulus mu."""
+    """ Computes the shear modulus mu. """
     return E * (1./(2*(1+nu)))
 
 
 def ConvertNodesToPolarCoordinates(nodes, x_c=0., y_c=0.):
-    """Converts nodes to 2D polar coordinates equivalent [r, theta, 0]."""
+    """ Converts nodes to 2D polar coordinates equivalent [r, theta, 0]. """
     polar_nodes = np.zeros([nodes.shape[0], 2], dtype=np.float64)
     for i in range(0, nodes.shape[0]):
         x_r = nodes[i,0] - x_c
@@ -38,7 +39,7 @@ def ConvertNodesToPolarCoordinates(nodes, x_c=0., y_c=0.):
 
 
 def GetRadialProjection(nodes, u, x_c=0., y_c=0.):
-    """Get projection of u in radial direction defined by nodes."""
+    """ Get projection of u in radial direction defined by nodes. """
     e_r = np.zeros_like(nodes)
     for i in range(0, nodes.shape[0]):
         x_r = nodes[i,0] - x_c
@@ -55,17 +56,17 @@ def GetRadialProjection(nodes, u, x_c=0., y_c=0.):
 
 
 def NotbohmFunc(x, A, B, n):
-    """Functional form to fit to the radial displacements."""
+    """ Functional form to fit to the radial displacements. """
     return (A * x**(-n)) + (B * x**(n))
 
 
 def ElasticFunc(x, A, n):
-    """Functional form to fit to the radial displacements."""
+    """ Functional form to fit to the radial displacements. """
     return A * x**(-n)
 
 
 def ProjectFunction(r, C, func, return_sorted_r=False):
-    """Determine nodal values of funtion, func, at radial locations, r."""
+    """ Determine nodal values of funtion, func, at radial locations, r. """
     r_s = np.sort(r)
     proj = np.zeros_like(r)
     for l in range(0, r_s.size):
@@ -77,7 +78,7 @@ def ProjectFunction(r, C, func, return_sorted_r=False):
 
 
 def GetIndicesInSlice(polar_nodes, bound):
-    """Get indices of nodes in slice defined by +/- bound."""
+    """ Get indices of nodes in slice defined by +/- bound. """
     bound *= np.pi / 180.
     count = 0
     for i in range(0,polar_nodes.shape[0]):
@@ -93,7 +94,7 @@ def GetIndicesInSlice(polar_nodes, bound):
 
 
 def GetIndicesInRing(min_r, max_r, r):
-    """Get the indices within a given ring of the domain."""
+    """ Get the indices within a given ring of the domain. """
     ring_idxs = []
     for i in range(0,r.size):
         if (min_r < r[i]) and (r[i] < max_r):
@@ -102,14 +103,14 @@ def GetIndicesInRing(min_r, max_r, r):
 
 
 def FitRegion(func, r, u_r, bounds):
-    """Fits Region u_r = func(r) from bounds[0] to bounds[1]."""
+    """ Fits Region u_r = func(r) from bounds[0] to bounds[1]. """
     region_idxs = GetIndicesInRing(bounds[0], bounds[1], r)
     coeffs, _ = curve_fit(func, r[region_idxs], u_r[region_idxs])
     return coeffs
 
 
 def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
-    """Assembles a VTK tensor quantity from individual 2D components."""
+    """ Assembles a VTK tensor quantity from individual 2D components. """
     reader = vtk.vtkUnstructuredGridReader()
     reader.ReadAllScalarsOn()
     reader.SetFileName(filename)
@@ -148,34 +149,28 @@ def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
     return None
 
 
-def GetArray(Filename, Array):
-    """Get a numpy array from the vtk file described by <Filename>."""
-    Reader = vtk.vtkUnstructuredGridReader()
-    Reader.SetFileName(Filename)
-    Reader.ReadAllScalarsOn()
-    Reader.ReadAllVectorsOn()
-    Reader.ReadAllTensorsOn()
-    Reader.Update()
-    Output = Reader.GetOutput()
+def GetVTKArray(filename, array):
+    """ Get a numpy array from a vtk file. """
+    reader = vtk.vtkUnstructuredGridReader()
+    reader.SetFileName(filename)
+    reader.ReadAllScalarsOn()
+    reader.ReadAllVectorsOn()
+    reader.ReadAllTensorsOn()
+    reader.Update()
+    output = reader.GetOutput()
     
-    if Array == "nodes":
-        ArrayData = vns.vtk_to_numpy(Output.GetPoints().GetData())
+    if array == "nodes":
+        data = vns.vtk_to_numpy(output.GetPoints().GetData())
     else:
-        ArrayData = vns.vtk_to_numpy(Output.GetPointData().GetArray(Array))
+        data = vns.vtk_to_numpy(output.GetPointData().GetArray(array))
     
-    return ArrayData
+    return data
 
 
-def PopulateListFromFile(filename):
-    """Create a list from the entries in file where # is a comment."""
-    list = []
-    file = open(filename)
-    for line in file:
-        if line[0] == '#':
-            continue
-        else:
-            list.append(float(line))
-    return list
+def GetCSVFile(filename):
+    """ Get a numpy array from a CSV file. """
+    file = np.loadtxt(filename, delimiter=",", dtype=float, comments='#')
+    return file
 
 
 def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0.,1.]):
@@ -221,16 +216,16 @@ def GetSquareEdgeBoundaryIntegral(nodes, field, bdr, xbounds=[0.,1.], ybounds=[0
 
 def GetRadialDisplacements(filename):
     """ Get the magnitude of the radial displacements assuming an axisymmetric problem."""
-    nodes = GetArray(filename, "nodes")
-    u = GetArray(filename, "u")
+    nodes = GetVTKArray(filename, "nodes")
+    u = GetVTKArray(filename, "u")
     return np.abs(GetRadialProjection(nodes, u))
 
 
 def GetBestFitExponent(filename, FitBounds):
     """ Get the best fit exponent between FitBounds for a """
-    nodes = GetArray(filename, "nodes")
+    nodes = GetVTKArray(filename, "nodes")
     r = ConvertNodesToPolarCoordinates(nodes)[:,0]
-    u = GetArray(filename, "u")
+    u = GetVTKArray(filename, "u")
     u_r = np.abs(GetRadialProjection(nodes, u))
     return FitRegion(ElasticFunc, r, u_r, FitBounds)[1]
 
@@ -238,12 +233,12 @@ def GetBestFitExponent(filename, FitBounds):
 def Get2DTensorInPolarCoordinates(filename, arrayname):
     """ Transform a the 2D tensor defined as scalars in filename 
          into the polar frame. """
-    t0 = GetArray(filename, str(arrayname + "0"))
-    t1 = GetArray(filename, str(arrayname + "1"))
-    t2 = GetArray(filename, str(arrayname + "2"))
-    t3 = GetArray(filename, str(arrayname + "3"))
+    t0 = GetVTKArray(filename, str(arrayname + "0"))
+    t1 = GetVTKArray(filename, str(arrayname + "1"))
+    t2 = GetVTKArray(filename, str(arrayname + "2"))
+    t3 = GetVTKArray(filename, str(arrayname + "3"))
 
-    nodes = GetArray(filename, "nodes")
+    nodes = GetVTKArray(filename, "nodes")
     theta = ConvertNodesToPolarCoordinates(nodes)[:,1]
 
     t_pc_array = np.zeros((4, t0.size))
@@ -339,3 +334,22 @@ def ComputeFieldDifference(file1, file2, output_file, field_names, association="
     writer.Write()
 
     return None
+
+
+def ProcessBarrier(processes):
+    """ Forces all active processes to return before proceding. """
+    for process in processes:
+        returncode = process.wait()
+        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
+    return None
+
+
+def RemoveFile(filename):
+    """ Removes the file described by filename if it exists."""
+    Path(filename).unlink(missing_ok=True)
+    return None
+
+
+def CheckExistence(filename):
+    """ Returns True if filename exists, False if it doesn't. """
+    return Path(filename).is_file()

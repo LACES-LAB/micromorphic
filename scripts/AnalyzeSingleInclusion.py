@@ -1,4 +1,4 @@
-import numpy as np
+from numpy import sort, abs
 import matplotlib.pyplot as plt 
 import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius
@@ -6,9 +6,9 @@ from MicromorphicSingleInclusion import ResultDirectory, LengthScaleIndices, Com
 from MicromorphicSingleInclusion import LengthScales, mu, b2, g2 
 
 # Get node data and transform to polar coordinates (all results have the same mesh)
-Nodes = af.GetArray(ResultDirectory + "micromorphic_result_0.vtk", "nodes")
+Nodes = af.GetVTKArray(ResultDirectory + "micromorphic_result_0.vtk", "nodes")
 r = af.ConvertNodesToPolarCoordinates(Nodes)[:,0]
-r_s = np.sort(r)
+r_s = sort(r)
 ElasticSolution = af.ElasticFunc(r_s, (3./100.0)*InclusionRadius**2, 1.)
 
 # Fit data out to FitFactor*LengthScale^FitExponent away from the inclusion
@@ -33,8 +33,8 @@ for i in range(0, len(g2)):
 
         FileIndex = len(LengthScaleIndices)*i + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
-        Displacements = af.GetArray(Filename, "u")
-        RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
+        Displacements = af.GetVTKArray(Filename, "u")
+        RadialDisplacements = abs(af.GetRadialProjection(Nodes, Displacements))
         FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[j]]**FitExponent]
         C_g.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
         
@@ -57,8 +57,8 @@ for i in range(0, len(b2)):
 
         FileIndex = len(LengthScaleIndices)*(len(g2)+i) + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
-        Displacements = af.GetArray(Filename, "u")
-        RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
+        Displacements = af.GetVTKArray(Filename, "u")
+        RadialDisplacements = abs(af.GetRadialProjection(Nodes, Displacements))
         FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[LengthScaleIndices[j]]**FitExponent]
         C_b.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
 
@@ -76,8 +76,8 @@ for i in range(0, len(CommandLineIndices)+1): # +1 added for case with no lambda
 
         FileIndex = len(LengthScaleIndices)*(len(g2)+len(b2)) + len(LengthScales)*i + j
         Filename = ResultDirectory + "micromorphic_result_" + str(FileIndex) + ".vtk"
-        Displacements = af.GetArray(Filename, "u")
-        RadialDisplacements = np.abs(af.GetRadialProjection(Nodes, Displacements))
+        Displacements = af.GetVTKArray(Filename, "u")
+        RadialDisplacements = abs(af.GetRadialProjection(Nodes, Displacements))
         FitBounds = [InclusionRadius, InclusionRadius+FitFactor*LengthScales[j]**FitExponent]
         C_A.append(af.FitRegion(af.ElasticFunc, r, RadialDisplacements, FitBounds))
 

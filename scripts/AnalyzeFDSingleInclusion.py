@@ -2,10 +2,9 @@ import matplotlib.pyplot as plt
 import AuxFuncs as af
 from SingleInclusionMesh import InclusionRadius
 from MicromorphicFungFDSingleInclusion import ResultDirectory, LengthScales
-from pathlib import Path
 
 # Mesh data
-nodes = af.GetArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
+nodes = af.GetVTKArray(ResultDirectory + "FD_micromorphic_result_0.vtk", "nodes")
 r = af.ConvertNodesToPolarCoordinates(nodes)[:,0]
 
 isotropic_u_r, isotropic_C = [], [] # Isotropic data
@@ -134,14 +133,13 @@ if fig3:
     plt.savefig(af.PlotDirectory + "FungVsIsotropicExponentComparison.png", dpi=300)
     plt.close(fig3)
 
-filename = "../../affine/results/FungSingleInclusion.vtk"
-affine_file_path = Path(filename)
+affine_filename = "../../affine/results/FungSingleInclusion.vtk"
 
-if affine_file_path.is_file():
+if af.CheckExistence(affine_filename):
 
-    nodes_affine = af.GetArray(filename, "nodes")
+    nodes_affine = af.GetVTKArray(affine_filename, "nodes")
     r_affine = af.ConvertNodesToPolarCoordinates(nodes_affine)[:,0]
-    u_r_affine = af.GetRadialDisplacements(filename)
+    u_r_affine = af.GetRadialDisplacements(affine_filename)
 
     assert r_affine.size == r.size, "Must use same mesh for micromorphic/affine cases"
 

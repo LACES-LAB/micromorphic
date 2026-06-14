@@ -1,6 +1,7 @@
 import subprocess
 from MicromorphicFungFDUniaxialExtension import MeshFile, ResultDirectory
 from MicromorphicFungFDUniaxialExtension import kappa, tau7, strains, sigma
+from AuxFuncs import ProcessBarrier, RemoveFile
 
 def main():
 
@@ -29,6 +30,10 @@ def main():
     CommandLineInput.extend(["-phi_xx", str(-strains[0]/(strains[0]+1.))])
     CommandLineInput.extend(["-phi_yy", "0."])
 
+    RemoveFile(ResultDirectory + "isotropic_DOF.csv")
+    RemoveFile(ResultDirectory + "istropic_solve_time.csv")
+    RemoveFile(ResultDirectory + "istropic_free_energy.csv")
+
     processes = []
     for i in range(0, len(strains)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(i) + ".vtk")
@@ -37,8 +42,11 @@ def main():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
+    ProcessBarrier(processes)
+
     # Non-zero sigma runs
     CommandLineInput[18] = str(sigma)
+    processes = []
     for i in range(0, len(strains)):
         CommandLineInput[4] = str(ResultDirectory + "FD_micromorphic_result_" + str(len(strains) + i) + ".vtk")
         CommandLineInput[42] = str(strains[i])
@@ -46,9 +54,7 @@ def main():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    for process in processes:
-        returncode = process.wait()
-        assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
+    ProcessBarrier(processes)
 
 if __name__ == "__main__":
     main()

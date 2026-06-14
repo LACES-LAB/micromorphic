@@ -1,11 +1,9 @@
 import subprocess
+from MicromorphicFungFDUniaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa
 
 MeshFile = "../meshes/UnitSquareWithInclusion.msh"
 ResultDirectory = "../results/UniaxialExtension/"
 
-A0 = 10.
-a = 200e3
-kappa = a*A0/2.
 ls = 0.2
 tau7 = kappa*ls**2
 strain = 0.01
@@ -16,12 +14,12 @@ def main():
     CommandLineInput.extend(["--MeshFile", MeshFile])
     CommandLineInput.extend(["--ResultFile", str(ResultDirectory + "MicromorphicSquareWithInclusion.vtk")])
     CommandLineInput.extend(["-a", str(a)])
-    CommandLineInput.extend(["-A1", str(A0)])
-    CommandLineInput.extend(["-A2", str(A0)])
-    CommandLineInput.extend(["-A3", str(A0/2.)])
-    CommandLineInput.extend(["-A4", str(A0/2.)])
-    CommandLineInput.extend(["-A5", "0."])
-    CommandLineInput.extend(["-A6", "0."])
+    CommandLineInput.extend(["-A1", str(A1)])
+    CommandLineInput.extend(["-A2", str(A2)])
+    CommandLineInput.extend(["-A3", str(A3)])
+    CommandLineInput.extend(["-A4", str(A4)])
+    CommandLineInput.extend(["-A5", str(A5)])
+    CommandLineInput.extend(["-A6", str(A6)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])

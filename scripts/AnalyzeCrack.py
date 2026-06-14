@@ -13,9 +13,9 @@ ElasticStress, MicromorphicStress = [], []
 
 for i in range(0, len(CrackTipMeshSize)):
     ElasticFilename = ElasticCrack.ResultDirectory + "elastic_result_" + str(i) + ".vtk"
-    ElasticStress.append(max(af.GetArray(ElasticFilename, "sigma")[:,4])/MicromorphicCrack.E)
+    ElasticStress.append(max(af.GetVTKArray(ElasticFilename, "sigma")[:,4])/MicromorphicCrack.E)
     MicromorphicFilename = MicromorphicCrack.ResultDirectory + "micromorphic_result_" + str(i) + ".vtk"
-    MicromorphicStress.append(max(af.GetArray(MicromorphicFilename, "sigma")[:,4])/MicromorphicCrack.E)
+    MicromorphicStress.append(max(af.GetVTKArray(MicromorphicFilename, "sigma")[:,4])/MicromorphicCrack.E)
 
 fig1 = plt.figure()
 if fig1:
