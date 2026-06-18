@@ -151,33 +151,30 @@ int main(int argc, char** argv)
     
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
-    auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
 
     mfem::GridFunction E(&dg_space_2);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction Eps(&dg_space_2);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
-
-    mfem::GridFunction Gamma(&dg_space_3);
-    CalcEringenFDDoubleStrain(u, phi, Gamma);
-
     mfem::GridFunction sigma_(&dg_space_2);
-    CalcFungEringenFDUnsymCauchyStress<2>(u, E, Eps, MicroMat, sigma_);
+    CalcFungEringenFDUnsymCauchyStress<2>(u, phi, MicroMat, sigma_);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcFungEringenFDUnsymPK1Stress<2>(u, E, Eps, MicroMat, P);
+    CalcFungEringenFDUnsymPK1Stress<2>(u, phi, MicroMat, P);
 
-    double free_energy = GetFDFungMicromorphicHelmholtzEnergy<2>(E, Eps, Gamma, MicroMat);
+    mfem::GridFunction S(&dg_space_2);
+    CalcFungEringenFDUnsymPK2Stress<2>(u, phi, MicroMat, S);
+
+    double free_energy = GetFDFungMicromorphicHelmholtzEnergy<2>(u, phi, MicroMat);
 
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    E.SaveVTK(file, "E", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     P.SaveVTK(file, "P", 0);
-    Eps.SaveVTK(file, "Eps", 0);
+    S.SaveVTK(file, "S", 0);
     file.close();
     
     if (output_csv)

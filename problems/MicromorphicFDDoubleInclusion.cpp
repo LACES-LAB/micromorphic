@@ -202,8 +202,8 @@ int main(int argc, char** argv)
     mfem::GridFunction Eps(&dg_space);
     CalcEringenFDRelativeStrain(u, phi, Eps);
 
-    mfem::GridFunction Sigma(&dg_space);
-    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, Sigma);
+    mfem::GridFunction sigma_(&dg_space);
+    CalcEringenFDUnsymCauchyStress(u, phi, MicroMat, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);
@@ -211,7 +211,8 @@ int main(int argc, char** argv)
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
-    Sigma.SaveVTK(file, "sigma", 0);
+    Eps.SaveVTK(file, "Eps", 0);
+    sigma_.SaveVTK(file, "sigma", 0);
     file.close();
     
     return 0;

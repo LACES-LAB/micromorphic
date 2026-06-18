@@ -145,27 +145,26 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_space_2);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction Eps(&dg_space_2);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
-
-    mfem::GridFunction Gamma(&dg_space_3);
-    CalcEringenFDDoubleStrain(u, phi, Gamma);
-
     mfem::GridFunction sigma_(&dg_space_2);
-    CalcEringenFDUnsymCauchyStress(u, E, Eps, MicroMat, sigma_);
+    CalcEringenFDUnsymCauchyStress(u, phi, MicroMat, sigma_);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcEringenFDUnsymPK1Stress(u, E, Eps, MicroMat, P);
+    CalcEringenFDUnsymPK1Stress(u, phi, MicroMat, P);
 
-    double free_energy = GetFDIsotropicMicromorphicHelmholtzEnergy(E, Eps, Gamma, MicroMat);
+    mfem::GridFunction S(&dg_space_2);
+    CalcEringenFDUnsymPK2Stress(u, phi, MicroMat, S);
+
+    double free_energy = GetFDIsotropicMicromorphicHelmholtzEnergy(u, phi, MicroMat);
 
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    E.SaveVTK(file, "E", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     P.SaveVTK(file, "P", 0);
+    S.SaveVTK(file, "S", 0);
     file.close();
 
     if (output_csv)

@@ -166,15 +166,23 @@ int main(int argc, char** argv)
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
+    mfem::GridFunction E(&dg_space);
+    CalcGreenLagrangeStrain(u, E);
+
     mfem::GridFunction Eps(&dg_space);
     CalcEringenFDRelativeStrain(u, phi, Eps);
+
+    mfem::GridFunction sigma_(&dg_space);
+    CalcFungEringenFDUnsymCauchyStress<2>(u, phi, MicroMat, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    E.SaveVTK(file, "E", 0);
     Eps.SaveVTK(file, "Eps", 0);
+    sigma_.SaveVTK(file, "sigma", 0);
     file.close();
     
     return 0;
