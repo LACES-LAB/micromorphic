@@ -30,10 +30,10 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         bool ess_tdofs_set_ = false;
         
         // Apply an essential boundary condition defined at a point 
-        // Returns the VDof of the applied boundary essential boundary condition
-        const int ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
-                                                        mfem::BlockVector& x, 
-                                                        const double factor = 1.) const;
+        // Returns the vdof(s) of the applied boundary essential boundary condition
+        const mfem::Array<int> ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
+                                                                    mfem::BlockVector& x, 
+                                                                    const double factor = 1.) const;
 
     public:
         

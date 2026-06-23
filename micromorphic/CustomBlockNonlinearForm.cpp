@@ -13,17 +13,19 @@ CBNF::CustomBlockNonlinearForm(mfem::Array<mfem::FiniteElementSpace*> &fespaces)
     SetSpaces(fespaces);
 }
 
-const int CBNF::ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, mfem::BlockVector& x, 
-                                                        const double factor) const 
+const mfem::Array<int> CBNF::ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, mfem::BlockVector& x, 
+                                                                    const double factor) const 
 {
     const int fes_idx = bc.GetFiniteElementSpace();
     const mfem::FiniteElementSpace* fespace = fes[fes_idx];
     const int dim = fespace->GetMesh()->SpaceDimension();
 
-    mfem::Array<int> vdofs;
+    mfem::Array<int> vdofs, point_vdofs;
     mfem::DenseMatrix coords;
-    int point_vdof;
     bool set = false;
+    int vdim, vdof;
+    if (fes_idx == 0) {vdim = dim;}
+    else if (fes_idx == 1) {vdim = dim*dim;}
 
     for(int el=0; el<fespace->GetNE(); el++)
     {
@@ -47,17 +49,31 @@ const int CBNF::ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCond
 
             if (count == dim)
             {
-                vdofs.SetSize(dim*dof);
+                vdofs.SetSize(vdim*dof);
                 fespace->GetElementVDofs(el, vdofs);
-                point_vdof = vdofs[i+dof*bc.GetComponent()];
-                x.GetBlock(fes_idx)[point_vdof] = factor*bc.GetValue();
+
+                if (bc.GetComponent() == -1)
+                {
+                    for (int k=0; k<vdim; k++)
+                    {
+                        vdof = vdofs[i+dof*k];
+                        point_vdofs.Append(vdof);
+                        x.GetBlock(fes_idx)[vdof] = factor*bc.GetValue();
+                    }
+                }
+                else
+                {
+                    vdof = vdofs[i+dof*bc.GetComponent()];
+                    point_vdofs.Append(vdof);
+                    x.GetBlock(fes_idx)[vdof] = factor*bc.GetValue();
+                }
                 set = true;
                 break;
             }
         }
         if (set) {break;}
     }
-    return point_vdof;
+    return std::move(point_vdofs);
 }
 
 mfem::Operator& CBNF::GetGradient(const mfem::Vector &x) const
@@ -201,11 +217,10 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
 
     const int dim = fes[0]->GetMesh()->SpaceDimension();
     const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
-    mfem::Array<int> bdr_attrs(n_attrs);
-    mfem::Array<int> temp_vdofs;
+    mfem::Array<int> bdr_attrs(n_attrs), temp_vdofs, point_vdofs;
     mfem::GridFunction x_gf;
     mfem::VectorFunctionCoefficient* ess_bc_coeff;
-    int point_vdof, vdim;
+    int vdim;
 
     for (int i=0; i<fes.Size(); i++)
     {
@@ -247,8 +262,8 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
                     case BCType::Point:
 
                         // Set constant valued essential BC at a point
-                        point_vdof = ApplyPointEssentialBoundaryCondition((*ess_bcs_)[j], x, factor);
-                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(point_vdof);}
+                        point_vdofs = ApplyPointEssentialBoundaryCondition((*ess_bcs_)[j], x, factor);
+                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(point_vdofs);}
                         break;
 
                     default:

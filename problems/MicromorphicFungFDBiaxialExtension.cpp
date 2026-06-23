@@ -13,7 +13,7 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // Boundary condition values
-    double u_x = 0., u_y = 0., phi_xx = 0., phi_yy = 0.;
+    double T_mag = 1e6, phi_xx = 0., phi_yy = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -47,8 +47,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&u_x, "-u_x", "--u_x", "Right Edge Displacement");
-    args.AddOption(&u_y, "-u_y", "--u_y", "Top Edge Displacement");
+    args.AddOption(&T_mag, "-T", "--T", "Traction Magnitude");
     args.AddOption(&phi_xx, "-phi_xx", "--phi_xx", "xx Micro Displacement Gradient Component");
     args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "yy Micro Displacement Gradient Component");
     args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
@@ -121,12 +120,12 @@ int main(int argc, char** argv)
                                 tau1_coeff, tau2_coeff, tau3_coeff, tau4_coeff, tau5_coeff, 
                                 tau6_coeff, tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, 
                                 tau11_coeff);
-
+      
+    double L = 0.025;
     std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_x, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, u_y, 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0., 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({0., 0.}), 0, 0.));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({0., L}), 0, 0., 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({L, 0.}), 0, 0., 1));
 
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_xx, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 1));
@@ -148,9 +147,17 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_yy, 3));
 
+    std::vector<TractionBoundaryCondition> tr_bcs;
+    tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, -T_mag, 1));
+    tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, T_mag, 0));
+    tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, T_mag, 1));
+    tr_bcs.emplace_back(TractionBoundaryCondition(4, 0, -T_mag, 0));
+    
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
-    B.SetEssentialBoundaryConditions(ess_bcs, b, x);
+    B.AddBoundaryIntegrator(new FDMicromorphicPK1TractionIntegrator());
+    B.SetEssentialBoundaryConditions(ess_bcs, b, x); // This will break if origin bc not separated
+    B.SetTractionBoundaryConditions(tr_bcs);
     
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
@@ -201,14 +208,14 @@ int main(int argc, char** argv)
         if (std::filesystem::exists(DOF_file_name)) 
         {
             std::ofstream DOF_file(DOF_file_name, std::ios::app);
-            DOF_file << u_x << ", " << u_y << ", " << x.Size() << "\n";
+            DOF_file << T_mag << ", " << x.Size() << "\n";
             DOF_file.close();
         } 
         else 
         {
             std::ofstream DOF_file(DOF_file_name);
             DOF_file << "# DOF counts\n";
-            DOF_file << u_x << ", " << u_y << ", " << x.Size() << "\n";
+            DOF_file << T_mag << ", " << x.Size() << "\n";
             DOF_file.close();
         }
 
@@ -216,14 +223,14 @@ int main(int argc, char** argv)
         if (std::filesystem::exists(solve_time_file_name)) 
         {
             std::ofstream solve_time_file(solve_time_file_name, std::ios::app);
-            solve_time_file << u_x << ", " << u_y << ", " << elapsed.count() << "\n";
+            solve_time_file << T_mag << ", " << elapsed.count() << "\n";
             solve_time_file.close();
         } 
         else 
         {
             std::ofstream solve_time_file(solve_time_file_name);
             solve_time_file << "# Solve times for each strain\n";
-            solve_time_file << u_x << ", " << u_y << ", " << elapsed.count() << "\n";
+            solve_time_file << T_mag << ", " << elapsed.count() << "\n";
             solve_time_file.close();
         }
     
@@ -231,14 +238,14 @@ int main(int argc, char** argv)
         if (std::filesystem::exists(free_energy_file_name))
         {
             std::ofstream free_energy_file(free_energy_file_name, std::ios::app);
-            free_energy_file << u_x << ", " << u_y << ", " << free_energy << "\n";
+            free_energy_file << T_mag << ", " << free_energy << "\n";
             free_energy_file.close();
         } 
         else 
         {
             std::ofstream free_energy_file(free_energy_file_name);
             free_energy_file << "# Total Helmholtz free energy for each strain\n";
-            free_energy_file << u_x << ", " << u_y << ", " << free_energy << "\n";
+            free_energy_file << T_mag << ", " << free_energy << "\n";
             free_energy_file.close();
         }
     }
