@@ -1,24 +1,34 @@
 import subprocess
 import AuxiliaryFunctions as af
+from meshes.SunSacksMeshes import SquareMeshFile, L
 
-MeshFile = af.MeshDir + "Square_8.msh"
 ResultDir = af.ResultDir + "BiaxialExtension/"
 
-a, A1, A2, A3, A4, A5, A6 = af.GetSunSacksProperties()
-A5 = 0.
-A6 = 0.
+a = 4.80e3
+A1 = 64.99
+A2 = 43.55
+A3 = 1.67
+A4 = 2.47
+A5 = -5.25
+A6 = 2.46
+
 kappa = a*(A1+A2+A4/2.)/6.
-sigma = 0.3*kappa
-ls = 0.01
+ls = 0.002
 tau7 = kappa*ls**2
 
-E11 = [0.01*i for i in range(1,21)]
-E22 = [((strain + 0.04)/1.79) for strain in E11]
+T = [50e3*i for i in range(1,21)]
+increments = [int(10*i) for i in range(1,len(T)+1)]
+
+E11 = [(1./1.71)*i for i in range(1,len(T)+1)] 
+E22 = [(1.71*strain - 0.04) for strain in E11]
+
+u_x = [L*strain for strain in E11]
+u_y = [L*strain for strain in E22]
 
 def main():
  
     CommandLineInput = [str(af.BinaryDir + "MFFDBE")]
-    CommandLineInput.extend(["--MeshFile", MeshFile])
+    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(a)])
     CommandLineInput.extend(["-A1", str(A1)])
@@ -43,10 +53,10 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-u_x", " "])
-    CommandLineInput.extend(["-u_y", " "])
+    CommandLineInput.extend(["-T", " "])
     CommandLineInput.extend(["-phi_xx", " "])
     CommandLineInput.extend(["-phi_yy", " "])
+    CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "Fung_DOF.csv")
@@ -54,12 +64,12 @@ def main():
     af.RemoveFile(ResultDir + "Fung_free_energy.csv")
 
     processes = []
-    for i in range(0,len(E11)):
+    for i in range(0,len(T)):
         CommandLineInput[4] = str(ResultDir + "Fung_FD_micromorphic_result_" + str(i) + ".vtk")
-        CommandLineInput[52] = str(E11[i])
-        CommandLineInput[54] = str(E22[i])
-        CommandLineInput[56] = str(-E11[i]/(E11[i]+1.))
-        CommandLineInput[58] = str(-E22[i]/(E22[i]+1.))
+        CommandLineInput[52] = str(T[i])
+        CommandLineInput[54] = str(-u_x[i]/(u_x[i]+1.))
+        CommandLineInput[56] = str(-u_y[i]/(u_y[i]+1.))
+        CommandLineInput[58] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

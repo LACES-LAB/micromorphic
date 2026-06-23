@@ -1,11 +1,12 @@
 import subprocess
-from problems.MicromorphicFungFDBiaxialExtension import MeshFile, ResultDir, kappa, tau7, E11, E22
+from problems.MicromorphicFungFDBiaxialExtension import ResultDir, kappa, tau7, T, u_y, increments
+from meshes.SunSacksMeshes import SquareMeshFile
 import AuxiliaryFunctions as af
 
 def main():
 
     CommandLineInput = [str(af.BinaryDir + "MFDBE")]
-    CommandLineInput.extend(["--MeshFile", MeshFile])
+    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
@@ -25,10 +26,10 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-u_x", " "])
-    CommandLineInput.extend(["-u_y", " "])
+    CommandLineInput.extend(["-T", " "])
     CommandLineInput.extend(["-phi_xx", " "])
     CommandLineInput.extend(["-phi_yy", " "])
+    CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "isotropic_DOF.csv")
@@ -36,12 +37,12 @@ def main():
     af.RemoveFile(ResultDir + "isotropic_free_energy.csv")
 
     processes = []
-    for i in range(0, len(E11)):
+    for i in range(0, len(T)):
         CommandLineInput[4] = str(ResultDir + "FD_micromorphic_result_" + str(i) + ".vtk")
-        CommandLineInput[42] = str(E11[i])
-        CommandLineInput[44] = str(E22[i])
-        CommandLineInput[46] = str(-E11[i]/(E11[i]+1.))
-        CommandLineInput[48] = str(-E22[i]/(E22[i]+1.))
+        CommandLineInput[42] = str(T[i])
+        CommandLineInput[44] = str(-u_y[i]/(u_y[i]+1.))
+        CommandLineInput[46] = str(-u_y[i]/(u_y[i]+1.))
+        CommandLineInput[48] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

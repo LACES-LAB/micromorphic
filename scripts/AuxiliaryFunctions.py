@@ -5,7 +5,7 @@ import vtk.util.numpy_support as vns # type: ignore
 from pathlib import Path
 
 # Global tolerance
-tol = 1e-12
+tol = 1e-8
 
 # Directories
 PlotDir = str(Path.cwd()) + "/../results/Plots/"
@@ -178,7 +178,7 @@ def GetCSVFile(filename):
     return file
 
 
-def GetSquareEdgeBoundaryIntegral(nodes, field, bdr_attr, xbounds=[0.,1.], ybounds=[0.,1.]):
+def GetEdgeBoundaryIntegral(nodes, field, bdr_attr, xbounds=[0.,1.], ybounds=[0.,1.]):
     """
     Get the traction acting on face defined by bdr_attr.
     bdr_attr = 1 = bottom face
@@ -191,25 +191,25 @@ def GetSquareEdgeBoundaryIntegral(nodes, field, bdr_attr, xbounds=[0.,1.], yboun
     
     if bdr_attr == 1:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,1] - ybounds[0]) < 1e-8:
+            if abs(nodes[i,1] - ybounds[0]) < tol:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr_attr == 2:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,0] - xbounds[1]) < 1e-8:
+            if abs(nodes[i,0] - xbounds[1]) < tol:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr_attr == 3:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,1] - ybounds[1]) < 1e-8:
+            if abs(nodes[i,1] - ybounds[1]) < tol:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
 
     elif bdr_attr == 4:
         for i in range(0,nodes.shape[0]):
-            if abs(nodes[i,0] - xbounds[0]) < 1e-8:
+            if abs(nodes[i,0] - xbounds[0]) < tol:
                 field_value_sum += abs(field[i]) 
                 node_count += 1
     
@@ -360,20 +360,112 @@ def CheckExistence(filename):
     return Path(filename).is_file()
 
 
-def AppendTraction(filename, stress_name, bdr_attr, traction_list):
+def AppendTraction(filename, stress_name, bdr_attr, traction_list, L=1.):
     """ Get and append the traction on a boundary attribute to traction_list. """
     nodes = GetVTKArray(filename, "nodes")
     stress = GetVTKArray(filename, stress_name)
-    traction_list.append(GetSquareEdgeBoundaryIntegral(nodes, stress, bdr_attr))
+    avg_traction = GetEdgeBoundaryIntegral(nodes, stress, bdr_attr, xbounds=[0.,L], ybounds=[0.,L])
+    traction_list.append(avg_traction)
     return None
 
-def GetSunSacksProperties():
+
+def GetSunSacksProperties(set=1):
     """ Get the best-fit properties used in Sun and Sacks paper. """
-    a = 5.12e3
-    A1 = 60.12
-    A2 = 86.34
-    A3 = 2.00
-    A4 = 203.16
-    A5 = 43.05
-    A6 = 42.14
+    if set == 1: # No bounds
+        a = 4.25
+        A1 = 56.55
+        A2 = 86.27
+        A3 = -16.76
+        A4 = -76.08
+        A5 = -9.07
+        A6 = -22.29
+        print("Warning: this set of Sun/Sacks properties will not converge.")
+    elif set == 2: # Bounds and low condition number
+        a = 5.12e3
+        A1 = 60.12
+        A2 = 86.34
+        A3 = 2.00
+        A4 = 203.16
+        A5 = 43.05
+        A6 = 42.14
+    elif set == 3: # Bounds and high condition number
+        a = 4.16e3
+        A1 = 60.09
+        A2 = 90.58
+        A3 = -13.76
+        A4 = 2.10
+        A5 = 6.57 
+        A6 = -5.97
     return a, A1, A2, A3, A4, A5, A6
+
+
+def RotateSunSacksFungCoefficients(A1, A2, A3, A4, A5, A6, theta=-np.pi/4):
+    """ Rotate the Sun Sacks Fung material coefficients by angle theta. """
+
+    dim = 2
+    A = np.zeros((dim, dim, dim, dim))
+
+    A[0, 0, 0, 0] = A1
+    A[1, 1, 1, 1] = A2
+
+    A[0, 0, 1, 1] = A3
+    A[1, 1, 0, 0] = A3
+
+    for i, j, k, l in [
+        (0, 1, 0, 1),
+        (1, 0, 0, 1),
+        (0, 1, 1, 0),
+        (1, 0, 1, 0),
+    ]:
+        A[i, j, k, l] = A4 / 4.
+
+    for i, j, k, l in [
+        (0, 0, 0, 1),
+        (0, 0, 1, 0),
+        (0, 1, 0, 0),
+        (1, 0, 0, 0),
+    ]:
+        A[i, j, k, l] = A5 / 2.
+
+    for i, j, k, l in [
+        (1, 1, 0, 1),
+        (1, 1, 1, 0),
+        (0, 1, 1, 1),
+        (1, 0, 1, 1),
+    ]:
+        A[i, j, k, l] = A6 / 2.
+
+    c = np.cos(theta)
+    s = np.sin(theta)
+    Q = np.array([
+        [c, -s],
+        [s,  c]
+    ])
+
+    Arot = np.einsum('ip,jq,kr,ls,pqrs->ijkl', Q, Q, Q, Q, A)
+
+    A1r = Arot[0, 0, 0, 0]
+    A2r = Arot[1, 1, 1, 1]
+    A3r = Arot[0, 0, 1, 1]
+    A4r = 4. * Arot[0, 1, 0, 1]
+    A5r = 2. * Arot[0, 0, 0, 1]
+    A6r = 2. * Arot[1, 1, 0, 1]
+
+    return A1r, A2r, A3r, A4r, A5r, A6r
+
+
+def GetAverageFieldValue(filename, field_name, xbounds=[0.01, 0.015], ybounds=[0.01, 0.015]):
+    """ Gets the average field value in the center of the domain bounded by xbounds and ybounds. """
+    node_count = 0
+    field_sum = 0.
+
+    nodes = GetVTKArray(filename, "nodes")
+    field = GetVTKArray(filename, field_name)
+    
+    for i in range(0,nodes.shape[0]):
+        if (nodes[i,1] > ybounds[0]) and (nodes[i,1] < ybounds[1])  \
+            and (nodes[i,0] > xbounds[0]) and (nodes[i,0] < xbounds[1]):
+            field_sum += abs(field[i]) 
+            node_count += 1
+
+    return field_sum / node_count

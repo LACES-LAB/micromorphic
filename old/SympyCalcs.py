@@ -36,7 +36,7 @@ print("\nUniaxial extension phi BC\n")
 u_x, nu = sp.symbols("u_x, nu")
 
 Gradu = sp.Matrix([[u_x, 0],[0, -nu*u_x]])
-phi_bc = - (Gradu + sp.Identity(dim)).inv() * Gradu.T
+phi_bc = - (Gradu.T + sp.Identity(dim)).inv() * Gradu.T
 
 for i in range(0,dim):
     for j in range(0,dim):
