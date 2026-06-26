@@ -1,29 +1,40 @@
 import subprocess
 import AuxiliaryFunctions as af
 from meshes.SunSacksMeshes import SquareMeshFile, L
+from math import sqrt
 
 ResultDir = af.ResultDir + "BiaxialExtension/"
 
-a = 4.80e3
-A1 = 64.99
-A2 = 43.55
-A3 = 1.67
-A4 = 2.47
-A5 = -5.25
-A6 = 2.46
+a = 2.82e3
+A1 = 133.93
+A2 = 84.59
+A3 = -31.10
+A4 = 136.93
+A5 = 18.88
+A6 = 31.44
 
-kappa = a*(A1+A2+A4/2.)/6.
-ls = 0.002
+kappa = a*(A1+A2+A4/2.)/6. # Equivalent to shear modulus
+ls = 0.004 # Artificially large length scale
 tau7 = kappa*ls**2
 
-T = [50e3*i for i in range(1,21)]
-increments = [int(10*i) for i in range(1,len(T)+1)]
+# Material properties for paper
+#print(f"kappa (kPa): {kappa/1e3:.2f}")
+#print(f"tau7 (kPa mm^2): {tau7*1e3:.2f}")
 
-E11 = [(1./1.71)*i for i in range(1,len(T)+1)] 
-E22 = [(1.71*strain - 0.04) for strain in E11]
+T = [12.5e3, 25e3] + [50e3*i for i in range(1,21)]
+increments = [3, 5] + [int(10*(i+1)) for i in range(0,len(T))]
 
-u_x = [L*strain for strain in E11]
-u_y = [L*strain for strain in E22]
+# Strain based on linear interpolation from max observed affine strains
+E11 = [0.0396, 0.0566, 0.0734, 0.089, 0.0977, 0.1035, 0.108, 0.1115, 0.1144, 0.1169, 0.1191, 
+       0.1211, 0.1228, 0.1244, 0.1258, 0.1271, 0.1283, 0.1294, 0.1305, 0.1315, 0.1324, 0.1333]
+E22 = [0.0578, 0.0824, 0.1063, 0.1286, 0.1409, 0.1492, 0.1554, 0.1604, 0.1646, 0.1681, 0.1712, 
+       0.1739, 0.1764, 0.1786, 0.1806, 0.1824, 0.1842, 0.1857, 0.1872, 0.1886, 0.1899, 0.1912]
+
+u_x = [L*(sqrt(2.*strain+1.)-1.) for strain in E11]
+u_y = [L*(sqrt(2.*strain+1.)-1.) for strain in E22]
+
+phi_xx = [-u/(L+u) for u in u_x]
+phi_yy = [-u/(L+u) for u in u_y]
 
 def main():
  
@@ -67,8 +78,8 @@ def main():
     for i in range(0,len(T)):
         CommandLineInput[4] = str(ResultDir + "Fung_FD_micromorphic_result_" + str(i) + ".vtk")
         CommandLineInput[52] = str(T[i])
-        CommandLineInput[54] = str(-u_x[i]/(u_x[i]+1.))
-        CommandLineInput[56] = str(-u_y[i]/(u_y[i]+1.))
+        CommandLineInput[54] = str(phi_xx[i])
+        CommandLineInput[56] = str(phi_yy[i])
         CommandLineInput[58] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)

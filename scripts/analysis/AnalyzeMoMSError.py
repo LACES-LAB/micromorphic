@@ -8,7 +8,7 @@ error = af.GetCSVFile("../results/MoMS/Fung_MoMS_error_convergence.csv")
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1:
-    plt.plot(h, error, color="firebrick", marker='d', linewidth=af.LineWidth, markersize=af.MarkerSize)
+    plt.plot(h, error, color="royalblue", marker='8', linewidth=af.LineWidth+1, markersize=af.MarkerSize+2)
     
     # Convergence slope triangle
     x_start = 1.15*h[2]
@@ -23,7 +23,7 @@ if fig1:
 
     plt.gca().invert_xaxis()
     plt.xscale("log")
-    plt.xticks(fontsize=af.FontSize)
+    plt.xticks([4e-2, 2e-2, 1e-2], [4e-2, 2e-2, 1e-2], fontsize=af.FontSize)
     plt.xlabel(r"Mesh Size, $h$ (m)", fontsize=af.FontSize)
     plt.yscale("log")
     plt.yticks(fontsize=af.FontSize)

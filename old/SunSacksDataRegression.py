@@ -1,8 +1,16 @@
 import numpy as np
 from scipy.optimize import least_squares
+import matplotlib.pyplot as plt
+from AuxiliaryFunctions import PlotDir
 
-data1 = np.loadtxt("../results/BiaxialExtension/SunSacksData1.csv", delimiter=",")
-data2 = np.loadtxt("../results/BiaxialExtension/SunSacksData2.csv", delimiter=",")
+data1 = np.loadtxt("../results/BiaxialExtension/S11.csv", delimiter=",")
+data2 = np.loadtxt("../results/BiaxialExtension/S22.csv", delimiter=",")
+data3 = np.loadtxt("../results/BiaxialExtension/S12.csv", delimiter=",")
+
+data1 = data1[data1[:, 0].argsort()]
+data2 = data2[data2[:, 0].argsort()]
+data3 = data3[data3[:, 0].argsort()[::-1]]
+data3[:,1] *= -1.
 
 def FungModel(X, p):
     E11, E22, E12 = X[0], X[1], X[2]
@@ -23,32 +31,25 @@ def FungModel(X, p):
 
 def Residuals(p):
 
-    E11_data = data1[:,0]
-    S11_data = data1[:,1]
-
-    E22_data = data2[:,0]
-    S22_data = data2[:,1]
-
-    E12_data = np.linspace(0., -0.065, 76)
-    S12_data = -np.logspace(1., 3.637, num=76, base=np.e) # based on simulation
+    E11_data, S11_data = data1[:,0], data1[:,1]
+    E22_data, S22_data = data2[:,0], data2[:,1]
+    E12_data, S12_data = data3[:,0], data3[:,1]
     
     pred = FungModel([E11_data, E22_data, E12_data], p)
 
-    scale11 = np.max(np.abs(S11_data))
-    scale22 = np.max(np.abs(S22_data))
-    scale12 = np.max(np.abs(S12_data))
+    w11, w22, w12 = 1., 1., 1.
 
-    r1 = (pred[0] - S11_data)/scale11
-    r2 = (pred[1] - S22_data)/scale22
-    r3 = (pred[2] - S12_data)/scale12
+    r1 = w11*(pred[0] - S11_data)
+    r2 = w22*(pred[1] - S22_data)
+    r3 = w12*(pred[2] - S12_data)
 
     return np.concatenate([r1, r2, r3])
 
 p0 = np.array([5., 50., 50., 0., 50., 0., 0.,])
 
-result = least_squares(Residuals, p0, method="trf",
-                       bounds=([3., 0., 0., -50., 0., -50, -50], 
-                               [7., 100., 100., 50., 100., 50., 50.]),
+result = least_squares(Residuals, p0, method="trf", loss="linear", jac="3-point",
+                        bounds=([0., 0., 0., -100., 0., -100, -100], 
+                                [10., 200., 200., 100., 200., 100., 100.]),
                         ftol=1e-12, xtol=1e-12, gtol=1e-12)
 
 print(f"a = {result.x[0]:.2f}")
@@ -58,3 +59,27 @@ print(f"A3 = {result.x[3]:.2f}")
 print(f"A4 = {result.x[4]:.2f}")
 print(f"A5 = {result.x[5]:.2f}")
 print(f"A6 = {result.x[6]:.2f}")
+
+N_vals = 50
+E11_vals = np.linspace(data1[:,0].min(), data1[:,0].max(), N_vals)
+E22_vals = np.linspace(data2[:,0].min(), data2[:,0].max(), N_vals)
+E12_vals = np.linspace(data3[:,0].max(), data3[:,0].min(), N_vals) # starts from 0 and is negative
+
+E_vals = [E11_vals, E22_vals, E12_vals]
+S_vals = FungModel(E_vals, result.x)
+
+fig1 = plt.figure(figsize=[8,6])
+if fig1:
+    plt.scatter(data1[:,0], data1[:,1], color="darkorange", label=r"$S_{11}$ data")
+    plt.scatter(data2[:,0], data2[:,1], color="navy", label=r"$S_{22}$ data")
+    plt.plot(E11_vals, S_vals[0], color="darkorange", label=r"$S_{11}$ best-fit")
+    plt.plot(E22_vals, S_vals[1], color="navy", label=r"$S_{22}$ best-fit")
+
+    plt.legend(fontsize=14)
+    plt.xlabel("Green-Lagrange Strain", fontsize=14)
+    plt.xticks(fontsize=14)
+    plt.ylabel("PK2 Stress", fontsize=14)
+    plt.yticks(fontsize=14)
+    plt.tight_layout(pad=0.8)
+    plt.savefig(str(PlotDir + "FitComparison.png"), dpi=300)
+    plt.close(fig1)

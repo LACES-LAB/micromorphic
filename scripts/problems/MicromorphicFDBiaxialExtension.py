@@ -1,7 +1,14 @@
 import subprocess
-from problems.MicromorphicFungFDBiaxialExtension import ResultDir, kappa, tau7, T, u_y, increments
-from meshes.SunSacksMeshes import SquareMeshFile
+from problems.MicromorphicFungFDBiaxialExtension import ResultDir, kappa, tau7, T
+from meshes.SunSacksMeshes import SquareMeshFile, L
 import AuxiliaryFunctions as af
+from math import sqrt
+
+# Strain based on linear interpolation from max observed strains
+E = [1.75*(T[i]/T[-1]) for i in range(0,len(T))] 
+u = [L*(sqrt(2.*strain+1.)-1.) for strain in E]
+phi = [-displacement/(L+displacement) for displacement in u]
+increments = [1, 2] + [int(5*(i+1)) for i in range(0,len(T))]
 
 def main():
 
@@ -27,8 +34,7 @@ def main():
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-T", " "])
-    CommandLineInput.extend(["-phi_xx", " "])
-    CommandLineInput.extend(["-phi_yy", " "])
+    CommandLineInput.extend(["-phi", " "])
     CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
@@ -40,9 +46,8 @@ def main():
     for i in range(0, len(T)):
         CommandLineInput[4] = str(ResultDir + "FD_micromorphic_result_" + str(i) + ".vtk")
         CommandLineInput[42] = str(T[i])
-        CommandLineInput[44] = str(-u_y[i]/(u_y[i]+1.))
-        CommandLineInput[46] = str(-u_y[i]/(u_y[i]+1.))
-        CommandLineInput[48] = str(increments[i])
+        CommandLineInput[44] = str(phi[i])
+        CommandLineInput[46] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

@@ -31,10 +31,10 @@ def main():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-T", str(ni.T[0]/2.)])
-    CommandLineInput.extend(["-phi_xx", str(-ni.u_x[0]/(ni.u_x[0]+1.))])
-    CommandLineInput.extend(["-phi_yy", str(-ni.u_y[0]/(ni.u_y[0]+1.))])
-    CommandLineInput.extend(["-i", str(ni.increments[1])])
+    CommandLineInput.extend(["-T", str(ni.T[1])])
+    CommandLineInput.extend(["-phi_xx", str(-ni.u_x[1]/(ni.u_x[1]+1.))])
+    CommandLineInput.extend(["-phi_yy", str(-ni.u_y[1]/(ni.u_y[1]+1.))])
+    CommandLineInput.extend(["-i", str(ni.increments[2])])
 
     _ = subprocess.run(CommandLineInput)
 

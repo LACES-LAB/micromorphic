@@ -12,7 +12,7 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // Boundary condition values
-    double T_mag = 1e6, phi_xx = 0., phi_yy = 0.;
+    double T_mag = 1e6, phi_mag;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -42,8 +42,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&T_mag, "-T", "--T", "Traction Magnitude");
-    args.AddOption(&phi_xx, "-phi_xx", "--phi_xx", "xx Micro Displacement Gradient Component");
-    args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "yy Micro Displacement Gradient Component");
+    args.AddOption(&phi_mag, "-phi", "--phi", "xx and yy Micro Displacement Gradient components");
     args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
     args.AddOption(&output_csv, "-o", "--output_csv", "Output the CSV Data Files");
     args.Parse();
@@ -115,25 +114,25 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({0., L}), 0, 0., 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({L, 0.}), 0, 0., 1));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_mag, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_mag, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_mag, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_xx, 0));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_mag, 0));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
     ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_yy, 3));
+    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_mag, 3));
 
     std::vector<TractionBoundaryCondition> tr_bcs;
     tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, -T_mag, 1));
