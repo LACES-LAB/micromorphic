@@ -2,9 +2,9 @@ import AuxiliaryFunctions as af
 import matplotlib.pyplot as plt
 from numpy import log
 
-NE = af.GetCSVFile("../results/MoMS/Fung_MoMS_NE.csv")
+NE = af.GetCSVFile(af.ResultDir + "MoMS/Fung_MoMS_NE.csv")
 h = [1./ne for ne in NE]
-error = af.GetCSVFile("../results/MoMS/Fung_MoMS_error_convergence.csv")
+error = af.GetCSVFile(af.ResultDir + "MoMS/Fung_MoMS_error_convergence.csv")
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1:

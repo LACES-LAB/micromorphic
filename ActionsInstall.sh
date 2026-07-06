@@ -67,6 +67,6 @@ cmake -S "$dir"/micromorphic/ -B "$dir"/micromorphic/build/ \
     -DCMAKE_CXX_COMPILER=`which g++` \
     -DMFEM_ROOT="$dir"/mfem-4.8/build/install/ \
     -DCatch2_ROOT="$dir"/Catch2-3.13.0/build/install/ \
-    -DTEST_MICROMORPHIC=ON \
-    -DBUILD_ELASTIC=OFF
+    -DTEST_MODE=ON \
+    -DBUILD_AFFINE=ON
 cmake --build "$dir"/micromorphic/build/ -j 8

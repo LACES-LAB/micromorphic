@@ -150,8 +150,6 @@ def Create3DTensorFrom2DComponents(filename, var, zz=False, nu=None):
     writer.SetFileName(filename)
     writer.SetInputData(data)
     writer.Write()
-    
-    return None
 
 
 def GetVTKArray(filename, array):
@@ -338,21 +336,17 @@ def ComputeFieldDifference(file1, file2, output_file, field_names, association="
     writer.SetInputData(output_grid)
     writer.Write()
 
-    return None
-
 
 def ProcessBarrier(processes):
     """ Forces all active processes to return before proceding. """
     for process in processes:
         returncode = process.wait()
         assert int(returncode) == 0, "\033[31mProcess Failed\033[0m"
-    return None
 
 
 def RemoveFile(filename):
     """ Removes the file described by filename if it exists. """
     Path(filename).unlink(missing_ok=True)
-    return None
 
 
 def CheckExistence(filename):
@@ -366,37 +360,6 @@ def AppendTraction(filename, stress_name, bdr_attr, traction_list, L=1.):
     stress = GetVTKArray(filename, stress_name)
     avg_traction = GetEdgeBoundaryIntegral(nodes, stress, bdr_attr, xbounds=[0.,L], ybounds=[0.,L])
     traction_list.append(avg_traction)
-    return None
-
-
-def GetSunSacksProperties(set=1):
-    """ Get the best-fit properties used in Sun and Sacks paper. """
-    if set == 1: # No bounds
-        a = 4.25
-        A1 = 56.55
-        A2 = 86.27
-        A3 = -16.76
-        A4 = -76.08
-        A5 = -9.07
-        A6 = -22.29
-        print("Warning: this set of Sun/Sacks properties will not converge.")
-    elif set == 2: # Bounds and low condition number
-        a = 5.12e3
-        A1 = 60.12
-        A2 = 86.34
-        A3 = 2.00
-        A4 = 203.16
-        A5 = 43.05
-        A6 = 42.14
-    elif set == 3: # Bounds and high condition number
-        a = 4.16e3
-        A1 = 60.09
-        A2 = 90.58
-        A3 = -13.76
-        A4 = 2.10
-        A5 = 6.57 
-        A6 = -5.97
-    return a, A1, A2, A3, A4, A5, A6
 
 
 def RotateSunSacksFungCoefficients(A1, A2, A3, A4, A5, A6, theta=-np.pi/4):

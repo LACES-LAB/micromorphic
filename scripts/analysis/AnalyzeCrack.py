@@ -1,26 +1,21 @@
 import AuxiliaryFunctions as af
 import matplotlib.pyplot as plt
-from mesh.CrackMesh import CrackTipMeshSize
-import problems.ElasticCrack as ec
-import problems.MicromorphicCrack as mc
+from meshes.CrackMesh import CrackTipMeshSize
+from problems.Crack import ResultDir, E
 
-# Run the elastic and micromorphic crack problem
-ec.main()
-mc.main()
-
-# These arrays contain the maximum yy stress component at the crack tip
+# Maximum yy stress component at the crack tip
 ElasticStress, MicromorphicStress = [], []
 
 for i in range(0, len(CrackTipMeshSize)):
-    ElasticFilename = ec.ResultDir + "elastic_result_" + str(i) + ".vtk"
-    ElasticStress.append(max(af.GetVTKArray(ElasticFilename, "sigma")[:,4])/mc.E)
-    MicromorphicFilename = mc.ResultDir + "micromorphic_result_" + str(i) + ".vtk"
-    MicromorphicStress.append(max(af.GetVTKArray(MicromorphicFilename, "sigma")[:,4])/mc.E)
+    ElasticFilename = ResultDir + "affine_isotropic_result_" + str(i) + ".vtk"
+    ElasticStress.append(max(af.GetVTKArray(ElasticFilename, "sigma3"))/E)
+    MicromorphicFilename = ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk"
+    MicromorphicStress.append(max(af.GetVTKArray(MicromorphicFilename, "sigma3"))/E)
 
 fig1 = plt.figure()
 if fig1:
     plt.plot(CrackTipMeshSize, ElasticStress, color="royalblue", marker="^", 
-                markersize=af.MarkerSize, linewidth=af.LineWidth, label="Elastic")
+                markersize=af.MarkerSize, linewidth=af.LineWidth, label="Affine")
     plt.plot(CrackTipMeshSize, MicromorphicStress, color="mediumpurple", marker="s", 
                 markersize=af.MarkerSize, linewidth=af.LineWidth,label="Micromorphic")
     plt.legend(fontsize=af.FontSize)

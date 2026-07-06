@@ -5,6 +5,6 @@ cmake -B build -S . \
     -DCMAKE_CUDA_ARCHITECHTURES=89 \
     -DMFEM_ROOT="../MFEM/mfem-4.8/build/install/" \
     -DCatch2_ROOT="../Catch2/Catch2-3.10.0/build/install/" \
-    -DTEST_MICROMORPHIC=OFF \
-    -DBUILD_ELASTIC=OFF
+    -DTEST_MODE=OFF \
+    -DBUILD_AFFINE=ON
 cmake --build build/ -j 8
