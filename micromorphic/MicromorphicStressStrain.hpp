@@ -6,7 +6,7 @@
 #include <cmath>
 #include <algorithm>
 
-// Compute the element-wise displacment gradient grad
+// Compute the element-wise displacement gradient
 void CalcDispGrad(const mfem::GridFunction& u, mfem::GridFunction& disp_grad);
 
 // Compute the element-wise linearized strain
@@ -15,11 +15,7 @@ void CalcStrain(const mfem::GridFunction& u, mfem::GridFunction& eps);
 // Compute the element-wise Green-Lagrange strain
 void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E);
 
-// Compute the element-wise isotropic Cauchy Stress
-void CalcCauchyStress(const mfem::GridFunction& eps, mfem::Coefficient& mu,
-                        mfem::Coefficient& lambda, mfem::GridFunction& sigma);
-
-// Compute the element-wise Von-Mises equivalent stress
+// Compute the element-wise Von Mises equivalent stress
 void CalcVonMisesStress(mfem::GridFunction& sigma, mfem::GridFunction& VMStress);
 
 // Compute the element-wise relative strain for Mindlin's linear formulation
@@ -112,7 +108,7 @@ void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunc
                                 const IsotropicMicromorphicMaterial& MicroMat,
                                 mfem::GridFunction& m);
 
-// Returns the total Helmholtz free energy over the domain for the isotropic finite deformation formulation
+// Get the total Helmholtz free energy for the isotropic finite deformation formulation
 double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
                                                     const IsotropicMicromorphicMaterial &MicroMat);
 
@@ -152,7 +148,7 @@ void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::G
                                         const FungMicromorphicMaterial& MicroMat, 
                                         mfem::GridFunction& s);
 
-// Returns the total Helmholtz free energy over the domain for the Fung micromorphic FD formulation
+// Get the total Helmholtz free energy for the Fung micromorphic FD formulation
 template<int dim>
 double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi,
                                             const FungMicromorphicMaterial& MicroMat);

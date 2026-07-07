@@ -163,55 +163,6 @@ void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E)
     }
 }
 
-void CalcCauchyStress(const mfem::GridFunction& eps, mfem::Coefficient& mu, mfem::Coefficient& lambda, 
-                       mfem::GridFunction& sigma)
-{
-    int NE = eps.FESpace()->GetNE();
-    int dim = eps.FESpace()->GetMesh()->SpaceDimension();
-
-    // Check that eps and sigma are defined on the same mesh.
-    MFEM_VERIFY(NE == sigma.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
-    MFEM_VERIFY(dim == sigma.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
-
-    int idx_ij, idx_kk;
-    double mu_ip, lambda_ip;
-
-    sigma = 0.;
-    for (int el=0; el<NE; el++)
-    {
-        const mfem::FiniteElement *FE = eps.FESpace()->GetFE(el);
-        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
-        mfem::ElementTransformation *Tr = eps.FESpace()->GetElementTransformation(el);
-
-        // Sum over the integration points (allows material properties to vary)
-        for (int ip=0; ip<int_rule->GetNPoints(); ip++)
-        {
-            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
-            Tr->SetIntPoint(&int_point);
-
-            mu_ip = mu.Eval(*Tr, int_point);
-            lambda_ip = lambda.Eval(*Tr, int_point);
-
-            for (int i=0; i<dim; i++)
-            {
-                for (int j=0; j<dim; j++)
-                {
-                    idx_ij = NE*(dim*i+j) + el;
-                    sigma[idx_ij] += 2. * mu_ip * eps[idx_ij] * int_point.weight;
-                    if (i == j)
-                    {
-                        for (int k=0; k<dim; k++)
-                        {
-                            idx_kk = NE*(dim*k+k) + el;
-                            sigma[idx_ij] += lambda_ip * eps[idx_kk] * int_point.weight;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 void CalcVonMisesStress(mfem::GridFunction& sigma, mfem::GridFunction& VMStress)
 {       
     int NE = sigma.FESpace()->GetNE();

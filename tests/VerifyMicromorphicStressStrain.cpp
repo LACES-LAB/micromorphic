@@ -10,7 +10,7 @@
 #define _USE_MATH_DEFINES
 #include <cmath>
 
-TEST_CASE("Displacement Gradient")
+TEST_CASE("Displacement Gradient (micromorphic)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -47,7 +47,7 @@ TEST_CASE("Displacement Gradient")
     REQUIRE_THAT(disp_grad[3], Catch::Matchers::WithinAbs((cos_theta-1.), 1e-12));
 }
 
-TEST_CASE("Linear Strain")
+TEST_CASE("Linear Strain (micromorphic)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -86,7 +86,7 @@ TEST_CASE("Linear Strain")
     REQUIRE_THAT(eps[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Green-Lagrange Strain")
+TEST_CASE("Green-Lagrange Strain (micromorphic)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -125,37 +125,7 @@ TEST_CASE("Green-Lagrange Strain")
     REQUIRE_THAT(E[3], Catch::Matchers::WithinAbs(std::pow(gamma, 2)/2., 1e-12));
 }
 
-TEST_CASE("Cauchy Stress")
-{
-    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
-    int dim = mesh.SpaceDimension();
-
-    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
-
-    double mu_c = mu.constant;
-    double lambda_c = lambda.constant;
-
-    double delta = 0.01;
-    double gamma = 0.02;
-
-    mfem::GridFunction eps(&dg_space);
-    eps[0] = delta;
-    eps[1] = gamma/2.; 
-    eps[2] = gamma/2.;
-    eps[3] = 0.;
-
-    mfem::GridFunction sigma(&dg_space);
-    CalcCauchyStress(eps, mu, lambda, sigma);
-
-    REQUIRE_THAT(sigma[0], Catch::Matchers::WithinAbs(((2.*mu_c+lambda_c)*delta), 1e-12)); 
-    REQUIRE_THAT(sigma[1], Catch::Matchers::WithinAbs((mu_c*gamma), 1e-12)); 
-    REQUIRE_THAT(sigma[2], Catch::Matchers::WithinAbs((mu_c*gamma), 1e-12)); 
-    REQUIRE_THAT(sigma[3], Catch::Matchers::WithinAbs((lambda_c*delta), 1e-12));
-}
-
-TEST_CASE("Von-Mises Stress")
+TEST_CASE("Von Mises Equivalent Stress (micromorphic)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -170,8 +140,6 @@ TEST_CASE("Von-Mises Stress")
     sigma[1] = 4e4;
     sigma[2] = 4e4;
     sigma[3] = 8e4;
-
-    // NEED TO REPLACE THE STRESS COMPONENTS
 
     mfem::GridFunction VMStress(&dg_scalar_space);
     CalcVonMisesStress(sigma, VMStress);
