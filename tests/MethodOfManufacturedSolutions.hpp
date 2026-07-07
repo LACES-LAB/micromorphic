@@ -49,9 +49,18 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMateri
 void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& b);
 
 // Compute the BLM residual in the undeformed configuration for the 2-D manufactured solution
-void ManufactureFDBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
+void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                        MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual);
 
 // Compute the BAM residual in the undeformed configuration for the 2-D manufactured solution
-void ManufactureFDBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
+void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                        MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual);
+
+// Compute the 2-D BLM residual for the affine hyper elastic model
+void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, mfem::Coefficient& mu, 
+                                    mfem::Coefficient& lambda, mfem::Vector& BLM_residual);
+
+// Compute the 2-D BLM residual for the affine Fung exponential model
+void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, mfem::Coefficient& a, mfem::Coefficient& A1, 
+                                    mfem::Coefficient& A2, mfem::Coefficient& A3, mfem::Coefficient& A4, 
+                                    mfem::Coefficient& A5, mfem::Coefficient& A6, mfem::Vector& BLM_residual);

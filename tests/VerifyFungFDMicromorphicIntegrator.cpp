@@ -49,8 +49,8 @@ TEST_CASE("Eringen-Fung Finite Deformation Micromorphic Elasticity 2-D Quadrilat
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -141,8 +141,8 @@ TEST_CASE("Eringen-Fung Finite Deformation Micromorphic Elasticity 2-D Triangle 
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -194,7 +194,7 @@ TEST_CASE("Eringen-Fung Finite Deformation Micromorphic Elasticity 2-D Triangle 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
+TEST_CASE("Micromorphic Fung 2-D Gradient Matrix Finite-Difference Verification")
 {
     FungMicromorphicMaterial MicroMat;
     MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
@@ -291,7 +291,7 @@ TEST_CASE("Fung 2-D Gradient Matrix Finite-Difference Verification")
     REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Fung 3-D Gradient Matrix Finite-Difference Verification")
+TEST_CASE("Micromorphic Fung 3-D Gradient Matrix Finite-Difference Verification")
 {
     FungMicromorphicMaterial MicroMat;
     MicroMat.Set3DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f, A7f, A8f, A9f, A10f, A11f, 
@@ -436,8 +436,8 @@ TEST_CASE("Eringen-Fung FD Micromorphic Elasticity MoMS Convergence")
         mms_residual = 0.;
         mms_residual.SyncToBlocks();
         mms_residual.SyncFromBlocks();
-        ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-        ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+        ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+        ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
         auto x = mfem::BlockVector(block_offsets);
         x = 0.;

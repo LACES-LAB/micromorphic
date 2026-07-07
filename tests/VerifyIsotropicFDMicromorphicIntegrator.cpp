@@ -48,8 +48,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Qu
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -139,8 +139,8 @@ TEST_CASE("Eringen's Finite Deformation Isotropic Micromorphic Elasticity 2-D Tr
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureFDBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureFDBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
