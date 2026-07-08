@@ -154,12 +154,12 @@ int main(int argc, char** argv)
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new IsotropicFDMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     if (bc_type == 1)
     {
-        B.AddBoundaryIntegrator(new FDMicromorphicPK1TractionIntegrator());
+        B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
         B.SetTractionBoundaryConditions(tr_bcs);
     }
 

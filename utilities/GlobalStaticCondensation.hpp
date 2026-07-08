@@ -1,7 +1,10 @@
-#ifndef GLOBALSTATICCONDENSATION_HPP
-#define GLOBALSTATICCONDENSATION_HPP
+#ifndef GLOBAL_STATIC_CONDENSATION_HPP
+#define GLOBAL_STATIC_CONDENSATION_HPP
 
 #include "mfem.hpp"
+
+// This class explicitly eliminates known degrees of freedom from the global
+// stiffness matrix to improve the conditioning of the linear system
 
 class GlobalStaticCondensation
 {

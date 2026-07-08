@@ -99,22 +99,22 @@ int main(int argc, char *argv[])
     b.SyncToBlocks();
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 

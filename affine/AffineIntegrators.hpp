@@ -2,6 +2,7 @@
 #define AFFINE_INTEGRATORS_HPP
 
 #include "mfem.hpp"
+#include "utilities.hpp"
 
 class FungExponentialIntegrator : public mfem::NonlinearFormIntegrator
 {

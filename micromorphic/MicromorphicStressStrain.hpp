@@ -2,7 +2,7 @@
 #define MICROMORPHIC_STRESS_STRAIN_HPP
 
 #include "mfem.hpp"
-#include "MicromorphicMaterial.hpp"
+#include "utilities.hpp"
 #include <cmath>
 #include <algorithm>
 

@@ -73,6 +73,7 @@ void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem
     MFEM_VERIFY(steps > 0, "Steps must be greater than 0.");
     
     auto* cbnf = dynamic_cast<const CustomBlockNonlinearForm*>(oper);
+    //auto* cnf = dynamic_cast<const CustomNonlinearForm*>(oper);
 
     for (int i=0; i<steps; i++)
     {
@@ -83,8 +84,20 @@ void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem
         
         converged = false;
         double factor = (i+1.)/static_cast<double>(steps);
-        cbnf->UpdateEssentialBoundaryConditions(factor, x);
-        cbnf->UpdateTractionBoundaryConditions(factor); // Does nothing if no traction boundary conditions are set
+        
+        // UpdateTractionBoundaryConditions does nothing if no traction boundary conditions are set
+        if (cbnf != nullptr)
+        {
+            cbnf->UpdateEssentialBoundaryConditions(factor, x);
+            cbnf->UpdateTractionBoundaryConditions(factor); 
+        }
+        else if (false)//(cnf != nullptr)
+        {
+            //cnf->UpdateEssentialBoundaryConditions(factor, x);
+            //cnf->UpdateTractionBoundaryConditions(factor); 
+        }
+        else {MFEM_ABORT("Incompatible nonlinear form used with CustomNewtonSolver.");}
+        
         Mult(b, x);
         
         if (!converged) 

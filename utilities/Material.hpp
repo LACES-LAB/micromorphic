@@ -1,11 +1,13 @@
-#ifndef MICROMORPHICMATERIAL_HPP
-#define MICROMORPHICMATERIAL_HPP
+#ifndef MATERIAL_HPP
+#define MATERIAL_HPP
 
 #include "mfem.hpp"
 #include <cmath>
 #include <iostream>
 #include <array>
 #include <numeric>
+
+// Material is a wrapper for material properties
 
 enum MaterialDescription
 {

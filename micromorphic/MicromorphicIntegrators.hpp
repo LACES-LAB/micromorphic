@@ -1,9 +1,9 @@
-#ifndef MICROMORPHICINTEGRATOR_HPP
-#define MICROMORPHICINTEGRATOR_HPP
+#ifndef MICROMORPHIC_INTEGRATOR_HPP
+#define MICROMORPHIC_INTEGRATOR_HPP
 
 #include "mfem.hpp"
 #include "MicromorphicPartialAssemblyKernels.hpp"
-#include "MicromorphicMaterial.hpp"
+#include "utilities.hpp"
 #include <algorithm>
 #include <memory>
 #include <cmath>
@@ -16,7 +16,7 @@ enum Block
     BottomRight
 };
 
-class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
+class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrator
 {
     private:
 
@@ -96,7 +96,7 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
 
     public:
 
-        MicromorphicIntegrator(IsotropicMicromorphicMaterial& material, Block block);
+        MicromorphicIsotropicLinearIntegrator(IsotropicMicromorphicMaterial& material, Block block);
 
         // Assemble the micromorphic element matrix for a given BilinearForm
         void AssembleElementMatrix(const mfem::FiniteElement& el,mfem::ElementTransformation& Tr, 
@@ -119,7 +119,7 @@ class MicromorphicIntegrator : public mfem::BilinearFormIntegrator
         void AssembleDiagonalPA(mfem::Vector& diag);
 };
 
-class IsotropicFDMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegrator
+class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrator
 {
     protected:
         
@@ -171,7 +171,7 @@ class IsotropicFDMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegra
     public:
 
         // Requires an IsotropicMicromorphicMaterial with Eringen material parameters
-        IsotropicFDMicromorphicIntegrator(MicromorphicMaterial& material) : material_(&material) {}
+        MicromorphicIsotropicIntegrator(MicromorphicMaterial& material) : material_(&material) {}
 
         // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
@@ -186,7 +186,7 @@ class IsotropicFDMicromorphicIntegrator : public mfem::BlockNonlinearFormIntegra
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 };
 
-class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
+class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
 {
     private:
 
@@ -239,10 +239,10 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
 
     public:
 
-        FungFDMicromorphicIntegrator(MicromorphicMaterial& material) : IsotropicFDMicromorphicIntegrator(material) {}
+        MicromorphicFungIntegrator(MicromorphicMaterial& material) : MicromorphicIsotropicIntegrator(material) {}
         
         // Assemble the total lagrangian element residual vectors
-        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
+        void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr, 
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array<mfem::Vector*>& elvec) override;
@@ -254,7 +254,7 @@ class FungFDMicromorphicIntegrator : public IsotropicFDMicromorphicIntegrator
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 };
 
-class FDMicromorphicPK1TractionIntegrator : public mfem::BlockNonlinearFormIntegrator
+class MicromorphicPK1TractionIntegrator : public CustomBlockNonlinearFormIntegrator
 {
     private: 
 
@@ -274,7 +274,7 @@ class FDMicromorphicPK1TractionIntegrator : public mfem::BlockNonlinearFormInteg
 
     public:
 
-        FDMicromorphicPK1TractionIntegrator();
+        MicromorphicPK1TractionIntegrator();
 
         // Set the Cauchy (space = 0) or double (space = 1) traction vector coefficient
         void SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, 
@@ -292,7 +292,7 @@ class FDMicromorphicPK1TractionIntegrator : public mfem::BlockNonlinearFormInteg
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats) override;
 
-        ~FDMicromorphicPK1TractionIntegrator();
+        ~MicromorphicPK1TractionIntegrator();
 };
 
 #endif

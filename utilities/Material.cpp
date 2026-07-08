@@ -1,4 +1,4 @@
-#include "MicromorphicMaterial.hpp"
+#include "Material.hpp"
 
 using IMM = IsotropicMicromorphicMaterial;
 

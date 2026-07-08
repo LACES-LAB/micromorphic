@@ -57,22 +57,22 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -149,22 +149,22 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -241,22 +241,22 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -333,22 +333,22 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -425,22 +425,22 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -517,22 +517,22 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -609,22 +609,22 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -701,22 +701,22 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 

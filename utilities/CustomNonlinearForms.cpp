@@ -1,4 +1,17 @@
-#include "CustomBlockNonlinearForm.hpp"
+#include "CustomNonlinearForms.hpp"
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 using CBNF = CustomBlockNonlinearForm;
 
@@ -291,7 +304,7 @@ void CBNF::UpdateTractionBoundaryConditions(const double factor) const
         int vdim;
         const int dim = fes[0]->GetMesh()->SpaceDimension();
         const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
-        auto* fdmti = dynamic_cast<FDMicromorphicPK1TractionIntegrator*>(bnfi[0]);
+        auto* cbnfi = dynamic_cast<CustomBlockNonlinearFormIntegrator*>(bnfi[0]);
 
         trac_coeffs_.SetSize(fes.Size());
 
@@ -356,7 +369,7 @@ void CBNF::UpdateTractionBoundaryConditions(const double factor) const
 
             // trac_pw_coeff is deleted by the micromorphic traction integrator
             trac_pw_coeff = new mfem::PWVectorCoefficient(vdim, *bdr_attrs, *trac_coeffs_[i]);
-            fdmti->SetTractionCoefficient(trac_pw_coeff, i, true);
+            cbnfi->SetTractionCoefficient(trac_pw_coeff, i, true);
             delete bdr_attrs;
         }
     }

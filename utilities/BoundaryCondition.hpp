@@ -1,8 +1,10 @@
-#ifndef BOUNDARYCONDITION_HPP
-#define BOUNDARYCONDITION_HPP
+#ifndef BOUNDARY_CONDITION_HPP
+#define BOUNDARY_CONDITION_HPP
 
 #include "mfem.hpp"
 #include <functional>
+
+// This file contains a unifying, simplified, boundary condition representation
 
 typedef std::function<void(const mfem::Vector&, double factor, mfem::Vector&)> BCFunction;
 

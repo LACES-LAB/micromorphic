@@ -1,6 +1,8 @@
-#include "MicromorphicIntegrator.hpp"
+#include "MicromorphicIntegrators.hpp"
  
- void MicromorphicIntegrator::AssemblePA(const mfem::FiniteElementSpace& fes)
+using MILI = MicromorphicIsotropicLinearIntegrator;
+
+ void MILI::AssemblePA(const mfem::FiniteElementSpace& fes)
  {
     MFEM_VERIFY(fes.GetOrdering() == mfem::Ordering::byNODES, "Micromorphic PA only implemented for byNODES ordering.");
     
@@ -53,7 +55,7 @@
     geom_ = trial_fespace_->GetMesh()->GetGeometricFactors(*IntRule, mfem::GeometricFactors::JACOBIANS);
  }
 
- void MicromorphicIntegrator::AssemblePA(const mfem::FiniteElementSpace& trial_fes, const mfem::FiniteElementSpace& test_fes)
+ void MILI::AssemblePA(const mfem::FiniteElementSpace& trial_fes, const mfem::FiniteElementSpace& test_fes)
  {
     MFEM_VERIFY(trial_fes.GetOrdering() == mfem::Ordering::byNODES, "Micromorphic PA only implemented for byNODES ordering.");
     MFEM_VERIFY(test_fes.GetOrdering() == mfem::Ordering::byNODES, "Micromorphic PA only implemented for byNODES ordering.");
@@ -91,7 +93,7 @@
     geom_ = trial_fespace_->GetMesh()->GetGeometricFactors(*IntRule, mfem::GeometricFactors::JACOBIANS);
  }
 
-void MicromorphicIntegrator::AddMultPA(const mfem::Vector &x, mfem::Vector &y) const
+void MILI::AddMultPA(const mfem::Vector &x, mfem::Vector &y) const
 {
     const int ndofs = test_fespace_->GetFE(0)->GetDof(); // Assume all elements are the type and order
     
@@ -152,7 +154,7 @@ void MicromorphicIntegrator::AddMultPA(const mfem::Vector &x, mfem::Vector &y) c
     }
 }
 
-void MicromorphicIntegrator::AssembleDiagonalPA(mfem::Vector &diag)
+void MILI::AssembleDiagonalPA(mfem::Vector &diag)
 {
     int vdim = trial_fespace_->GetVDim();
     int dim = trial_fespace_->GetMesh()->SpaceDimension();

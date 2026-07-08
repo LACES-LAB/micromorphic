@@ -11,6 +11,7 @@ option(TEST_MODE "Build the tests instead of the problems." OFF)
 
 find_package(MFEM REQUIRED)
 add_subdirectory(micromorphic)
+add_subdirectory(utilities)
 
 if(BUILD_AFFINE)
     add_subdirectory(affine)

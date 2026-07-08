@@ -188,7 +188,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();

@@ -1,5 +1,5 @@
 #include "mfem.hpp"
-#include "MicromorphicMaterial.hpp"
+#include "utilities.hpp"
 #include <cmath>
 #include <utility>
 

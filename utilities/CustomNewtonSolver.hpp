@@ -1,8 +1,12 @@
-#ifndef CUSTOMNEWTONSOLVER_HPP
-#define CUSTOMNEWTONSOLVER_HPP
+#ifndef CUSTOM_NEWTON_SOLVER_HPP
+#define CUSTOM_NEWTON_SOLVER_HPP
 
 #include "mfem.hpp"
-#include "CustomBlockNonlinearForm.hpp"
+#include "CustomNonlinearForms.hpp"
+
+// This class builds off of the standard mfem::NewtonSolver by enabling stepping,
+// always inverting the update linear system with the mfem::UMFPackSolver, and
+// incorporating damping into each Newton iteration to aid convergence
 
 class CustomNewtonSolver : public mfem::NewtonSolver
 {

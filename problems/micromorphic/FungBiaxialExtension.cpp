@@ -154,8 +154,8 @@ int main(int argc, char** argv)
     tr_bcs.emplace_back(TractionBoundaryCondition(4, 0, -T_mag, 0));
     
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new FungFDMicromorphicIntegrator(MicroMat));
-    B.AddBoundaryIntegrator(new FDMicromorphicPK1TractionIntegrator());
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
     B.SetEssentialBoundaryConditions(ess_bcs, b, x); // This will break if origin bc not separated
     B.SetTractionBoundaryConditions(tr_bcs);
     
