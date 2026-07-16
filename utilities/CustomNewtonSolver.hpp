@@ -31,7 +31,13 @@ class CustomNewtonSolver : public mfem::NewtonSolver
         void Mult(const mfem::Vector& b, mfem::Vector& x) const override;
 
         // Applies displacement steps (for non-zero essential boundary conditions) to improve convergence
+        // Overload used for the affine cases
+        void SolveSteppedTotalLagrangian(const int steps, const mfem::Vector& b, mfem::Vector& x);
+
+        // Applies displacement steps (for non-zero essential boundary conditions) to improve convergence
+        // Overload used for the micromorphic cases
         void SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, mfem::BlockVector& x);
+        
 
         ~CustomNewtonSolver() {delete prec;}
 };

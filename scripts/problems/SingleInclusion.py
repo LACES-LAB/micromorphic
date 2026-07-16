@@ -47,6 +47,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
+    CommandLineInput.extend(["-i", str(200)])
 
     processes = []
     for i in range(0,len(LengthScales)):
@@ -83,6 +84,7 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
+    CommandLineInput.extend(["-i", str(100)])
 
     processes = []
     for i in range(0,len(LengthScales)):
@@ -108,6 +110,7 @@ def RunAffineFung():
     CommandLineInput.extend(["-A6", str(A6)])
     CommandLineInput.extend(["-r_inc", str(InclusionRadius)])
     CommandLineInput.extend(["-u_r", str(-0.32*InclusionRadius)])
+    CommandLineInput.extend(["-i", str(200)])
 
     subprocess.run(CommandLineInput)
 
@@ -121,6 +124,7 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["--mu", str(kappa)])
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
+    CommandLineInput.extend(["-i", str(100)])
 
     subprocess.run(CommandLineInput)
 

@@ -103,54 +103,54 @@ int main(int argc, char** argv)
                                 tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
                                 tau_coeff, tau10_coeff, tau11_coeff);
 
-    std::vector<EssentialBoundaryCondition> ess_bcs;
+    std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
     
-    ess_bcs.emplace_back(EssentialBoundaryCondition(5, 0, 0., 1)); // Horizontal centerline fixed in y
-    ess_bcs.emplace_back(EssentialBoundaryCondition(6, 0, 0., 0)); // Vertical centerline fixed in x
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 1)); // Horizontal centerline fixed in y
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(6, 0., 0)); // Vertical centerline fixed in x
 
-    std::vector<TractionBoundaryCondition> tr_bcs;
+    std::vector<std::unique_ptr<TractionBC>> tr_bcs;
 
     if (bc_type == 0)
     {
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, -u_bdr, 1)); // Bottom edge is displaced downwards
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_bdr, 0)); // Right edge is displaced rightwards 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, u_bdr, 1)); // Top edge is displaced upwards 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, -u_bdr, 0)); // Left edge is displaced leftwards
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(1, -u_bdr, 1)); // Bottom edge is displaced downwards
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_bdr, 0)); // Right edge is displaced rightwards 
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(3, u_bdr, 1)); // Top edge is displaced upwards 
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(4, -u_bdr, 0)); // Left edge is displaced leftwards
 
         // Zero micro displacement gradient on all edges 
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_bdr, 0));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 1));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 2));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_bdr, 3));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_bdr, 0));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_bdr, 3));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_bdr, 0));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 1));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 2));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_bdr, 3));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_bdr, 0));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-        ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_bdr, 3));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_bdr, 0));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 2));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_bdr, 3));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_bdr, 0));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 2));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_bdr, 3));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, phi_bdr, 0));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 2));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, phi_bdr, 3));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_bdr, 0));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 2));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_bdr, 3));
     }
     else if (bc_type == 1)
     {
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, -T_bdr, 1)); // Bottom edge has downward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, T_bdr, 0)); // Right edge has rightward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, T_bdr, 1)); // Top edge has upward force
-        tr_bcs.emplace_back(TractionBoundaryCondition(4, 0, -T_bdr, 0)); // Left edge has leftward force 
+        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(1, -T_bdr, 1)); // Bottom edge has downward force
+        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(2, T_bdr, 0)); // Right edge has rightward force
+        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(3, T_bdr, 1)); // Top edge has upward force
+        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_bdr, 0)); // Left edge has leftward force 
     
         // Double tractions to match zero micro displacement gradient results
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, D_bdr, 0));
-        tr_bcs.emplace_back(TractionBoundaryCondition(1, 1, D_bdr, 3));
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, D_bdr, 0));
-        tr_bcs.emplace_back(TractionBoundaryCondition(2, 1, D_bdr, 3));
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, D_bdr, 0));
-        tr_bcs.emplace_back(TractionBoundaryCondition(3, 1, D_bdr, 3));
-        tr_bcs.emplace_back(TractionBoundaryCondition(4, 1, D_bdr, 0));
-        tr_bcs.emplace_back(TractionBoundaryCondition(4, 1, D_bdr, 3));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(1, D_bdr, 0));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(1, D_bdr, 3));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(2, D_bdr, 0));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(2, D_bdr, 3));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(3, D_bdr, 0));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(3, D_bdr, 3));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(4, D_bdr, 0));
+        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(4, D_bdr, 3));
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);

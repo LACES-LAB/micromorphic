@@ -83,10 +83,11 @@ int main(int argc, char** argv)
     
     // I/O parameters
     std::string MeshFile, ResultFile;
+    int num_increments;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "ResultFile");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Resultfile");
     args.AddOption(&a, "-a", "--a", "a");
     args.AddOption(&A1, "-A1", "--A1", "A1");
     args.AddOption(&A2, "-A2", "--A2", "A2");
@@ -110,9 +111,10 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion Radius");
-    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial Displacement");
-    args.AddOption(&inc_spacing, "-inc_sp", "--InclusionSpacing", "Inclusion Spacing");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial displacement");
+    args.AddOption(&inc_spacing, "-inc_sp", "--InclusionSpacing", "Inclusion spacing");
+    args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
     if (!args.Good())
     {
@@ -179,13 +181,13 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, u_inc1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_inc2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_inc1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_inc2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0.));
+    std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(1, u_inc1));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_inc2));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(3, 0.));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_inc2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
@@ -197,7 +199,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(160, b, x);
+    cns.SolveSteppedTotalLagrangian(num_increments, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
@@ -221,6 +223,7 @@ int main(int argc, char** argv)
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
+    Eps.SaveVTK(file, "Eps", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     file.close();
     

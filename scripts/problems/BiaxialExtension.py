@@ -194,12 +194,13 @@ def RunAffineIsotropic():
 
     processes = []
     for i in range(0, len(T)):
-        CommandLineInput[4] = str(ResultDir + "affine_Fung_result_" + str(i) + ".vtk")
+        CommandLineInput[4] = str(ResultDir + "affine_isotropic_result_" + str(i) + ".vtk")
         CommandLineInput[10] = str(T[i])
         CommandLineInput[12] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
+    af.ProcessBarrier(processes)
 
 if __name__ == "__main__":
     if material_model == 0:

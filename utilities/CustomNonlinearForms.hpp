@@ -6,29 +6,41 @@
 #include "CustomNonlinearFormIntegrators.hpp"
 #include <vector>
 #include <algorithm>
+#include <memory>
 
 class CustomNonlinearForm : public mfem::NonlinearForm
 {
     private:
 
-        CustomNonlinearForm(mfem::Array<mfem::FiniteElementSpace*> &fespaces);
+        // Vectors of essential and traction boundary conditions to be incrementally applied
+        const std::vector<std::unique_ptr<DisplacementBC>>* ess_bcs_;
+        const std::vector<std::unique_ptr<CauchyTractionBC>>* tr_bcs_;
 
-        // Creates and returns a SparseMatrix operator to enable use of UMFPack direct solver
-        [[nodiscard]] mfem::Operator& GetGradient(const mfem::Vector& x) const override;
+        // Used to keep track of the traction coefficient pointers to delete them
+        mutable mfem::Array<mfem::VectorCoefficient*> trac_coeffs_;
+
+        // Flag to determine whether to append to ess_tdofs
+        bool ess_tdofs_set_ = false;
+
+    public:
+
+        CustomNonlinearForm(mfem::FiniteElementSpace& fespace) : mfem::NonlinearForm(&fespace) {}
 
         // Set the essential boundary conditions 
-        void SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCondition>& ess_bcs, 
-                                                mfem::BlockVector& b, mfem::BlockVector& x);
+        void SetEssentialBoundaryConditions(const std::vector<std::unique_ptr<DisplacementBC>>& ess_bcs, 
+                                            mfem::Vector& b, mfem::Vector& x);
 
         // Set the traction boundary conditions
-        void SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondition>& tr_bcs);
+        void SetTractionBoundaryConditions(const std::vector<std::unique_ptr<CauchyTractionBC>>& tr_bcs);
 
         // Update the essential boundary conditions
-        void UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVector& x) const;
+        void UpdateEssentialBoundaryConditions(const double factor, mfem::Vector& x);
 
         // Update the coefficients that define the boundary conditions 
         // in the FDMicromorphicTractionIntegrator
-        void UpdateTractionBoundaryConditions(const double factor) const;
+        void UpdateTractionBoundaryConditions(const double factor);
+
+        ~CustomNonlinearForm();
 };
 
 class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
@@ -41,23 +53,14 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         mutable mfem::SparseMatrix* GradMonoMat_;
         
         // Vectors of essential and traction boundary conditions to be incrementally applied
-        const std::vector<EssentialBoundaryCondition>* ess_bcs_;
-        const std::vector<TractionBoundaryCondition>* tr_bcs_;
+        const std::vector<std::unique_ptr<EssentialBC>>* ess_bcs_;
+        const std::vector<std::unique_ptr<TractionBC>>* tr_bcs_;
 
         // Used to keep track of the traction coefficient pointers to delete them
-        mutable mfem::Array<mfem::Array<mfem::VectorCoefficient*>*> trac_coeffs_;
-        
-        // Keep track of boundary condition types for each attribute (traction BCs only)
-        mutable mfem::Array<mfem::Array<BCType>*> attr_bc_types_;
+        mfem::Array<mfem::Array<mfem::VectorCoefficient*>*> trac_coeffs_;
 
         // Flag to determine whether to append to ess_tdofs
         bool ess_tdofs_set_ = false;
-        
-        // Apply an essential boundary condition defined at a point 
-        // Returns the vdof(s) of the applied boundary essential boundary condition
-        const mfem::Array<int> ApplyPointEssentialBoundaryCondition(const EssentialBoundaryCondition& bc, 
-                                                                    mfem::BlockVector& x, 
-                                                                    const double factor = 1.) const;
 
     public:
         
@@ -67,18 +70,18 @@ class CustomBlockNonlinearForm : public mfem::BlockNonlinearForm
         [[nodiscard]] mfem::Operator& GetGradient(const mfem::Vector& x) const override;
 
         // Set the essential boundary conditions 
-        void SetEssentialBoundaryConditions(const std::vector<EssentialBoundaryCondition>& ess_bcs, 
-                                                mfem::BlockVector& b, mfem::BlockVector& x);
+        void SetEssentialBoundaryConditions(const std::vector<std::unique_ptr<EssentialBC>>& ess_bcs, 
+                                            mfem::BlockVector& b, mfem::BlockVector& x);
 
         // Set the traction boundary conditions
-        void SetTractionBoundaryConditions(const std::vector<TractionBoundaryCondition>& tr_bcs);
+        void SetTractionBoundaryConditions(const std::vector<std::unique_ptr<TractionBC>>& tr_bcs);
 
         // Update the essential boundary conditions
-        void UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVector& x) const;
+        void UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVector& x);
 
         // Update the coefficients that define the boundary conditions 
         // in the FDMicromorphicTractionIntegrator
-        void UpdateTractionBoundaryConditions(const double factor) const;
+        void UpdateTractionBoundaryConditions(const double factor);
 
         ~CustomBlockNonlinearForm();
 };

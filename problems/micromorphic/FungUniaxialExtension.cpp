@@ -17,7 +17,7 @@ int main(int argc, char** argv)
     
     // I/O parameters
     std::string MeshFile, ResultFile;
-    int output_csv = 0;
+    int output_csv = 0, num_increments;
 
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
@@ -47,6 +47,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&u_mag, "-u", "--u", "Right Displacement");
     args.AddOption(&phi_mag, "-phi", "--phi", "Right/Left Micro Displacement Gradient");
+    args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
     args.AddOption(&output_csv, "-o", "--output_csv", "Output the CSV Data Files");
     args.Parse();
     if (!args.Good())
@@ -117,18 +118,18 @@ int main(int argc, char** argv)
                                 tau6_coeff, tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, 
                                 tau11_coeff);
 
-    std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_mag, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_mag, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 3));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_mag, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 3));
+    std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_mag, 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(4, 0.));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_mag, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 3));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_mag, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
@@ -140,7 +141,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(100);
     cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(static_cast<int>(std::abs(u_mag/0.0005)), b, x);
+    cns.SolveSteppedTotalLagrangian(num_increments, b, x);
 
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<double> elapsed = end - start;

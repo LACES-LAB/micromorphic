@@ -67,13 +67,11 @@ void CustomNewtonSolver::Mult(const mfem::Vector& b, mfem::Vector& x) const
     }
 }
 
-void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, 
-                                                        mfem::BlockVector& x)
+void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem::Vector& b, mfem::Vector& x)
 {
     MFEM_VERIFY(steps > 0, "Steps must be greater than 0.");
-    
-    auto* cbnf = dynamic_cast<const CustomBlockNonlinearForm*>(oper);
-    //auto* cnf = dynamic_cast<const CustomNonlinearForm*>(oper);
+
+    auto* cnf = dynamic_cast<CustomNonlinearForm*>(const_cast<mfem::Operator*>(oper));
 
     for (int i=0; i<steps; i++)
     {
@@ -86,18 +84,37 @@ void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem
         double factor = (i+1.)/static_cast<double>(steps);
         
         // UpdateTractionBoundaryConditions does nothing if no traction boundary conditions are set
-        if (cbnf != nullptr)
-        {
-            cbnf->UpdateEssentialBoundaryConditions(factor, x);
-            cbnf->UpdateTractionBoundaryConditions(factor); 
-        }
-        else if (false)//(cnf != nullptr)
-        {
-            //cnf->UpdateEssentialBoundaryConditions(factor, x);
-            //cnf->UpdateTractionBoundaryConditions(factor); 
-        }
-        else {MFEM_ABORT("Incompatible nonlinear form used with CustomNewtonSolver.");}
+        cnf->UpdateEssentialBoundaryConditions(factor, x);
+        cnf->UpdateTractionBoundaryConditions(factor); 
+        Mult(b, x);
         
+        if (!converged) 
+        {
+            MFEM_ABORT("Load stepping failed at step " + std::to_string(i+1) + " out of " + std::to_string(steps));
+        }
+    }
+}
+
+
+void CustomNewtonSolver::SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, mfem::BlockVector& x)
+{
+    MFEM_VERIFY(steps > 0, "Steps must be greater than 0.");
+
+    auto* cbnf = dynamic_cast<CustomBlockNonlinearForm*>(const_cast<mfem::Operator*>(oper));
+
+    for (int i=0; i<steps; i++)
+    {
+        if (print_options.iterations) 
+        {
+            mfem::out << "solving step " << (i+1) << " out of " << steps << "\n";
+        }
+        
+        converged = false;
+        double factor = (i+1.)/static_cast<double>(steps);
+        
+        // UpdateTractionBoundaryConditions does nothing if no traction boundary conditions are set
+        cbnf->UpdateEssentialBoundaryConditions(factor, x);
+        cbnf->UpdateTractionBoundaryConditions(factor); 
         Mult(b, x);
         
         if (!converged) 

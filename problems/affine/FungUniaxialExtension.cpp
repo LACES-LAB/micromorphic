@@ -4,6 +4,7 @@
 #include <filesystem>
 #include "mfem.hpp"
 #include "affine.hpp"
+#include "utilities.hpp"
 
 int main(int argc, char** argv)
 {
@@ -58,39 +59,23 @@ int main(int argc, char** argv)
     auto A5_coeff = mfem::ConstantCoefficient(A5);
     auto A6_coeff = mfem::ConstantCoefficient(A6);
 
-    mfem::Array<int> ess_tdofs, tmp_tdofs;
+    std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_x, 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(4, 0.));
 
-    mfem::Array<int> left({0, 0, 0, 1, 0, 0});
-    mfem::Array<int> right({0, 1, 0, 0, 0, 0});
-    
-    u_space.GetEssentialTrueDofs(left, tmp_tdofs);
-    ess_tdofs.Append(tmp_tdofs);
-
-    u_space.GetEssentialTrueDofs(right, tmp_tdofs);
-    ess_tdofs.Append(tmp_tdofs);
-
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new FungExponentialIntegrator(a_coeff, A1_coeff, A2_coeff, A3_coeff, 
                                                         A4_coeff, A5_coeff, A6_coeff));
-    B.SetEssentialTrueDofs(ess_tdofs);
+    B.SetEssentialBoundaryConditions(ess_bcs, f, u);
 
-    auto prec = mfem::UMFPackSolver();
-    auto ns = mfem::NewtonSolver();
-    ns.SetOperator(B);
-    ns.SetPreconditioner(prec);
-    ns.SetRelTol(1e-12);
-    ns.SetAbsTol(1e-8);
-    ns.SetMaxIter(40);
-    ns.SetPrintLevel(0);
-
-    u_space.GetEssentialTrueDofs(right, tmp_tdofs, 0); // Used in incrementation
- 
-    for (int i=0; i<num_increments; i++)
-    {
-        //mfem::out << "Solving increment " << (i+1) << " out of " << N_increments << " \n";
-        u.SetSubVector(tmp_tdofs, (static_cast<double>(i+1)/num_increments)*u_x);
-        ns.Mult(f, u);
-    }
+    auto cns = CustomNewtonSolver();
+    cns.SetOperator(B);
+    cns.SetRelTol(1e-12);
+    cns.SetAbsTol(1e-8);
+    cns.SetMaxIter(40);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<double> elapsed = end - start;

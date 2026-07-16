@@ -2369,14 +2369,6 @@ void MFI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
 
 using MPK1TI = MicromorphicPK1TractionIntegrator;
 
-MPK1TI::MicromorphicPK1TractionIntegrator()
-{
-    T_ = nullptr;
-    DT_ = nullptr;
-    owns_T_ = false;
-    owns_DT_ = false;
-}
-
 void MPK1TI::SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, const bool owns_T)
 {
     if (space == 0)

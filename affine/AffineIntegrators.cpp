@@ -498,17 +498,21 @@ void HEI::AssembleElementGrad(const mfem::FiniteElement& el, mfem::ElementTransf
 
 using PK1TI = PK1TractionIntegrator;
 
+void PK1TI::SetTractionCoefficient(mfem::VectorCoefficient* T, const bool owns_T)
+{
+    if ((T_ != nullptr) && owns_T) {delete T_;}
+    T_ = T;
+    owns_T_ = owns_T;
+}
+
 void PK1TI::AssembleElementVector(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::Vector& elvect)
 {
     int dof = el.GetDof();
     int dim = Tr.GetSpaceDim();
 
-    dNdeta_.SetSize(dof, dim);
-    dNdx_.SetSize(dof, dim);
     N_.SetSize(dof);
     T_vec_.SetSize(dim);
-    F_.SetSize(dim);
     elvect.SetSize(dof*dim);
     
     const mfem::IntegrationRule* ir = &mfem::IntRules.Get(el.GetGeomType(), 2*el.GetOrder());
@@ -519,8 +523,6 @@ void PK1TI::AssembleElementVector(const mfem::FiniteElement& el, mfem::ElementTr
         const mfem::IntegrationPoint &int_point = ir->IntPoint(ip);
         Tr.SetIntPoint(&int_point);
         el.CalcShape(int_point, N_);
-        el.CalcDShape(int_point, dNdeta_);
-        mfem::Mult(dNdeta_, Tr.InverseJacobian(), dNdx_);
         
         // Compute nominal Cauchy traction vector
         T_->Eval(T_vec_, Tr, int_point);
@@ -545,4 +547,9 @@ void PK1TI::AssembleElementGrad(const mfem::FiniteElement& el, mfem::ElementTran
 
     elmat.SetSize(dof*dim);
     elmat = 0.;
+}
+
+PK1TI::~PK1TractionIntegrator()
+{
+    if (owns_T_) {delete T_;}
 }

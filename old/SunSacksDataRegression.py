@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.optimize import least_squares
 import matplotlib.pyplot as plt
-from AuxiliaryFunctions import PlotDir
+import AuxiliaryFunctions as af
 
 data1 = np.loadtxt("../results/BiaxialExtension/S11.csv", delimiter=",")
 data2 = np.loadtxt("../results/BiaxialExtension/S22.csv", delimiter=",")
@@ -60,20 +60,27 @@ print(f"A4 = {result.x[4]:.2f}")
 print(f"A5 = {result.x[5]:.2f}")
 print(f"A6 = {result.x[6]:.2f}")
 
-N_vals = 50
-E11_vals = np.linspace(data1[:,0].min(), data1[:,0].max(), N_vals)
-E22_vals = np.linspace(data2[:,0].min(), data2[:,0].max(), N_vals)
-E12_vals = np.linspace(data3[:,0].max(), data3[:,0].min(), N_vals) # starts from 0 and is negative
+E11_vals = data1[:,0]
+E22_vals = data2[:,0]
+E12_vals = data3[:,0]
 
 E_vals = [E11_vals, E22_vals, E12_vals]
 S_vals = FungModel(E_vals, result.x)
 
+S_true = np.vstack([data1[:,1], data2[:,1], data3[:,1]])
+residuals = S_true - S_vals
+ss_residuals = np.sum((S_true - S_vals) ** 2)
+ss_total= np.sum((S_true - np.mean(S_true)) ** 2)
+R2 = 1 - (ss_residuals / ss_total)
+
+print(f"Aggregate R^2: {R2:.2f}")
+
 fig1 = plt.figure(figsize=[8,6])
 if fig1:
-    plt.scatter(data1[:,0], data1[:,1], color="darkorange", label=r"$S_{11}$ data")
-    plt.scatter(data2[:,0], data2[:,1], color="navy", label=r"$S_{22}$ data")
-    plt.plot(E11_vals, S_vals[0], color="darkorange", label=r"$S_{11}$ best-fit")
-    plt.plot(E22_vals, S_vals[1], color="navy", label=r"$S_{22}$ best-fit")
+    plt.scatter(data1[:,0], data1[:,1], color="dodgerblue", label=r"$S_{11}$ data")
+    plt.scatter(data2[:,0], data2[:,1], color="plum", label=r"$S_{22}$ data")
+    plt.plot(E11_vals, S_vals[0], color="navy", label=r"$S_{11}$ best-fit", linewidth=af.LineWidth)
+    plt.plot(E22_vals, S_vals[1], color="rebeccapurple", label=r"$S_{22}$ best-fit", linewidth = af.LineWidth)
 
     plt.legend(fontsize=14)
     plt.xlabel("Green-Lagrange Strain", fontsize=14)
@@ -81,5 +88,5 @@ if fig1:
     plt.ylabel("PK2 Stress", fontsize=14)
     plt.yticks(fontsize=14)
     plt.tight_layout(pad=0.8)
-    plt.savefig(str(PlotDir + "FitComparison.png"), dpi=300)
+    plt.savefig(str(af.PlotDir + "FitComparison.png"), dpi=300)
     plt.close(fig1)

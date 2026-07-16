@@ -4,41 +4,12 @@
 #include <filesystem>
 #include "mfem.hpp"
 #include "affine.hpp"
-
-double T_mag = 1e6;
-
-void T_bottom_func(const mfem::Vector& x, double pseudo_time, mfem::Vector& T) 
-{
-    T.SetSize(2);
-    T[0] = 0.;
-    T[1] = -T_mag * pseudo_time;
-}
-
-void T_right_func(const mfem::Vector& x, double pseudo_time, mfem::Vector& T) 
-{
-    T.SetSize(2);
-    T[0] = T_mag * pseudo_time;
-    T[1] = 0.;
-}
-
-void T_top_func(const mfem::Vector& x, double pseudo_time, mfem::Vector& T) 
-{
-    T.SetSize(2);
-    T[0] = 0.;
-    T[1] = T_mag * pseudo_time;
-}
-
-void T_left_func(const mfem::Vector& x, double pseudo_time, mfem::Vector& T) 
-{
-    T.SetSize(2);
-    T[0] = -T_mag * pseudo_time;
-    T[1] = 0.;
-}
+#include "utilities.hpp"
 
 int main(int argc, char** argv)
 {
     // Material parameters
-    double a, A1, A2, A3, A4, A5, A6;
+    double a, A1, A2, A3, A4, A5, A6, T_mag = 1e6;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -87,83 +58,32 @@ int main(int argc, char** argv)
     auto A5_coeff = mfem::ConstantCoefficient(A5);
     auto A6_coeff = mfem::ConstantCoefficient(A6);
 
-    mfem::Array<int> ess_tdofs, vdofs;
-    mfem::DenseMatrix coords;
-    double tol = 1e-6, L = 0.025;
-    for(int bdr_el=0; bdr_el<u_space.GetNBE(); bdr_el++)
-    {
-        const mfem::FiniteElement *BE = u_space.GetBE(bdr_el);
-        int dof = BE->GetDof();
-        
-        coords.SetSize(dim, dof);
-        coords = 0.;
-        
-        mfem::ElementTransformation *Tr = u_space.GetBdrElementTransformation(bdr_el);
-        const mfem::IntegrationRule nodes = BE->GetNodes(); 
-        Tr->Transform(nodes, coords);
+    double L = 0.025;
+    std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., 0.}), 0.));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., L}), 0., 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({L, 0.}), 0., 1));
 
-        vdofs.SetSize(dim*dof);
-        u_space.GetBdrElementVDofs(bdr_el, vdofs);
+    std::vector<std::unique_ptr<CauchyTractionBC>> tr_bcs;
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(1, -T_mag, 1));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(2, T_mag, 0));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(3, T_mag, 1));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_mag, 0));
 
-        for(int i=0; i<dof; i++)
-        { 
-            if (abs(coords(0, i)) < tol && abs(coords(1, i)) < tol)
-            {
-                // Origin is fixed in both x and y
-                ess_tdofs.Append(vdofs[i]);
-                ess_tdofs.Append(vdofs[i+dof]);
-            }
-            else if (abs(coords(0, i) - L) < tol && abs(coords(1, i)) < tol)
-            {
-                // Fix bottom right corner y dof
-                ess_tdofs.Append(vdofs[i+dof]);
-            }
-            else if (abs(coords(0, i)) < tol && abs(coords(1, i) - L) < tol)
-            {
-                // Fix top left corner x dof
-                ess_tdofs.Append(vdofs[i]); 
-            }
-        }
-    }
-
-    mfem::Array<int> bottom({1, 0, 0, 0, 0, 0});
-    mfem::Array<int> right({0, 1, 0, 0, 0, 0});
-    mfem::Array<int> top({0, 0, 1, 0, 0, 0});
-    mfem::Array<int> left({0, 0, 0, 1, 0, 0});
-
-    auto T_bottom = mfem::VectorFunctionCoefficient(2, T_bottom_func);
-    auto T_right = mfem::VectorFunctionCoefficient(2, T_right_func);
-    auto T_top = mfem::VectorFunctionCoefficient(2, T_top_func);
-    auto T_left = mfem::VectorFunctionCoefficient(2, T_left_func);
-
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new FungExponentialIntegrator(a_coeff, A1_coeff, A2_coeff, A3_coeff, 
                                                         A4_coeff, A5_coeff, A6_coeff));
-    B.AddBoundaryIntegrator(new PK1TractionIntegrator(T_bottom), bottom);
-    B.AddBoundaryIntegrator(new PK1TractionIntegrator(T_right), right);
-    B.AddBoundaryIntegrator(new PK1TractionIntegrator(T_top), top);
-    B.AddBoundaryIntegrator(new PK1TractionIntegrator(T_left), left);
-    B.SetEssentialTrueDofs(ess_tdofs);
+    B.AddBoundaryIntegrator(new PK1TractionIntegrator());
+    B.SetEssentialBoundaryConditions(ess_bcs, f, u);
+    B.SetTractionBoundaryConditions(tr_bcs);
 
-    auto prec = mfem::UMFPackSolver();
-    auto ns = mfem::NewtonSolver();
-    ns.SetOperator(B);
-    ns.SetPreconditioner(prec);
-    ns.SetRelTol(1e-12);
-    ns.SetAbsTol(1e-8);
-    ns.SetMaxIter(40);
-    ns.SetPrintLevel(0);
-
-    for (int i=0; i<num_increments; i++)
-    {
-        //mfem::out << "Solving increment " << (i+1) << " out of " << N_increments << " \n";
-        double load_fraction = static_cast<double>(i+1)/num_increments;
-        T_bottom.SetTime(load_fraction);
-        T_right.SetTime(load_fraction);
-        T_top.SetTime(load_fraction);
-        T_left.SetTime(load_fraction);
-        ns.Mult(f, u);
-    }
+    auto cns = CustomNewtonSolver();
+    cns.SetOperator(B);
+    cns.SetRelTol(1e-12);
+    cns.SetAbsTol(1e-8);
+    cns.SetMaxIter(40);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
     auto end = std::chrono::system_clock::now();
     std::chrono::duration<double> elapsed = end - start;

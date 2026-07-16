@@ -12,7 +12,7 @@ from meshes.SquareMesh import L
 # 4 = affine isotropic
 material_model = 0
 
-MeshFile = af.MeshDir + "Square_8.msh"
+MeshFile = af.MeshDir + "Square_4.msh"
 ResultDir = af.ResultDir + "UniaxialExtension/"
 sigma = kappa/4.
 ls = 0.01
@@ -21,9 +21,10 @@ tau7 = kappa*ls**2
 E_xx = [0.01*i for i in range(1,21)]
 u_x = [L*(sqrt(2.*strain+1.)-1.) for strain in E_xx]
 phi_xx = [-u/(L+u) for u in u_x]
-increments = [int(10.*u/(L/100.)) for u in u_x]
 
 def RunMicromorphicFung():
+
+    increments = [10*(i+1) for i in range(0, len(u_x))]
  
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MFUE")]
     CommandLineInput.extend(["--MeshFile", MeshFile])
@@ -53,6 +54,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u", " "])
     CommandLineInput.extend(["-phi", " "])
+    CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "micromorphic_Fung_DOF.csv")
@@ -64,6 +66,7 @@ def RunMicromorphicFung():
         CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(i) + ".vtk")
         CommandLineInput[52] = str(u_x[i])
         CommandLineInput[54] = str(phi_xx[i])
+        CommandLineInput[56] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -71,12 +74,13 @@ def RunMicromorphicFung():
 
     # Non-zero sigma runs
     CommandLineInput[28] = str(sigma)
-    CommandLineInput[56] = "0"
+    CommandLineInput[58] = "0"
     processes = []
     for i in range(0,len(u_x)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(len(u_x) + i) + ".vtk")
         CommandLineInput[52] = str(u_x[i])
         CommandLineInput[54] = str(phi_xx[i])
+        CommandLineInput[56] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -84,6 +88,8 @@ def RunMicromorphicFung():
 
 
 def RunMicromorphicIsotropic():
+    
+    increments = [5*(i+1) for i in range(0, len(u_x))]
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MIUE")]
     CommandLineInput.extend(["--MeshFile", MeshFile])
@@ -108,6 +114,7 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u", " "])
     CommandLineInput.extend(["-phi", " "])
+    CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "micromorphic_isotropic_DOF.csv")
@@ -119,6 +126,7 @@ def RunMicromorphicIsotropic():
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
         CommandLineInput[42] = str(u_x[i])
         CommandLineInput[44] = str(phi_xx[i])
+        CommandLineInput[46] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -126,12 +134,13 @@ def RunMicromorphicIsotropic():
 
     # Non-zero sigma runs
     CommandLineInput[18] = str(sigma)
-    CommandLineInput[46] = "0"
+    CommandLineInput[48] = "0"
     processes = []
     for i in range(0, len(u_x)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(len(u_x) + i) + ".vtk")
         CommandLineInput[42] = str(u_x[i])
         CommandLineInput[44] = str(phi_xx[i])
+        CommandLineInput[46] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -139,6 +148,8 @@ def RunMicromorphicIsotropic():
 
 
 def RunAffineFung():
+    
+    increments = [10*(i+1) for i in range(0, len(u_x))]
 
     CommandLineInput = [str(af.BinaryDir + "affine/AFUE")]
     CommandLineInput.extend(["--MeshFile", MeshFile])
@@ -151,6 +162,7 @@ def RunAffineFung():
     CommandLineInput.extend(["-A5", str(A5)])
     CommandLineInput.extend(["-A6", str(A6)])
     CommandLineInput.extend(["-u", " "])
+    CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "affine_Fung_DOF.csv")
@@ -170,14 +182,16 @@ def RunAffineFung():
 
 def RunAffineIsotropic():
 
+    increments = [5*(i+1) for i in range(0, len(u_x))]
+
     CommandLineInput = [af.BinaryDir + "affine/AIUE"]
-    CommandLineInput.extend(["--MeshFile", str(af.MeshDir + "Square_8.msh")])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_isotropic_result.vtk")])
+    CommandLineInput.extend(["--MeshFile", MeshFile])
+    CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["--lambda", "0."])
     CommandLineInput.extend(["--mu", str(kappa)])
-    CommandLineInput.extend(["-b", "0"])
     CommandLineInput.extend(["-u", " "])
-    CommandLineInput.extend(["-f", "0."])
+    CommandLineInput.extend(["-i", " "])
+    CommandLineInput.extend(["-o", "1"])
 
     af.RemoveFile(ResultDir + "affine_isotropic_DOF.csv")
     af.RemoveFile(ResultDir + "affine_isotropic_solve_time.csv")
@@ -186,8 +200,8 @@ def RunAffineIsotropic():
     processes = []
     for i in range(0, len(u_x)):
         CommandLineInput[4] = str(ResultDir + "affine_isotropic_result_" + str(i) + ".vtk")
-        CommandLineInput[12] = str(u_x[i])
-        #CommandLineInput[22] = str(increments[i])
+        CommandLineInput[10] = str(u_x[i])
+        CommandLineInput[12] = str(increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 

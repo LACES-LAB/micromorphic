@@ -76,20 +76,22 @@ class HyperElasticIntegrator : public mfem::NonlinearFormIntegrator
 
 };
 
-class PK1TractionIntegrator : public mfem::NonlinearFormIntegrator
+class PK1TractionIntegrator : public CustomNonlinearFormIntegrator
 {
     private:
 
-        // Matrices and vectors used to compute tractions
-        mfem::DenseMatrix F_, dNdeta_, dNdx_;
-        mfem::Vector N_, T_vec_, tmp1_;
+        // Vectors used to compute tractions
+        mfem::Vector N_, T_vec_;
 
         // PK1 traction coefficient (not owned)
         mfem::VectorCoefficient* T_;
+        bool owns_T_;
 
     public:
         
-        PK1TractionIntegrator(mfem::VectorCoefficient& T) : T_(&T) {}
+        PK1TractionIntegrator() : T_(nullptr), owns_T_(false) {}
+
+        void SetTractionCoefficient(mfem::VectorCoefficient* T, const bool owns_T = true) override;
 
         void AssembleElementVector(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::Vector& elvect) override;
@@ -97,6 +99,7 @@ class PK1TractionIntegrator : public mfem::NonlinearFormIntegrator
         void AssembleElementGrad(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::DenseMatrix& elmat) override;
 
+        ~PK1TractionIntegrator();
 };
 
 #endif

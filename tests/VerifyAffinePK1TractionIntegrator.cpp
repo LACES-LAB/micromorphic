@@ -19,12 +19,13 @@ TEST_CASE("Affine PK1 Traction Integrator Residual Verification")
     auto r = mfem::GridFunction(&u_space);
     r = 0.;
 
+    auto PK1TI = new PK1TractionIntegrator();
     auto T = mfem::VectorConstantCoefficient(mfem::Vector({1., 2.}));
-    auto PK1TI = new PK1TractionIntegrator(T);
+    PK1TI->SetTractionCoefficient(&T, false);
 
     auto right_edge = mfem::Array<int>({0, 1, 0, 0});
 
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddBoundaryIntegrator(PK1TI, right_edge); // Takes ownership of integrator pointer
     B.Mult(x, r);
 

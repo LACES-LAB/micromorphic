@@ -274,11 +274,11 @@ class MicromorphicPK1TractionIntegrator : public CustomBlockNonlinearFormIntegra
 
     public:
 
-        MicromorphicPK1TractionIntegrator();
+        MicromorphicPK1TractionIntegrator() : T_(nullptr), DT_(nullptr), owns_T_(false), owns_DT_(false) {}
 
         // Set the Cauchy (space = 0) or double (space = 1) traction vector coefficient
         void SetTractionCoefficient(mfem::VectorCoefficient* T, const int space, 
-                                    const bool owns_T = true);
+                                    const bool owns_T = true) override;
         
         // Assemble the total lagrangian PK1 traction residuals
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 

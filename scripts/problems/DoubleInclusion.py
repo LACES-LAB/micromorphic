@@ -13,7 +13,7 @@ material_model = 0
 
 ResultDir = af.ResultDir + "DoubleInclusion/"
 LengthScales = [InclusionRadius*i for i in range(1,7)]
-u_r = -InclusionRadius/2.
+u_r = -InclusionRadius/2.5
 
 
 def RunMicromorphicFung():
@@ -47,6 +47,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
     CommandLineInput.extend(["--InclusionSpacing", str(InclusionSpacing)])
+    CommandLineInput.extend(["-i", str(200)])
 
     processes = []
     for i in range(0,len(LengthScales)):
@@ -84,6 +85,7 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
     CommandLineInput.extend(["--InclusionSpacing", str(InclusionSpacing)])
+    CommandLineInput.extend(["-i", str(100)])
 
     processes = []
     for i in range(0,len(LengthScales)):
@@ -99,7 +101,7 @@ def RunAffineFung():
 
     CommandLineInput = [str(af.BinaryDir + "affine/AFDI")]
     CommandLineInput.extend(["--MeshFile", MeshFile])
-    CommandLineInput.extend(["--ResultFile", " "])
+    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_Fung_result.vtk")])
     CommandLineInput.extend(["-a", str(a)]) 
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -110,6 +112,7 @@ def RunAffineFung():
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
     CommandLineInput.extend(["--InclusionSpacing", str(InclusionSpacing)])
+    CommandLineInput.extend(["-i", str(200)])
 
     subprocess.run(CommandLineInput)
 
@@ -118,12 +121,13 @@ def RunAffineIsotropic():
 
     CommandLineInput = [str(af.BinaryDir + "affine/AIDI")]
     CommandLineInput.extend(["--MeshFile", MeshFile])
-    CommandLineInput.extend(["--ResultFile", " "])
+    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_isotropic_result.vtk")])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
     CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
     CommandLineInput.extend(["--InclusionSpacing", str(InclusionSpacing)])
+    CommandLineInput.extend(["-i", str(100)])
 
     subprocess.run(CommandLineInput)
 

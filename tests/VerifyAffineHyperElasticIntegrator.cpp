@@ -43,7 +43,7 @@ TEST_CASE("Affine Isotropic Hyper Elastic 2-D Quadrilateral Nonlinear Solve")
     // Overwrite boundary dofs with the exact solution
     SetBoundaryConditionValues(u_exact, u_bc_dofs, x);
 
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new HyperElasticIntegrator(mu, lambda));
     B.SetEssentialBC(ess_bdr_u, &mms_residual);
 
@@ -94,7 +94,7 @@ TEST_CASE("Affine Isotropic Hyper Elastic 2-D Triangle Nonlinear Solve")
     // Overwrite boundary dofs with the exact solution
     SetBoundaryConditionValues(u_exact, u_bc_dofs, x);
 
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new HyperElasticIntegrator(mu, lambda));
     B.SetEssentialBC(ess_bdr_u, &mms_residual);
 
@@ -139,7 +139,7 @@ TEST_CASE("Affine Isotropic Hyper Elastic 2-D Gradient Matrix Finite-Difference 
     auto y2 = mfem::GridFunction(&u_space);
     y2 = 0.;
 
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new HyperElasticIntegrator(mu, lambda));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
@@ -212,7 +212,7 @@ TEST_CASE("Affine Isotropic Hyper Elasticity 3-D Gradient Matrix Finite Differen
     auto y2 = mfem::GridFunction(&u_space);
     y2 = 0.;
 
-    auto B = mfem::NonlinearForm(&u_space);
+    auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new HyperElasticIntegrator(mu, lambda));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 

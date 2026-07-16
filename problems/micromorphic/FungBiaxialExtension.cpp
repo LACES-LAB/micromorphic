@@ -122,41 +122,41 @@ int main(int argc, char** argv)
                                 tau11_coeff);
       
     double L = 0.025;
-    std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({0., 0.}), 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({0., L}), 0, 0., 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(mfem::Vector({L, 0.}), 0, 0., 1));
+    std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., 0.}), 0.));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., L}), 0., 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({L, 0.}), 0., 1));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_xx, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_yy, 3));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_xx, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_yy, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_xx, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_yy, 3));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_xx, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_yy, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_xx, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, phi_yy, 3));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, phi_xx, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, phi_yy, 3));
 
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_xx, 0));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, 0., 2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(4, 1, phi_yy, 3));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_xx, 0));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_yy, 3));
 
-    std::vector<TractionBoundaryCondition> tr_bcs;
-    tr_bcs.emplace_back(TractionBoundaryCondition(1, 0, -T_mag, 1));
-    tr_bcs.emplace_back(TractionBoundaryCondition(2, 0, T_mag, 0));
-    tr_bcs.emplace_back(TractionBoundaryCondition(3, 0, T_mag, 1));
-    tr_bcs.emplace_back(TractionBoundaryCondition(4, 0, -T_mag, 0));
+    std::vector<std::unique_ptr<TractionBC>> tr_bcs;
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(1, -T_mag, 1));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(2, T_mag, 0));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(3, T_mag, 1));
+    tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_mag, 0));
     
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
     B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
-    B.SetEssentialBoundaryConditions(ess_bcs, b, x); // This will break if origin bc not separated
+    B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     B.SetTractionBoundaryConditions(tr_bcs);
     
     auto cns = CustomNewtonSolver();

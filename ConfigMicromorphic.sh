@@ -6,5 +6,6 @@ cmake -B build -S . \
     -DMFEM_ROOT="../MFEM/mfem-4.8/build/install/" \
     -DCatch2_ROOT="../Catch2/Catch2-3.10.0/build/install/" \
     -DTEST_MODE=OFF \
-    -DBUILD_AFFINE=ON
+    -DBUILD_AFFINE=ON \
+    -DENABLE_ADDRESS_SANITIZER=OFF
 cmake --build build/ -j 8

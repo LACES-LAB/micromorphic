@@ -83,10 +83,11 @@ int main(int argc, char** argv)
     
     // I/O parameters
     std::string MeshFile, ResultFile;
+    int num_increments;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "ResultFile");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -105,9 +106,10 @@ int main(int argc, char** argv)
     args.AddOption(&tau9, "-tau9", "--tau9", "tau9");
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
-    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion Radius");
-    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial Displacement");
-    args.AddOption(&inc_spacing, "-inc_sp", "--InclusionSpacing", "Inclusion Spacing");
+    args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion radius");
+    args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial displacement");
+    args.AddOption(&inc_spacing, "-inc_sp", "--InclusionSpacing", "Inclusion spacing");
+    args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
     if (!args.Good())
     {
@@ -138,7 +140,7 @@ int main(int argc, char** argv)
     MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
                                 tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
                                 tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                tau_coeff, tau10_coeff, tau11_coeff);
+                                tau9_coeff, tau10_coeff, tau11_coeff);
 
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
     int dim = mesh.Dimension();
@@ -169,13 +171,13 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    std::vector<EssentialBoundaryCondition> ess_bcs;
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 0, u_inc1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 0, u_inc2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 0, 0.));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(1, 1, phi_inc1));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(2, 1, phi_inc2));
-    ess_bcs.emplace_back(EssentialBoundaryCondition(3, 1, 0.));
+    std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(1, u_inc1));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_inc2));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(3, 0.));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc1));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_inc2));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
@@ -187,7 +189,7 @@ int main(int argc, char** argv)
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
     cns.SetPrintLevel(0);
-    cns.SolveSteppedTotalLagrangian(80, b, x);
+    cns.SolveSteppedTotalLagrangian(num_increments, b, x);
 
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);

@@ -5,7 +5,7 @@ from numpy import gradient, sqrt, log, argsort
  
 # Fm = Fung micromorphic, Fa = Fung affine
 
-affine_exists = af.CheckExistence("../../affine/results/Fung_Uniaxial_Extension_Result_0.vtk")
+affine_exists = af.CheckExistence(ResultDir + "affine_Fung_result_0.vtk")
 
 Fm_Cauchy_tractions = [[], []]
 Fm_PK1_tractions = [[], []]
@@ -14,19 +14,19 @@ Fa_PK1_tractions = []
 
 for i in range(0, len(E_xx)):
     # Data for sigma = 0
-    filename = str(ResultDir + "Fung_FD_micromorphic_result_" + str(i) + ".vtk")
+    filename = str(ResultDir + "micromorphic_Fung_result_" + str(i) + ".vtk")
     af.AppendTraction(filename, "sigma0", 2, Fm_Cauchy_tractions[0])
     af.AppendTraction(filename, "P0", 2, Fm_PK1_tractions[0])
 
     # Data for nonzero sigma
-    filename = str(ResultDir + "Fung_FD_micromorphic_result_" \
+    filename = str(ResultDir + "micromorphic_Fung_result_" \
                   + str(i + len(E_xx)) + ".vtk")
     af.AppendTraction(filename, "sigma0", 2, Fm_Cauchy_tractions[1])
     af.AppendTraction(filename, "P0", 2, Fm_PK1_tractions[1])
 
     # Data for the affine case if it exists
     if affine_exists:
-        filename = str("../../affine/results/Fung_Uniaxial_Extension_Result_" + str(i) + ".vtk")
+        filename = str(ResultDir + "affine_Fung_result_" + str(i) + ".vtk")
         af.AppendTraction(filename, "sigma0", 2, Fa_Cauchy_tractions)
         af.AppendTraction(filename, "P0", 2, Fa_PK1_tractions)
 
@@ -39,16 +39,16 @@ dstretches = gradient(stretches, edge_order=2)
 dFm_PK1_tractions = [gradient(tractions, edge_order=2) for tractions in Fm_PK1_tractions]
 micromorphic_E_tangent = [(dtractions/dstretches) for dtractions in dFm_PK1_tractions]
 
-im_free_energy_data = af.GetCSVFile(ResultDir + "isotropic_free_energy.csv")
+im_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
 im_free_energy_indices = argsort(im_free_energy_data[:,0]) 
 
-Fm_free_energy_data = af.GetCSVFile(ResultDir + "Fung_free_energy.csv")
+Fm_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_free_energy.csv")
 Fm_free_energy_indices = argsort(Fm_free_energy_data[:,0])
 
-im_solve_time_data = af.GetCSVFile(ResultDir + "isotropic_solve_time.csv")
+im_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_solve_time.csv")
 im_solve_time_indices = argsort(im_solve_time_data[:,0]) 
 
-Fm_solve_time_data = af.GetCSVFile(ResultDir + "Fung_solve_time.csv")
+Fm_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_solve_time.csv")
 Fm_solve_time_indices = argsort(Fm_solve_time_data[:,0])
 
 if affine_exists:
@@ -57,12 +57,11 @@ if affine_exists:
     dFa_PK1_tractions = gradient(Fa_PK1_tractions, edge_order=2)
     affine_E_tangent = dFa_PK1_tractions / dstretches
 
-    Fa_free_energy_data = af.GetCSVFile("../../affine/results/Fung_free_energy.csv")
+    Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
     Fa_free_energy_indices = argsort(Fa_free_energy_data[:,0])
 
-    Fa_solve_time_data = af.GetCSVFile("../../affine/results/Fung_solve_time.csv")
+    Fa_solve_time_data = af.GetCSVFile(ResultDir + "affine_Fung_solve_time.csv")
     Fa_solve_time_indices = argsort(Fa_solve_time_data[:,0])
-
 
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,4])

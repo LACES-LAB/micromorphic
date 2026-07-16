@@ -5,67 +5,77 @@
 #include "mfem.hpp"
 #include "affine.hpp"
 
-int main(int argc, char *argv[])
+int main(int argc, char** argv)
 {
     // Material parameters
-    double mu, lambda;
+    double lambda, mu;
+
+    // Boundary conditions
+    double u_y, phi_yy;
     
-    // Simulation parameters
+    // I/O parameters
     std::string MeshFile, ResultFile;
     
-    // Boundary condition
-    double TopForce = 0.;
+    // Load stepping
+    int num_increments;
 
-    // Parse command line inputs
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
-    args.AddOption(&mu, "-mu", "--mu", "mu");
+    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
-    args.AddOption(&TopForce, "-tf", "--TopForce", "Top edge force magnitude");
+    args.AddOption(&mu, "-mu", "--mu", "mu");
+    args.AddOption(&u_y, "-u_y", "--u_y", "Vertical top displacement");
+    args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "yy micro displacement gradient");
+    args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
+    if (!args.Good())
+    {
+       args.PrintUsage(std::cout);
+       return 1;
+    }
 
-    auto mu_coeff = mfem::ConstantCoefficient(mu);
-    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
+    auto start = std::chrono::system_clock::now();
 
-    auto mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
-    int dim = mesh.SpaceDimension();
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.Dimension();
 
-    auto u_ec = mfem::H1_FECollection(3, dim, mfem::BasisType::GaussLobatto);
+    auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
     auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
 
-    auto u = mfem::GridFunction(&u_space);
-    auto b = mfem::LinearForm(&u_space);
+    mfem::GridFunction u(&u_space);
+    u = 0.;
+    mfem::GridFunction f(&u_space);
+    f = 0.;
 
-    mfem::Array<int> DirichletBCDOFs;
-    mfem::Array<int> TopEdgeDirichletBCDOFs, BottomEdgeDirichletBCDOFs;
-    mfem::Array<int> TopEdge({0, 0, 0, 0, 1, 0, 0}), BottomEdge({0, 0, 0, 0, 0, 0, 1});
-    
-    auto yForceComponent = mfem::Vector({0., 0., 0., 0., TopForce, 0., 0.});
-    auto BoundaryForce = mfem::VectorArrayCoefficient(dim);
-    BoundaryForce.Set(0, new mfem::ConstantCoefficient(0.));
-    BoundaryForce.Set(1, new mfem::PWConstCoefficient(yForceComponent));
-    b.AddBoundaryIntegrator(new mfem::VectorBoundaryLFIntegrator(BoundaryForce));
-    b.Assemble();
+    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
+    auto mu_coeff = mfem::ConstantCoefficient(mu);
 
-    u_space.GetEssentialTrueDofs(BottomEdge, BottomEdgeDirichletBCDOFs);
-    DirichletBCDOFs.Append(BottomEdgeDirichletBCDOFs);
+    std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, u_y, 1));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(7, 0.));
 
-    auto a = mfem::BilinearForm(&u_space);
-    a.AddDomainIntegrator(new mfem::ElasticityIntegrator(lambda_coeff, mu_coeff));
-    a.Assemble();
+    auto B = CustomNonlinearForm(u_space);
+    B.AddDomainIntegrator(new HyperElasticIntegrator(mu_coeff, lambda_coeff));
+    B.SetEssentialBoundaryConditions(ess_bcs, f, u);
 
-    mfem::SparseMatrix A;
-    mfem::Vector B, X;   
-    a.FormLinearSystem(DirichletBCDOFs, u, b, A, X, B);
+    auto cns = CustomNewtonSolver();
+    cns.SetOperator(B);
+    cns.SetRelTol(1e-12);
+    cns.SetAbsTol(1e-8);
+    cns.SetMaxIter(40);
+    cns.SetPrintLevel(0);
+    cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
-    auto UMF_solver = mfem::UMFPackSolver(A, true);
-    UMF_solver.Mult(B, X);
-    a.RecoverFEMSolution(X, b, u);
+    auto end = std::chrono::system_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
 
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
+    auto E = mfem::GridFunction(&dg_tensor_space);
+    CalcGreenLagrangeStrain(u, E);
+                        
     auto sigma = mfem::GridFunction(&dg_tensor_space);
     CalcHyperElasticCauchyStress(u, mu_coeff, lambda_coeff, sigma);
 
@@ -73,6 +83,7 @@ int main(int argc, char *argv[])
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
+    E.SaveVTK(file, "E", 0);
     sigma.SaveVTK(file, "sigma", 0);
     file.close();
 
