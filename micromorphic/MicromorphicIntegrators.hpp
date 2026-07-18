@@ -21,10 +21,10 @@ class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrato
     private:
 
         // Houses the micromorphic material properties 
-        IsotropicMicromorphicMaterial* material_;
+        MicromorphicIsotropicMaterial* material_;
 
-        // Material description (formulation)
-        MaterialDescription mat_des_;
+        // Formulation used
+        IsotropicFormulation formulation_;
         
         // Block of the matrix 
         Block block_;
@@ -96,7 +96,7 @@ class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrato
 
     public:
 
-        MicromorphicIsotropicLinearIntegrator(IsotropicMicromorphicMaterial& material, Block block);
+        MicromorphicIsotropicLinearIntegrator(MicromorphicIsotropicMaterial& material, Block block);
 
         // Assemble the micromorphic element matrix for a given BilinearForm
         void AssembleElementMatrix(const mfem::FiniteElement& el,mfem::ElementTransformation& Tr, 
@@ -124,7 +124,7 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
     protected:
         
         // Houses the micromorphic material properties (Eringen's formulation only)
-        MicromorphicMaterial* material_;
+        Material* material_;
 
         // Matrices, vectors, and tensors used to compute the element matrices
         mfem::DenseMatrix Gradu_, phi_, F_, chi_, S_, dSdu_, dSdphi_, dMdu_, dMdphi_;
@@ -138,32 +138,32 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_;
         double tau7_, tau8_, tau9_, tau10_, tau11_;
 
-        void ComputeFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+        void ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     mfem::Vector& elresvec);
 
-        void ComputeFDBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+        void ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                     mfem::ElementTransformation& Tr, 
                                     const mfem::Array<const mfem::Vector*>& elfun, 
                                     mfem::Vector& elresvec);
         
-        void ComputeFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+        void ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat);
 
-        void ComputeFDBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+        void ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat);
 
-        void ComputeFDBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+        void ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     mfem::DenseMatrix& elgradmat);
 
-        void ComputeFDBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+        void ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat);
@@ -171,7 +171,7 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
     public:
 
         // Requires an IsotropicMicromorphicMaterial with Eringen material parameters
-        MicromorphicIsotropicIntegrator(MicromorphicMaterial& material) : material_(&material) {}
+        MicromorphicIsotropicIntegrator(Material& material) : material_(&material) {}
 
         // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
@@ -226,20 +226,20 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
         void ComputeA();
 
         template<int dim>
-        void ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+        void ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                         mfem::ElementTransformation& Tr, 
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::Vector& elresvec);
 
         template<int dim>
-        void ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+        void ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat);
 
     public:
 
-        MicromorphicFungIntegrator(MicromorphicMaterial& material) : MicromorphicIsotropicIntegrator(material) {}
+        MicromorphicFungIntegrator(Material& material) : MicromorphicIsotropicIntegrator(material) {}
         
         // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el,

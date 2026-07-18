@@ -10,10 +10,10 @@
 #include <string>
 #include <filesystem>
 
-TEST_CASE("Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
+TEST_CASE("Micromorphic Isotropic 2-D Quadrilateral Nonlinear MoMS Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
@@ -48,8 +48,8 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, material, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, material, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -86,7 +86,7 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -101,10 +101,10 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
 }
 
-TEST_CASE("Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
+TEST_CASE("Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -139,8 +139,8 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, material, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, material, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -177,7 +177,7 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -192,10 +192,10 @@ TEST_CASE("Isotropic Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
 }
 
-TEST_CASE("Isotropic Micromorphic 2-D Gradient Matrix Finite-Difference Verification")
+TEST_CASE("Micromorphic Isotropic 2-D Gradient Matrix Finite-Difference Verification")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";      
@@ -245,7 +245,7 @@ TEST_CASE("Isotropic Micromorphic 2-D Gradient Matrix Finite-Difference Verifica
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -288,10 +288,10 @@ TEST_CASE("Isotropic Micromorphic 2-D Gradient Matrix Finite-Difference Verifica
     REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Isotropic Micromorphic 3-D Gradient Matrix Finite-Difference Verification")
+TEST_CASE("Micromorphic Isotropic 3-D Gradient Matrix Finite-Difference Verification")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/SingleUnitHex.msh";      
@@ -342,7 +342,7 @@ TEST_CASE("Isotropic Micromorphic 3-D Gradient Matrix Finite-Difference Verifica
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences

@@ -4,22 +4,26 @@
 #include "mfem.hpp"
 #include "utilities.hpp"
 
-class FungExponentialIntegrator : public mfem::NonlinearFormIntegrator
+class AffineFungIntegrator : public mfem::NonlinearFormIntegrator
 {
     private:
+
+        // Contains material property coefficients
+        Material* material_;
 
         // Matrices used for element residual/gradient computation
         mfem::DenseMatrix Gradu_, F_, S_, E_, A_, dSdu_;
         mfem::DenseMatrix dNdeta_, dNdx_, dLambdadE_, tmp1_, tmp2_;
 
+        double Lambda_; // Strain-stiffening exponent
+        
         // Material properties and stiffening exponent
-        double a_, A1_, A2_, A3_, A4_, A5_, A6_, Lambda_;
-
-        // Material property coefficients
-        mfem::Array<mfem::Coefficient*> mat_props_;
+        double a_, A1_, A2_, A3_, A4_, A5_, A6_, A7_, A8_, A9_, A10_, A11_;
+        double A12_, A13_, A14_, A15_, A16_, A17_, A18_, A19_, A20_, A21_;
 
         // Get the Voigt index corresponding to i and j
-        int MapVoigt2D(const int i, const int j);
+        template<int dim>
+        int MapVoigt(const int i, const int j);
 
         // Compute the Green-Lagrange strain tensor
         // Result is stored in E_
@@ -27,22 +31,31 @@ class FungExponentialIntegrator : public mfem::NonlinearFormIntegrator
 
         // Compute the energy exponent Lambda
         // Result is stored in Lambda_
+        template<int dim>
         void ComputeLambda();
 
         // Compute the derivative of the energy exponential with 
         // respect to the Green-Lagrange strain
         // Result is stored in dLambdadE_
+        template<int dim>
         void ComputedLambdadE();
 
         // Compute the constant portion of the Voigt stiffness tensor
         // The result is stored in A_
+        template<int dim>
         void ComputeA();
+
+        template<int dim>
+        void ComputeFungBLMResidual(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
+                                    const mfem::Vector& elfun, mfem::Vector& elvect);
+
+        template<int dim>
+        void ComputeFungBLMuGradient(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
+                                    const mfem::Vector& elfun, mfem::DenseMatrix& elmat);
 
     public:
 
-        FungExponentialIntegrator(mfem::Coefficient& a, mfem::Coefficient& A1, mfem::Coefficient& A2,
-                                    mfem::Coefficient& A3, mfem::Coefficient& A4, mfem::Coefficient& A5,
-                                    mfem::Coefficient& A6);
+        AffineFungIntegrator(AffineFungMaterial& material) : material_(&material) {}
 
         void AssembleElementVector(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::Vector& elvect) override;
@@ -51,9 +64,12 @@ class FungExponentialIntegrator : public mfem::NonlinearFormIntegrator
                                     const mfem::Vector& elfun, mfem::DenseMatrix& elmat) override;
 };
 
-class HyperElasticIntegrator : public mfem::NonlinearFormIntegrator
+class AffineIsotropicIntegrator : public mfem::NonlinearFormIntegrator
 {
     private:
+
+        // Houses the material property coefficients
+        Material* material_;
 
         // Matrices used for element residual/gradient computation
         mfem::DenseMatrix Gradu_, F_, S_, dSdu_, tmp1_, dNdeta_, dNdx_;
@@ -61,12 +77,9 @@ class HyperElasticIntegrator : public mfem::NonlinearFormIntegrator
         // Material property values
         double mu_, lambda_;
 
-        // Material property coefficients
-        mfem::Array<mfem::Coefficient*> mat_props_;
-
     public:
 
-        HyperElasticIntegrator(mfem::Coefficient& mu, mfem::Coefficient& lambda);
+        AffineIsotropicIntegrator(AffineIsotropicMaterial& material) : material_(&material) {}
 
         void AssembleElementVector(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::Vector& elvect) override;
@@ -76,7 +89,7 @@ class HyperElasticIntegrator : public mfem::NonlinearFormIntegrator
 
 };
 
-class PK1TractionIntegrator : public CustomNonlinearFormIntegrator
+class AffinePK1TractionIntegrator : public CustomNonlinearFormIntegrator
 {
     private:
 
@@ -89,7 +102,7 @@ class PK1TractionIntegrator : public CustomNonlinearFormIntegrator
 
     public:
         
-        PK1TractionIntegrator() : T_(nullptr), owns_T_(false) {}
+        AffinePK1TractionIntegrator() : T_(nullptr), owns_T_(false) {}
 
         void SetTractionCoefficient(mfem::VectorCoefficient* T, const bool owns_T = true) override;
 
@@ -99,7 +112,7 @@ class PK1TractionIntegrator : public CustomNonlinearFormIntegrator
         void AssembleElementGrad(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr,
                                     const mfem::Vector& elfun, mfem::DenseMatrix& elmat) override;
 
-        ~PK1TractionIntegrator();
+        ~AffinePK1TractionIntegrator();
 };
 
 #endif

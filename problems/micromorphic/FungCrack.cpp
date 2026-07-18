@@ -84,35 +84,10 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    auto a_coeff = mfem::ConstantCoefficient(a);
-    auto A1_coeff = mfem::ConstantCoefficient(A1);
-    auto A2_coeff = mfem::ConstantCoefficient(A2);
-    auto A3_coeff = mfem::ConstantCoefficient(A3);
-    auto A4_coeff = mfem::ConstantCoefficient(A4);
-    auto A5_coeff = mfem::ConstantCoefficient(A5);
-    auto A6_coeff = mfem::ConstantCoefficient(A6);
-    auto eta_coeff = mfem::ConstantCoefficient(eta);
-    auto nu_coeff = mfem::ConstantCoefficient(nu);
-    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
-    auto tau_coeff = mfem::ConstantCoefficient(tau);
-    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
-    auto tau1_coeff = mfem::ConstantCoefficient(tau1);
-    auto tau2_coeff = mfem::ConstantCoefficient(tau2);
-    auto tau3_coeff = mfem::ConstantCoefficient(tau3);
-    auto tau4_coeff = mfem::ConstantCoefficient(tau4);
-    auto tau5_coeff = mfem::ConstantCoefficient(tau5);
-    auto tau6_coeff = mfem::ConstantCoefficient(tau6);
-    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
-    auto tau8_coeff = mfem::ConstantCoefficient(tau8);
-    auto tau9_coeff = mfem::ConstantCoefficient(tau9);
-    auto tau10_coeff = mfem::ConstantCoefficient(tau10);
-    auto tau11_coeff = mfem::ConstantCoefficient(tau11);
-
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a_coeff, A1_coeff, A2_coeff, A3_coeff, A4_coeff, A5_coeff, A6_coeff);
-    MicroMat.SetEringenProps(eta_coeff, nu_coeff, kappa_coeff, tau_coeff, sigma_coeff, tau1_coeff, 
-                                tau2_coeff, tau3_coeff, tau4_coeff, tau5_coeff, tau6_coeff, 
-                                tau7_coeff, tau8_coeff, tau9_coeff, tau10_coeff, tau11_coeff);
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1, A2, A3, A4, A5, A6);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3, tau4, 
+                                tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
@@ -128,7 +103,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(7, phi_yy, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();
@@ -150,7 +125,7 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
                         
     auto sigma_ = mfem::GridFunction(&dg_tensor_space);
-    CalcFungEringenFDUnsymCauchyStress<2>(u, phi, MicroMat, sigma_);
+    CalcMicromorphicFungUnsymCauchyStress<2>(u, phi, material, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);

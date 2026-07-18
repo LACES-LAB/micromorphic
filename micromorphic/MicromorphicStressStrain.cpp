@@ -315,7 +315,7 @@ void CalcMindlinDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 }
 
 void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& sigma)
 {
     int NE = eps.FESpace()->GetNE();
     int dim = eps.FESpace()->GetMesh()->SpaceDimension();
@@ -352,10 +352,10 @@ void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunc
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-            g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+            g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -378,7 +378,7 @@ void CalcMindlinCauchyStress(const mfem::GridFunction& eps, const mfem::GridFunc
 }
 
 void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFunction& e,
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& s)
 {
     int NE = eps.FESpace()->GetNE();
     int dim = eps.FESpace()->GetMesh()->SpaceDimension();
@@ -415,11 +415,11 @@ void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFu
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            b1 = MicroMat.GetMatProp("b1")->Eval(*Tr, int_point);
-            b2 = MicroMat.GetMatProp("b2")->Eval(*Tr, int_point);
-            b3 = MicroMat.GetMatProp("b3")->Eval(*Tr, int_point);
-            g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-            g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
+            b1 = material.GetMatProp("b1")->Eval(*Tr, int_point);
+            b2 = material.GetMatProp("b2")->Eval(*Tr, int_point);
+            b3 = material.GetMatProp("b3")->Eval(*Tr, int_point);
+            g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+            g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -443,7 +443,7 @@ void CalcMindlinRelativeStress(const mfem::GridFunction& eps, const mfem::GridFu
     }
 }
 
-void CalcMindlinDoubleStress(const mfem::GridFunction& K, const IsotropicMicromorphicMaterial& MicroMat, 
+void CalcMindlinDoubleStress(const mfem::GridFunction& K, const MicromorphicIsotropicMaterial& material, 
                             mfem::GridFunction& S)
 {
     int NE = K.FESpace()->GetNE(); 
@@ -483,17 +483,17 @@ void CalcMindlinDoubleStress(const mfem::GridFunction& K, const IsotropicMicromo
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-            A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-            A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-            A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-            A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-            A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+            A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+            A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+            A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+            A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+            A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -604,7 +604,7 @@ void CalcEringenDoubleStrain(const mfem::GridFunction& phi, mfem::GridFunction& 
 }
 
 void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+                                    const MicromorphicIsotropicMaterial& material, mfem::GridFunction& sigma)
 {
     int NE = e.FESpace()->GetNE();
     int dim = e.FESpace()->GetMesh()->SpaceDimension();
@@ -641,13 +641,13 @@ void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridF
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -672,7 +672,7 @@ void CalcEringenUnsymCauchyStress(const mfem::GridFunction& e, const mfem::GridF
 }
 
 void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFunction& eps,  
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& s)
 {
     int NE = e.FESpace()->GetNE();
     int dim = e.FESpace()->GetMesh()->SpaceDimension();
@@ -709,13 +709,13 @@ void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFun
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -739,7 +739,7 @@ void CalcEringenSymCauchyStress(const mfem::GridFunction& e, const mfem::GridFun
     }
 }
 
-void CalcEringenDoubleStress(const mfem::GridFunction& gamma, const IsotropicMicromorphicMaterial& MicroMat, 
+void CalcEringenDoubleStress(const mfem::GridFunction& gamma, const MicromorphicIsotropicMaterial& material, 
                                 mfem::GridFunction& m)
 {
     int NE = gamma.FESpace()->GetNE(); 
@@ -779,17 +779,17 @@ void CalcEringenDoubleStress(const mfem::GridFunction& gamma, const IsotropicMic
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             Tr->SetIntPoint(&int_point);
 
-            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+            tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
             for(int i=0; i<dim; i++)
             {
@@ -831,7 +831,7 @@ void CalcEringenDoubleStress(const mfem::GridFunction& gamma, const IsotropicMic
     }
 }
 
-void CalcEringenFDRelativeStrain(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+void CalcMicromorphicRelativeStrain(const mfem::GridFunction& u, const mfem::GridFunction& phi,
                                     mfem::GridFunction& Eps)
 {
     int NE = u.FESpace()->GetNE();
@@ -911,7 +911,7 @@ void CalcEringenFDRelativeStrain(const mfem::GridFunction& u, const mfem::GridFu
     }
 }
 
-void CalcEringenFDDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunction& phi, mfem::GridFunction& Gamma)
+void CalcMicromorphicDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunction& phi, mfem::GridFunction& Gamma)
 {
     int NE = u.FESpace()->GetNE(); 
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1013,8 +1013,8 @@ void CalcEringenFDDoubleStrain(const mfem::GridFunction& u, const mfem::GridFunc
     }
 }
 
-void CalcEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& S)
+void CalcMicromorphicIsotropicUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& S)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1059,13 +1059,13 @@ void CalcEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFu
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.;
             for(int i=0; i<dim; i++)
@@ -1127,8 +1127,8 @@ void CalcEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFu
     }
 }
 
-void CalcEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& Sigma)
+void CalcMicromorphicIsotropicSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                            const MicromorphicIsotropicMaterial& material, mfem::GridFunction& Sigma)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1173,13 +1173,13 @@ void CalcEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunc
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
         
             F = 0.; chi = 0.;
             for(int i=0; i<dim; i++)
@@ -1240,8 +1240,8 @@ void CalcEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunc
     }
 }
 
-void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& P)
+void CalcMicromorphicIsotropicUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& P)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1286,13 +1286,13 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.; 
             for(int i=0; i<dim; i++)
@@ -1356,8 +1356,8 @@ void CalcEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFu
     }
 }
 
-void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& Pi)
+void CalcMicromorphicIsotropicSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                            const MicromorphicIsotropicMaterial& material, mfem::GridFunction& Pi)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1402,13 +1402,13 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.;
             for(int i=0; i<dim; i++)
@@ -1471,8 +1471,8 @@ void CalcEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunc
     }
 }
 
-void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+void CalcMicromorphicIsotropicUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1517,13 +1517,13 @@ void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::Gri
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_mp = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_mp = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.;
             for(int i=0; i<dim; i++)
@@ -1589,8 +1589,8 @@ void CalcEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::Gri
     }
 }
 
-void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                    const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+void CalcMicromorphicIsotropicSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                const MicromorphicIsotropicMaterial& material, mfem::GridFunction& s)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1636,13 +1636,13 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.;
             for(int i=0; i<dim; i++)
@@ -1707,8 +1707,8 @@ void CalcEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridF
     }
 }
 
-void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                const IsotropicMicromorphicMaterial& MicroMat, mfem::GridFunction& m)
+void CalcMicromorphicIsotropicDoubleStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                            const MicromorphicIsotropicMaterial& material, mfem::GridFunction& m)
 {
     int NE = u.FESpace()->GetNE(); 
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1761,17 +1761,17 @@ void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunc
             FE_phi->CalcDShape(int_point, dNdeta_phi);
             mfem::Mult(dNdeta_phi, Tr->InverseJacobian(), dNdx_phi);
 
-            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+            tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.; Grad_phi = 0.;
             for(int i=0; i<dim; i++)
@@ -1916,8 +1916,8 @@ void CalcEringenFDDoubleStress(const mfem::GridFunction& u, const mfem::GridFunc
     }
 }
 
-double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const IsotropicMicromorphicMaterial &MicroMat)
+double GetMicromorphicIsotropicHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicIsotropicMaterial& material)
 {
     int NE = u.FESpace()->GetNE(); 
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
@@ -1969,24 +1969,24 @@ double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, co
             FE_phi->CalcDShape(int_point, dNdeta_phi);
             mfem::Mult(dNdeta_phi, Tr->InverseJacobian(), dNdx_phi);
 
-            lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-            mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
-            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
+            tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.; Grad_phi = 0.;
             
@@ -2099,8 +2099,8 @@ double GetFDIsotropicMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, co
 }           
 
 template<int dim>
-void CalcFungEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                        const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& S)
+void CalcMicromorphicFungUnsymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                        const MicromorphicFungMaterial& material, mfem::GridFunction& S)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -2147,36 +2147,36 @@ void CalcFungEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::Gr
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.;
@@ -2289,16 +2289,16 @@ void CalcFungEringenFDUnsymPK2Stress(const mfem::GridFunction& u, const mfem::Gr
 }
 
 // Explicit instantiations for 2-D
-template void CalcFungEringenFDUnsymPK2Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& S);
+template void CalcMicromorphicFungUnsymPK2Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& S);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDUnsymPK2Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& S);
+template void CalcMicromorphicFungUnsymPK2Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& S);
 
 template<int dim>
-void CalcFungEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Sigma)
+void CalcMicromorphicFungSymPK2Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                        const MicromorphicFungMaterial& material, mfem::GridFunction& Sigma)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -2345,36 +2345,36 @@ void CalcFungEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::Grid
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.;
@@ -2486,16 +2486,16 @@ void CalcFungEringenFDSymPK2Stress(const mfem::GridFunction& u, const mfem::Grid
 }
 
 // Explicit instantiation for 2-D
-template void CalcFungEringenFDSymPK2Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Sigma);
+template void CalcMicromorphicFungSymPK2Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                const MicromorphicFungMaterial& material, mfem::GridFunction& Sigma);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDSymPK2Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Sigma);
+template void CalcMicromorphicFungSymPK2Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                const MicromorphicFungMaterial& material, mfem::GridFunction& Sigma);
 
 template<int dim>
-void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                        const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& P)
+void CalcMicromorphicFungUnsymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                        const MicromorphicFungMaterial& material, mfem::GridFunction& P)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -2542,36 +2542,36 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.;
@@ -2686,16 +2686,16 @@ void CalcFungEringenFDUnsymPK1Stress(const mfem::GridFunction& u, const mfem::Gr
 }
 
 // Explicit instantiations for 2-D
-template void CalcFungEringenFDUnsymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& P);
+template void CalcMicromorphicFungUnsymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& P);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDUnsymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& P);
+template void CalcMicromorphicFungUnsymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& P);
 
 template<int dim>
-void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Pi)
+void CalcMicromorphicFungSymPK1Stress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                        const MicromorphicFungMaterial& material, mfem::GridFunction& Pi)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -2742,36 +2742,36 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.; 
@@ -2885,16 +2885,16 @@ void CalcFungEringenFDSymPK1Stress(const mfem::GridFunction& u, const mfem::Grid
 }
 
 // Explicit instantiation for 2-D
-template void CalcFungEringenFDSymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Pi);
+template void CalcMicromorphicFungSymPK1Stress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                const MicromorphicFungMaterial& material, mfem::GridFunction& Pi);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDSymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& Pi);
+template void CalcMicromorphicFungSymPK1Stress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                const MicromorphicFungMaterial& material, mfem::GridFunction& Pi);
 
 template<int dim>
-void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                        const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma)
+void CalcMicromorphicFungUnsymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                            const MicromorphicFungMaterial& material, mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -2941,36 +2941,36 @@ void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem:
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_mp = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_mp = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.;
@@ -3087,16 +3087,16 @@ void CalcFungEringenFDUnsymCauchyStress(const mfem::GridFunction& u, const mfem:
 }
 
 // Explicit instantiations for 2-D
-template void CalcFungEringenFDUnsymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+template void CalcMicromorphicFungUnsymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& sigma);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDUnsymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& sigma);
+template void CalcMicromorphicFungUnsymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& sigma);
 
 template<int dim>
-void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                        const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& s)
+void CalcMicromorphicFungSymCauchyStress(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                        const MicromorphicFungMaterial& material, mfem::GridFunction& s)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -3143,36 +3143,36 @@ void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::G
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
             FE_phi->CalcShape(int_point, N_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma_ = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma_ = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
             if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
             }
 
             F = 0.; chi = 0.;
@@ -3288,16 +3288,16 @@ void CalcFungEringenFDSymCauchyStress(const mfem::GridFunction& u, const mfem::G
 }
 
 // Explicit instantiation for 2-D
-template void CalcFungEringenFDSymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+template void CalcMicromorphicFungSymCauchyStress<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& s);
 
 // Explicit instantiation for 3-D
-template void CalcFungEringenFDSymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
-                                                    const FungMicromorphicMaterial& MicroMat, mfem::GridFunction& s);
+template void CalcMicromorphicFungSymCauchyStress<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi, 
+                                                    const MicromorphicFungMaterial& material, mfem::GridFunction& s);
 
 template<int dim>
-double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                            const FungMicromorphicMaterial& MicroMat)
+double GetMicromorphicFungHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                            const MicromorphicFungMaterial& material)
 {
     int NE = u.FESpace()->GetNE();
 
@@ -3352,29 +3352,29 @@ double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const m
             FE_phi->CalcDShape(int_point, dNdeta_phi);
             mfem::Mult(dNdeta_phi, Tr->InverseJacobian(), dNdx_phi);
 
-            a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-            A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-            A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-            A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-            A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-            A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-            A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-            eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-            nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-            kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-            tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-            sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
-            tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-            tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-            tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-            tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-            tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-            tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-            tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-            tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-            tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-            tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-            tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+            eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+            nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+            kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+            tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+            sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
+            tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+            tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+            tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+            tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+            tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+            tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+            tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+            tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+            tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+            tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+            tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
             F = 0.; chi = 0.; Grad_phi = 0.;
             for(int i=0; i<dim; i++)
@@ -3445,21 +3445,21 @@ double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const m
             }
             else if constexpr (dim == 3)
             {
-                A7 = MicroMat.GetMatProp("A7")->Eval(*Tr, int_point);
-                A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-                A9 = MicroMat.GetMatProp("A9")->Eval(*Tr, int_point);
-                A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-                A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-                A12 = MicroMat.GetMatProp("A12")->Eval(*Tr, int_point);
-                A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-                A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-                A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
-                A16 = MicroMat.GetMatProp("A16")->Eval(*Tr, int_point);
-                A17 = MicroMat.GetMatProp("A17")->Eval(*Tr, int_point);
-                A18 = MicroMat.GetMatProp("A18")->Eval(*Tr, int_point);
-                A19 = MicroMat.GetMatProp("A19")->Eval(*Tr, int_point);
-                A20 = MicroMat.GetMatProp("A20")->Eval(*Tr, int_point);
-                A21 = MicroMat.GetMatProp("A21")->Eval(*Tr, int_point);
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
 
                 Lambda = A1*std::pow(E_(0,0), 2);
                 Lambda += A2*std::pow(E_(1,1), 2);
@@ -3534,9 +3534,9 @@ double GetFDFungMicromorphicHelmholtzEnergy(const mfem::GridFunction& u, const m
 }
 
 // Explicit instantiation for 2-D
-template double GetFDFungMicromorphicHelmholtzEnergy<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                        const FungMicromorphicMaterial& MicroMat);
+template double GetMicromorphicFungHelmholtzEnergy<2>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                        const MicromorphicFungMaterial& material);
 
 // Explicit instantiation for 3-D
-template double GetFDFungMicromorphicHelmholtzEnergy<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
-                                                        const FungMicromorphicMaterial& MicroMat);
+template double GetMicromorphicFungHelmholtzEnergy<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
+                                                        const MicromorphicFungMaterial& material);

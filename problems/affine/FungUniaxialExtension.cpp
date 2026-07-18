@@ -51,13 +51,7 @@ int main(int argc, char** argv)
     mfem::GridFunction f(&u_space);
     f = 0.;
 
-    auto a_coeff = mfem::ConstantCoefficient(a);
-    auto A1_coeff = mfem::ConstantCoefficient(A1);
-    auto A2_coeff = mfem::ConstantCoefficient(A2);
-    auto A3_coeff = mfem::ConstantCoefficient(A3);
-    auto A4_coeff = mfem::ConstantCoefficient(A4);
-    auto A5_coeff = mfem::ConstantCoefficient(A5);
-    auto A6_coeff = mfem::ConstantCoefficient(A6);
+    auto material = AffineFungMaterial(a, A1, A2, A3, A4, A5, A6);
 
     std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_x, 0));
@@ -65,8 +59,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(4, 0.));
 
     auto B = CustomNonlinearForm(u_space);
-    B.AddDomainIntegrator(new FungExponentialIntegrator(a_coeff, A1_coeff, A2_coeff, A3_coeff, 
-                                                        A4_coeff, A5_coeff, A6_coeff));
+    B.AddDomainIntegrator(new AffineFungIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, f, u);
 
     auto cns = CustomNewtonSolver();
@@ -87,19 +80,15 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     auto S = mfem::GridFunction(&dg_tensor_space);
-    CalcFungPK2Stress(u, a_coeff, A1_coeff, A2_coeff, A3_coeff, 
-                        A4_coeff, A5_coeff, A6_coeff, S);
+    CalcAffineFungPK2Stress<2>(u, material, S);
 
     auto P = mfem::GridFunction(&dg_tensor_space);
-    CalcFungPK1Stress(u, a_coeff, A1_coeff, A2_coeff, A3_coeff, 
-                        A4_coeff, A5_coeff, A6_coeff, P);
+    CalcAffineFungPK1Stress<2>(u, material, P);
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcFungCauchyStress(u, a_coeff, A1_coeff, A2_coeff, A3_coeff, 
-                            A4_coeff, A5_coeff, A6_coeff, sigma);
+    CalcAffineFungCauchyStress<2>(u, material, sigma);
     
-    double free_energy = GetFungHelmholtzEnergy(u, a_coeff, A1_coeff, A2_coeff, A3_coeff, 
-                                                A4_coeff, A5_coeff, A6_coeff);
+    double free_energy = GetAffineFungHelmholtzEnergy<2>(u, material);
 
     std::ofstream file(ResultFile);
     file.precision(16);

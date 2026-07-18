@@ -46,8 +46,7 @@ int main(int argc, char** argv)
     mfem::GridFunction f(&u_space);
     f = 0.;
 
-    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
-    auto mu_coeff = mfem::ConstantCoefficient(mu);
+    auto material = AffineIsotropicMaterial(lambda, mu);
 
     std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_x, 0));
@@ -55,7 +54,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(4, 0.));
 
     auto B = CustomNonlinearForm(u_space);
-    B.AddDomainIntegrator(new HyperElasticIntegrator(mu_coeff, lambda_coeff));
+    B.AddDomainIntegrator(new AffineIsotropicIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, f, u);
 
     auto cns = CustomNewtonSolver();
@@ -76,15 +75,15 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     auto S = mfem::GridFunction(&dg_tensor_space);
-    CalcHyperElasticPK2Stress(u, mu_coeff, lambda_coeff, S);
+    CalcAffineIsotropicPK2Stress(u, material, S);
 
     auto P = mfem::GridFunction(&dg_tensor_space);
-    CalcHyperElasticPK1Stress(u, mu_coeff, lambda_coeff, P);
+    CalcAffineIsotropicPK1Stress(u, material, P);
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcHyperElasticCauchyStress(u, mu_coeff, lambda_coeff, sigma);
+    CalcAffineIsotropicCauchyStress(u, material, sigma);
     
-    double free_energy = GetHyperElasticHelmholtzEnergy(u, mu_coeff, lambda_coeff);
+    double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
 
     std::ofstream file(ResultFile);
     file.precision(16);

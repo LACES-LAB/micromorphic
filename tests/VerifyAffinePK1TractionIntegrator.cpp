@@ -19,7 +19,7 @@ TEST_CASE("Affine PK1 Traction Integrator Residual Verification")
     auto r = mfem::GridFunction(&u_space);
     r = 0.;
 
-    auto PK1TI = new PK1TractionIntegrator();
+    auto PK1TI = new AffinePK1TractionIntegrator();
     auto T = mfem::VectorConstantCoefficient(mfem::Vector({1., 2.}));
     PK1TI->SetTractionCoefficient(&T, false);
 

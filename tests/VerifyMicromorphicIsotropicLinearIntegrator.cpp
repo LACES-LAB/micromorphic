@@ -8,8 +8,8 @@
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
     
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
@@ -53,26 +53,26 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -100,8 +100,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -145,26 +145,26 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -192,8 +192,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -237,26 +237,26 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -284,8 +284,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     std::string MeshFile = "../../tests/meshes/TetrahedralUnitCube.msh";
@@ -329,26 +329,26 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -376,8 +376,8 @@ TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
         
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
@@ -421,26 +421,26 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -468,8 +468,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral 
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -513,26 +513,26 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -560,8 +560,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 2-D Triangle Globa
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/HexehedralUnitCube.msh";
@@ -605,26 +605,26 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 
@@ -652,8 +652,8 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Hexehedral Glo
 
 TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Global Assembly Solve")
 {
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TetrahedralUnitCube.msh";
@@ -697,26 +697,26 @@ TEST_CASE("Eringen's Isotropic Micromorphic Linear Elasticity 3-D Tetrahedral Gl
     SetBoundaryConditionValues(u_exact, uDirichletBCDOFs, x.GetBlock(0));
     SetBoundaryConditionValues(phi_exact, phiDirichletBCDOFs, x.GetBlock(1));
 
-    Manufacturef(&u_space, MicroMat, b.GetBlock(0));
-    ManufacturePsi(&phi_space, MicroMat, b.GetBlock(1));
+    Manufacturef(&u_space, material, b.GetBlock(0));
+    ManufacturePsi(&phi_space, material, b.GetBlock(1));
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
     a1.Assemble();
     a1.Finalize();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
     a2.Assemble();
     a2.Finalize();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
     a3.Assemble();
     a3.Finalize();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(MicroMat, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
     a4.Assemble();
     a4.Finalize();
 

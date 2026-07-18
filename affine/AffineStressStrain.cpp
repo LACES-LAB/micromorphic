@@ -94,13 +94,13 @@ void CalcVonMisesStress(mfem::GridFunction& sigma, mfem::GridFunction& VMStress)
     }
 }
 
-void CalcHyperElasticPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& mu, 
-                                    mfem::Coefficient& lambda, mfem::GridFunction& S)
+void CalcAffineIsotropicPK2Stress(const mfem::GridFunction& u, const AffineIsotropicMaterial& material, 
+                                    mfem::GridFunction& S)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double lambda_val, mu_val;
+    double lambda, mu;
     mfem::DenseMatrix F(dim), S_(dim), E(dim), dNdeta, dNdx;
     mfem::Array<int> vdofs;
     
@@ -126,8 +126,8 @@ void CalcHyperElasticPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& m
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            lambda_val = lambda.Eval(*Tr, int_point);
-            mu_val = mu.Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
 
             F = 0.; S_ = 0.;
 
@@ -155,12 +155,12 @@ void CalcHyperElasticPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& m
             {
                 for (int j=0; j<dim; j++)
                 {
-                    S_(i,j) += 2. * mu_val * E(i,j);
+                    S_(i,j) += 2. * mu * E(i,j);
                     if (i == j)
                     {
                         for (int k=0; k<dim; k++)
                         {
-                            S_(i,j) += lambda_val * E(k,k);
+                            S_(i,j) += lambda * E(k,k);
                         }
                     }
                 }
@@ -177,13 +177,13 @@ void CalcHyperElasticPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& m
     }
 }
 
-void CalcHyperElasticPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& mu, 
-                                    mfem::Coefficient& lambda, mfem::GridFunction& P)
+void CalcAffineIsotropicPK1Stress(const mfem::GridFunction& u, const AffineIsotropicMaterial& material, 
+                                    mfem::GridFunction& P)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double lambda_val, mu_val;
+    double lambda, mu;
     mfem::DenseMatrix F(dim), S(dim), E(dim), dNdeta, dNdx, P_(dim);
     mfem::Array<int> vdofs;
     
@@ -209,8 +209,8 @@ void CalcHyperElasticPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& m
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            lambda_val = lambda.Eval(*Tr, int_point);
-            mu_val = mu.Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
 
             F = 0.; S = 0.;
 
@@ -238,12 +238,12 @@ void CalcHyperElasticPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& m
             {
                 for (int j=0; j<dim; j++)
                 {
-                    S(i,j) += 2. * mu_val * E(i,j);
+                    S(i,j) += 2. * mu * E(i,j);
                     if (i == j)
                     {
                         for (int k=0; k<dim; k++)
                         {
-                            S(i,j) += lambda_val * E(k,k);
+                            S(i,j) += lambda * E(k,k);
                         }
                     }
                 }
@@ -262,13 +262,13 @@ void CalcHyperElasticPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& m
     }
 }
 
-void CalcHyperElasticCauchyStress(const mfem::GridFunction& u, mfem::Coefficient& mu, 
-                                    mfem::Coefficient& lambda, mfem::GridFunction& sigma)
+void CalcAffineIsotropicCauchyStress(const mfem::GridFunction& u, const AffineIsotropicMaterial& material, 
+                                        mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double lambda_val, mu_val, J;
+    double lambda, mu, J;
     mfem::DenseMatrix F(dim), S(dim), E(dim), dNdeta, dNdx, P(dim), sigma_(dim);
     mfem::Array<int> vdofs;
     
@@ -294,8 +294,8 @@ void CalcHyperElasticCauchyStress(const mfem::GridFunction& u, mfem::Coefficient
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            lambda_val = lambda.Eval(*Tr, int_point);
-            mu_val = mu.Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
 
             F = 0.; S = 0.;
 
@@ -323,12 +323,12 @@ void CalcHyperElasticCauchyStress(const mfem::GridFunction& u, mfem::Coefficient
             {
                 for (int j=0; j<dim; j++)
                 {
-                    S(i,j) += 2. * mu_val * E(i,j);
+                    S(i,j) += 2. * mu * E(i,j);
                     if (i == j)
                     {
                         for (int k=0; k<dim; k++)
                         {
-                            S(i,j) += lambda_val * E(k,k);
+                            S(i,j) += lambda * E(k,k);
                         }
                     }
                 }
@@ -349,13 +349,12 @@ void CalcHyperElasticCauchyStress(const mfem::GridFunction& u, mfem::Coefficient
     }
 }
 
-double GetHyperElasticHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coefficient& mu, 
-                                        mfem::Coefficient& lambda)
+double GetAffineIsotropicHelmholtzEnergy(const mfem::GridFunction& u, const AffineIsotropicMaterial& material)
 {
     int NE = u.FESpace()->GetNE(); 
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double lambda_val, mu_val;
+    double lambda, mu;
     double ip_free_energy, total_free_energy = 0.;
     mfem::DenseMatrix F(dim), E(dim), dNdeta_u, dNdx_u;
     mfem::Array<int> u_vdofs;
@@ -381,8 +380,8 @@ double GetHyperElasticHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coeffic
             FE->CalcDShape(int_point, dNdeta_u);
             mfem::Mult(dNdeta_u, Tr->InverseJacobian(), dNdx_u);
 
-            lambda_val = lambda.Eval(*Tr, int_point);
-            mu_val = mu.Eval(*Tr, int_point);
+            lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+            mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
 
             F = 0.;
             
@@ -422,8 +421,8 @@ double GetHyperElasticHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coeffic
                     {
                         for (int n=0; n<dim; n++)
                         {
-                            ip_free_energy += E(k,l) * lambda_val*(k==l)*(m==n) * E(m,n) / 2.;
-                            ip_free_energy += E(k,l) * mu_val*((k==m)*(l==n) + (k==n)*(l==m)) * E(m,n) / 2.;
+                            ip_free_energy += E(k,l) * lambda*(k==l)*(m==n) * E(m,n) / 2.;
+                            ip_free_energy += E(k,l) * mu*((k==m)*(l==n) + (k==n)*(l==m)) * E(m,n) / 2.;
                         }
                     }
                 }
@@ -435,17 +434,16 @@ double GetHyperElasticHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coeffic
     return total_free_energy;
 }           
 
-void CalcFungPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::Coefficient& A1, 
-                        mfem::Coefficient& A2, mfem::Coefficient& A3, mfem::Coefficient& A4, 
-                        mfem::Coefficient& A5, mfem::Coefficient& A6, mfem::GridFunction& S)
+template<int dim>
+void CalcAffineFungPK2Stress(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& S)
 {
     int NE = u.FESpace()->GetNE();
-    int dim = u.FESpace()->GetMesh()->SpaceDimension();
 
-    MFEM_VERIFY(dim == 2, "PK2 Fung stress recovery only implemented for 2-D.");
+    double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
+    double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21;
+    double Lambda;
 
-    double a_val, A1_val, A2_val, A3_val, A4_val, A5_val, A6_val, Lambda, J;
-    mfem::DenseMatrix F(dim), E_(dim), S_(dim), dNdeta, dNdx;
+    mfem::DenseMatrix F(dim), E(dim), S_(dim), dNdeta, dNdx;
     mfem::Array<int> vdofs;
     
     S = 0.;
@@ -470,15 +468,34 @@ void CalcFungPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            a_val = a.Eval(*Tr, int_point);
-            A1_val = A1.Eval(*Tr, int_point);
-            A2_val = A2.Eval(*Tr, int_point);
-            A3_val = A3.Eval(*Tr, int_point);
-            A4_val = A4.Eval(*Tr, int_point);
-            A5_val = A5.Eval(*Tr, int_point);
-            A6_val = A6.Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
 
-            F = 0.;
+            if constexpr (dim == 3)
+            {
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
+            }
+
+            F = 0.; S_ = 0.;
 
             for(int i=0; i<dim; i++)
             {
@@ -489,49 +506,91 @@ void CalcFungPK2Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::
                 }
             }
 
-            mfem::MultAtB(F, F, E_);
+            mfem::MultAtB(F, F, E);
 
             for (int i=0; i<dim; i++)
             {
                 for (int j=0; j<dim; j++)
                 {
-                    if (i == j) {E_(i,j) -= 1.;}
-                    E_(i,j) /= 2.;
+                    if (i == j) {E(i,j) -= 1.;}
+                    E(i,j) /= 2.;
                 }
             }
 
-            Lambda = A1_val*std::pow(E_(0,0), 2);
-            Lambda += A2_val*std::pow(E_(1,1), 2);
-            Lambda += 2.*A3_val*E_(0,0)*E_(1,1);
-            Lambda += A4_val*std::pow(E_(0,1), 2);
-            Lambda += 2.*A5_val*E_(0,1)*E_(0,0);
-            Lambda += 2.*A6_val*E_(0,1)*E_(1,1);
+            if constexpr (dim == 2)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
 
-            S_(0,0) = a_val*(A1_val*E_(0,0) + A3_val*E_(1,1) + A5_val*E_(0,1))*std::exp(Lambda);
-            S_(0,1) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S_(1,0) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S_(1,1) = a_val*(A2_val*E_(1,1) + A3_val*E_(0,0) + A6_val*E_(0,1))*std::exp(Lambda);
+                S_(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1))*std::exp(Lambda);
+                S_(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S_(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S_(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1))*std::exp(Lambda);
+            }
+            else if constexpr (dim == 3)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
+                Lambda += 2.*A7*E(0,1)*E(2,2);
+                Lambda += 2.*A8*E(0,1)*E(1,2);
+                Lambda += 2.*A9*E(0,1)*E(0,2);
+                Lambda += A10*std::pow(E(2,2), 2);
+                Lambda += 2.*A11*E(0,0)*E(2,2);
+                Lambda += 2.*A12*E(1,1)*E(2,2);
+                Lambda += A13*std::pow(E(0,2), 2);
+                Lambda += 2.*A14*E(0,2)*E(0,0);
+                Lambda += 2.*A15*E(0,2)*E(1,1);
+                Lambda += 2.*A16*E(0,2)*E(2,2);
+                Lambda += 2.*A17*E(0,2)*E(1,2);
+                Lambda += A18*std::pow(E(1,2), 2);
+                Lambda += 2.*A19*E(1,2)*E(0,0);
+                Lambda += 2.*A20*E(1,2)*E(1,1);
+                Lambda += 2.*A21*E(1,2)*E(2,2);
+
+                S_(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1) + A11*E(2,2) + A14*E(0,2) + A19*E(1,2))*std::exp(Lambda);
+                S_(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S_(0,2) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S_(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S_(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1) + A12*E(2,2) + A15*E(0,2) + A20*E(1,2))*std::exp(Lambda);
+                S_(1,2) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S_(2,0) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S_(2,1) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S_(2,2) += a*(A7*E(0,1) + A10*E(2,2) + A11*E(0,0) + A12*E(1,1) + A16*E(0,2) + A12*E(2,3))*std::exp(Lambda);                
+            }
 
             for (int i=0; i<dim; i++)
             {
                 for (int j=0; j<dim; j++)
                 {
-                    S[NE*(dim*i+j) + el] += S_(i,j)*int_point.weight;
+                    S[NE*(dim*i+j) + el] += S_(i,j) * int_point.weight;
                 }
             }
         }
     }    
 }
 
-void CalcFungPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::Coefficient& A1, 
-                        mfem::Coefficient& A2, mfem::Coefficient& A3, mfem::Coefficient& A4, 
-                        mfem::Coefficient& A5, mfem::Coefficient& A6, mfem::GridFunction& P)
+// Explicit instantiations for 2-D and 3-D
+template void CalcAffineFungPK2Stress<2>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& S);
+template void CalcAffineFungPK2Stress<3>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& S);
+
+template<int dim>
+void CalcAffineFungPK1Stress(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& P)
 {
     int NE = u.FESpace()->GetNE();
-    int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double a_val, A1_val, A2_val, A3_val, A4_val, A5_val, A6_val, Lambda, J;
-    mfem::DenseMatrix F(dim), E_(dim), S(dim), dNdeta, dNdx, P_(dim);
+    double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
+    double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21;
+    double Lambda;
+
+    mfem::DenseMatrix F(dim), E(dim), S(dim), dNdeta, dNdx, P_(dim);
     mfem::Array<int> vdofs;
     
     P = 0.;
@@ -556,15 +615,34 @@ void CalcFungPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            a_val = a.Eval(*Tr, int_point);
-            A1_val = A1.Eval(*Tr, int_point);
-            A2_val = A2.Eval(*Tr, int_point);
-            A3_val = A3.Eval(*Tr, int_point);
-            A4_val = A4.Eval(*Tr, int_point);
-            A5_val = A5.Eval(*Tr, int_point);
-            A6_val = A6.Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
 
-            F = 0.;
+            if constexpr (dim == 3)
+            {
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
+            }
+
+            F = 0.; S = 0.;
 
             for(int i=0; i<dim; i++)
             {
@@ -575,28 +653,65 @@ void CalcFungPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::
                 }
             }
 
-            mfem::MultAtB(F, F, E_);
+            mfem::MultAtB(F, F, E);
 
             for (int i=0; i<dim; i++)
             {
                 for (int j=0; j<dim; j++)
                 {
-                    if (i == j) {E_(i,j) -= 1.;}
-                    E_(i,j) /= 2.;
+                    if (i == j) {E(i,j) -= 1.;}
+                    E(i,j) /= 2.;
                 }
             }
 
-            Lambda = A1_val*std::pow(E_(0,0), 2);
-            Lambda += A2_val*std::pow(E_(1,1), 2);
-            Lambda += 2.*A3_val*E_(0,0)*E_(1,1);
-            Lambda += A4_val*std::pow(E_(0,1), 2);
-            Lambda += 2.*A5_val*E_(0,1)*E_(0,0);
-            Lambda += 2.*A6_val*E_(0,1)*E_(1,1);
+            if constexpr (dim == 2)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
 
-            S(0,0) = a_val*(A1_val*E_(0,0) + A3_val*E_(1,1) + A5_val*E_(0,1))*std::exp(Lambda);
-            S(0,1) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S(1,0) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S(1,1) = a_val*(A2_val*E_(1,1) + A3_val*E_(0,0) + A6_val*E_(0,1))*std::exp(Lambda);
+                S(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1))*std::exp(Lambda);
+                S(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1))*std::exp(Lambda);
+            }
+            else if constexpr (dim == 3)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
+                Lambda += 2.*A7*E(0,1)*E(2,2);
+                Lambda += 2.*A8*E(0,1)*E(1,2);
+                Lambda += 2.*A9*E(0,1)*E(0,2);
+                Lambda += A10*std::pow(E(2,2), 2);
+                Lambda += 2.*A11*E(0,0)*E(2,2);
+                Lambda += 2.*A12*E(1,1)*E(2,2);
+                Lambda += A13*std::pow(E(0,2), 2);
+                Lambda += 2.*A14*E(0,2)*E(0,0);
+                Lambda += 2.*A15*E(0,2)*E(1,1);
+                Lambda += 2.*A16*E(0,2)*E(2,2);
+                Lambda += 2.*A17*E(0,2)*E(1,2);
+                Lambda += A18*std::pow(E(1,2), 2);
+                Lambda += 2.*A19*E(1,2)*E(0,0);
+                Lambda += 2.*A20*E(1,2)*E(1,1);
+                Lambda += 2.*A21*E(1,2)*E(2,2);
+
+                S(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1) + A11*E(2,2) + A14*E(0,2) + A19*E(1,2))*std::exp(Lambda);
+                S(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S(0,2) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1) + A12*E(2,2) + A15*E(0,2) + A20*E(1,2))*std::exp(Lambda);
+                S(1,2) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S(2,0) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S(2,1) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S(2,2) += a*(A7*E(0,1) + A10*E(2,2) + A11*E(0,0) + A12*E(1,1) + A16*E(0,2) + A12*E(2,3))*std::exp(Lambda);                
+            }
 
             mfem::MultABt(S, F, P_);
 
@@ -604,22 +719,27 @@ void CalcFungPK1Stress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::
             {
                 for (int j=0; j<dim; j++)
                 {
-                    P[NE*(dim*i+j) + el] += P_(i,j)*int_point.weight;
+                    P[NE*(dim*i+j) + el] += P_(i,j) * int_point.weight;
                 }
             }
         }
     }    
 }
 
-void CalcFungCauchyStress(const mfem::GridFunction& u, mfem::Coefficient& a, mfem::Coefficient& A1, 
-                            mfem::Coefficient& A2, mfem::Coefficient& A3, mfem::Coefficient& A4, 
-                            mfem::Coefficient& A5, mfem::Coefficient& A6, mfem::GridFunction& sigma)
+// Explicit instantiations for 2-D and 3-D
+template void CalcAffineFungPK1Stress<2>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& P);
+template void CalcAffineFungPK1Stress<3>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& P);
+
+template<int dim>
+void CalcAffineFungCauchyStress(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& sigma)
 {
     int NE = u.FESpace()->GetNE();
-    int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double a_val, A1_val, A2_val, A3_val, A4_val, A5_val, A6_val, Lambda, J;
-    mfem::DenseMatrix F(dim), E_(dim), S(dim), dNdeta, dNdx, P(dim), sigma_(dim);
+    double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
+    double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21;
+    double Lambda, J;
+
+    mfem::DenseMatrix F(dim), E(dim), S(dim), dNdeta, dNdx, P(dim), sigma_(dim);
     mfem::Array<int> vdofs;
     
     sigma = 0.;
@@ -644,15 +764,34 @@ void CalcFungCauchyStress(const mfem::GridFunction& u, mfem::Coefficient& a, mfe
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            a_val = a.Eval(*Tr, int_point);
-            A1_val = A1.Eval(*Tr, int_point);
-            A2_val = A2.Eval(*Tr, int_point);
-            A3_val = A3.Eval(*Tr, int_point);
-            A4_val = A4.Eval(*Tr, int_point);
-            A5_val = A5.Eval(*Tr, int_point);
-            A6_val = A6.Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
 
-            F = 0.;
+            if constexpr (dim == 3)
+            {
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
+            }
+
+            F = 0.; S = 0.;
 
             for(int i=0; i<dim; i++)
             {
@@ -663,28 +802,65 @@ void CalcFungCauchyStress(const mfem::GridFunction& u, mfem::Coefficient& a, mfe
                 }
             }
 
-            mfem::MultAtB(F, F, E_);
+            mfem::MultAtB(F, F, E);
 
             for (int i=0; i<dim; i++)
             {
                 for (int j=0; j<dim; j++)
                 {
-                    if (i == j) {E_(i,j) -= 1.;}
-                    E_(i,j) /= 2.;
+                    if (i == j) {E(i,j) -= 1.;}
+                    E(i,j) /= 2.;
                 }
             }
 
-            Lambda = A1_val*std::pow(E_(0,0), 2);
-            Lambda += A2_val*std::pow(E_(1,1), 2);
-            Lambda += 2.*A3_val*E_(0,0)*E_(1,1);
-            Lambda += A4_val*std::pow(E_(0,1), 2);
-            Lambda += 2.*A5_val*E_(0,1)*E_(0,0);
-            Lambda += 2.*A6_val*E_(0,1)*E_(1,1);
+            if constexpr (dim == 2)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
 
-            S(0,0) = a_val*(A1_val*E_(0,0) + A3_val*E_(1,1) + A5_val*E_(0,1))*std::exp(Lambda);
-            S(0,1) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S(1,0) = a_val*(A4_val*E_(0,1) + A5_val*E_(0,0) + A6_val*E_(1,1))*std::exp(Lambda);
-            S(1,1) = a_val*(A2_val*E_(1,1) + A3_val*E_(0,0) + A6_val*E_(0,1))*std::exp(Lambda);
+                S(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1))*std::exp(Lambda);
+                S(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1))*std::exp(Lambda);
+                S(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1))*std::exp(Lambda);
+            }
+            else if constexpr (dim == 3)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
+                Lambda += 2.*A7*E(0,1)*E(2,2);
+                Lambda += 2.*A8*E(0,1)*E(1,2);
+                Lambda += 2.*A9*E(0,1)*E(0,2);
+                Lambda += A10*std::pow(E(2,2), 2);
+                Lambda += 2.*A11*E(0,0)*E(2,2);
+                Lambda += 2.*A12*E(1,1)*E(2,2);
+                Lambda += A13*std::pow(E(0,2), 2);
+                Lambda += 2.*A14*E(0,2)*E(0,0);
+                Lambda += 2.*A15*E(0,2)*E(1,1);
+                Lambda += 2.*A16*E(0,2)*E(2,2);
+                Lambda += 2.*A17*E(0,2)*E(1,2);
+                Lambda += A18*std::pow(E(1,2), 2);
+                Lambda += 2.*A19*E(1,2)*E(0,0);
+                Lambda += 2.*A20*E(1,2)*E(1,1);
+                Lambda += 2.*A21*E(1,2)*E(2,2);
+
+                S(0,0) += a*(A1*E(0,0) + A3*E(1,1) + A5*E(0,1) + A11*E(2,2) + A14*E(0,2) + A19*E(1,2))*std::exp(Lambda);
+                S(0,1) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S(0,2) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S(1,0) += a*(A4*E(0,1) + A5*E(0,0) + A6*E(1,1) + A7*E(2,2) + A8*E(1,2) + A9*E(0,2))*std::exp(Lambda);
+                S(1,1) += a*(A2*E(1,1) + A3*E(0,0) + A6*E(0,1) + A12*E(2,2) + A15*E(0,2) + A20*E(1,2))*std::exp(Lambda);
+                S(1,2) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S(2,0) += a*(A9*E(0,1) + A13*E(0,2) + A14*E(0,0) + A15*E(1,1) + A16*E(2,2) + A17*E(1,2))*std::exp(Lambda);
+                S(2,1) += a*(A8*E(0,1) + A17*E(0,2) + A18*E(1,2) + A19*E(0,0) + A20*E(1,1) + A21*E(2,2))*std::exp(Lambda);
+                S(2,2) += a*(A7*E(0,1) + A10*E(2,2) + A11*E(0,0) + A12*E(1,1) + A16*E(0,2) + A12*E(2,3))*std::exp(Lambda);                
+            }
 
             J = F.Det();
             mfem::MultABt(S, F, P);
@@ -701,15 +877,19 @@ void CalcFungCauchyStress(const mfem::GridFunction& u, mfem::Coefficient& a, mfe
     }    
 }
 
-double GetFungHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coefficient& a, 
-                                mfem::Coefficient& A1, mfem::Coefficient& A2, 
-                                mfem::Coefficient& A3, mfem::Coefficient& A4, 
-                                mfem::Coefficient& A5, mfem::Coefficient& A6)
+// Explicit instantiations for 2-D and 3-D
+template void CalcAffineFungCauchyStress<2>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& sigma);
+template void CalcAffineFungCauchyStress<3>(const mfem::GridFunction& u, const AffineFungMaterial& material, mfem::GridFunction& sigma);
+
+template<int dim>
+double GetAffineFungHelmholtzEnergy(const mfem::GridFunction& u, const AffineFungMaterial& material)
 {
     int NE = u.FESpace()->GetNE();
-    int dim = u.FESpace()->GetMesh()->SpaceDimension();
     
-    double a_val, A1_val, A2_val, A3_val, A4_val, A5_val, A6_val, Lambda, free_energy = 0.;
+    double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
+    double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21;
+    double Lambda, free_energy = 0.;
+
     mfem::DenseMatrix F(dim), E(dim), dNdeta, dNdx;
     mfem::Array<int> vdofs;
     
@@ -734,15 +914,35 @@ double GetFungHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coefficient& a,
             FE->CalcDShape(int_point, dNdeta);
             mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
 
-            a_val = a.Eval(*Tr, int_point);
-            A1_val = A1.Eval(*Tr, int_point);
-            A2_val = A2.Eval(*Tr, int_point);
-            A3_val = A3.Eval(*Tr, int_point);
-            A4_val = A4.Eval(*Tr, int_point);
-            A5_val = A5.Eval(*Tr, int_point);
-            A6_val = A6.Eval(*Tr, int_point);
+            a = material.GetMatProp("a")->Eval(*Tr, int_point);
+            A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+            A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+            A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+            A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+            A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+            A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+
+            if constexpr (dim == 3)
+            {
+                A7 = material.GetMatProp("A7")->Eval(*Tr, int_point);
+                A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+                A9 = material.GetMatProp("A9")->Eval(*Tr, int_point);
+                A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+                A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+                A12 = material.GetMatProp("A12")->Eval(*Tr, int_point);
+                A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+                A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+                A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
+                A16 = material.GetMatProp("A16")->Eval(*Tr, int_point);
+                A17 = material.GetMatProp("A17")->Eval(*Tr, int_point);
+                A18 = material.GetMatProp("A18")->Eval(*Tr, int_point);
+                A19 = material.GetMatProp("A19")->Eval(*Tr, int_point);
+                A20 = material.GetMatProp("A20")->Eval(*Tr, int_point);
+                A21 = material.GetMatProp("A21")->Eval(*Tr, int_point);
+            }
 
             F = 0.;
+
             for(int i=0; i<dim; i++)
             {
                 for(int j=0; j<dim; j++)
@@ -763,16 +963,47 @@ double GetFungHelmholtzEnergy(const mfem::GridFunction& u, mfem::Coefficient& a,
                 }
             } 
 
-            Lambda = A1_val*std::pow(E(0,0), 2);
-            Lambda += A2_val*std::pow(E(1,1), 2);
-            Lambda += 2.*A3_val*E(0,0)*E(1,1);
-            Lambda += A4_val*std::pow(E(0,1), 2);
-            Lambda += 2.*A5_val*E(0,1)*E(0,0);
-            Lambda += 2.*A6_val*E(0,1)*E(1,1);
+            if constexpr (dim == 2)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
+            }
+            else if constexpr (dim == 3)
+            {
+                Lambda = A1*std::pow(E(0,0), 2);
+                Lambda += A2*std::pow(E(1,1), 2);
+                Lambda += 2.*A3*E(0,0)*E(1,1);
+                Lambda += A4*std::pow(E(0,1), 2);
+                Lambda += 2.*A5*E(0,1)*E(0,0);
+                Lambda += 2.*A6*E(0,1)*E(1,1);
+                Lambda += 2.*A7*E(0,1)*E(2,2);
+                Lambda += 2.*A8*E(0,1)*E(1,2);
+                Lambda += 2.*A9*E(0,1)*E(0,2);
+                Lambda += A10*std::pow(E(2,2), 2);
+                Lambda += 2.*A11*E(0,0)*E(2,2);
+                Lambda += 2.*A12*E(1,1)*E(2,2);
+                Lambda += A13*std::pow(E(0,2), 2);
+                Lambda += 2.*A14*E(0,2)*E(0,0);
+                Lambda += 2.*A15*E(0,2)*E(1,1);
+                Lambda += 2.*A16*E(0,2)*E(2,2);
+                Lambda += 2.*A17*E(0,2)*E(1,2);
+                Lambda += A18*std::pow(E(1,2), 2);
+                Lambda += 2.*A19*E(1,2)*E(0,0);
+                Lambda += 2.*A20*E(1,2)*E(1,1);
+                Lambda += 2.*A21*E(1,2)*E(2,2);
+            }
 
-            free_energy += (a_val/2.) * (std::exp(Lambda) - 1.) * int_point.weight * Tr->Weight();
+            free_energy += (a/2.) * (std::exp(Lambda) - 1.) * int_point.weight * Tr->Weight();
         }
     }
 
     return free_energy;
 }
+
+// Explicit instantiations for 2-D and 3-D
+template double GetAffineFungHelmholtzEnergy<2>(const mfem::GridFunction& u, const AffineFungMaterial& material);
+template double GetAffineFungHelmholtzEnergy<3>(const mfem::GridFunction& u, const AffineFungMaterial& material);

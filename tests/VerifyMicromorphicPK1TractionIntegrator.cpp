@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 
-TEST_CASE("PK1 Micromorphic Traction Integrator Residual Verification")
+TEST_CASE("Micromorphic PK1 Traction Integrator Residual Verification")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";      
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);

@@ -2,9 +2,9 @@
 
 using MILI = MicromorphicIsotropicLinearIntegrator;
 
-MILI::MicromorphicIsotropicLinearIntegrator(IsotropicMicromorphicMaterial& material, Block block)
+MILI::MicromorphicIsotropicLinearIntegrator(MicromorphicIsotropicMaterial& material, Block block)
 {
-    mat_des_ = material.GetMaterialDescription();
+    formulation_ = material.GetFormulation();
     material_ = &material;
     block_ = block;
 }
@@ -284,11 +284,11 @@ void MILI::AssembleElementMatrix(const mfem::FiniteElement& el, mfem::ElementTra
 {
     if (block_ == Block::TopLeft)
     {
-        if (mat_des_ == MaterialDescription::IsotropicMindlin) 
+        if (formulation_ == IsotropicFormulation::Mindlin) 
         { 
             AssembleMindlinTopLeftElementMatrix(el, Tr, elmat);
         }
-        else if (mat_des_ == MaterialDescription::IsotropicEringen)
+        else if (formulation_ == IsotropicFormulation::Eringen)
         {
             AssembleEringenTopLeftElementMatrix(el, Tr, elmat);
         }
@@ -296,11 +296,11 @@ void MILI::AssembleElementMatrix(const mfem::FiniteElement& el, mfem::ElementTra
     }
     else if (block_ == Block::BottomRight)
     {
-        if (mat_des_ == MaterialDescription::IsotropicMindlin)
+        if (formulation_ == IsotropicFormulation::Mindlin)
         {
             AssembleMindlinBottomRightElementMatrix(el, Tr, elmat);
         }
-        else if (mat_des_ == MaterialDescription::IsotropicEringen)
+        else if (formulation_ == IsotropicFormulation::Eringen)
         {
             AssembleEringenBottomRightElementMatrix(el, Tr, elmat);
         }
@@ -532,11 +532,11 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
 {
     if(block_ == Block::TopRight)
     {
-        if (mat_des_ == MaterialDescription::IsotropicMindlin)
+        if (formulation_ == IsotropicFormulation::Mindlin)
         {
             AssembleMindlinTopRightElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
-        else if (mat_des_ == MaterialDescription::IsotropicEringen)
+        else if (formulation_ == IsotropicFormulation::Eringen)
         {
             AssembleEringenTopRightElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
@@ -544,11 +544,11 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
     }
     else if (block_ == Block::BottomLeft)
     {
-        if (mat_des_ == MaterialDescription::IsotropicMindlin)
+        if (formulation_ == IsotropicFormulation::Mindlin)
         {
             AssembleMindlinBottomLeftElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
-        else if (mat_des_ == MaterialDescription::IsotropicEringen)
+        else if (formulation_ == IsotropicFormulation::Eringen)
         {
             AssembleEringenBottomLeftElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
@@ -559,7 +559,7 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
 
 using MII = MicromorphicIsotropicIntegrator;
 
-void MII::ComputeFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                                 mfem::ElementTransformation& Tr, 
                                                 const mfem::Array<const mfem::Vector*>& elfun,
                                                 mfem::Vector& elresvec)
@@ -663,7 +663,7 @@ void MII::ComputeFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el
     }
 }
 
-void MII::ComputeFDBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                                 mfem::ElementTransformation& Tr, 
                                                 const mfem::Array<const mfem::Vector*>& elfun, 
                                                 mfem::Vector& elresvec)
@@ -870,7 +870,7 @@ void MII::ComputeFDBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el
     }
 }
 
-void MII::ComputeFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                                 mfem::ElementTransformation& Tr,
                                                 const mfem::Array<const mfem::Vector*>& elfun,
                                                 mfem::DenseMatrix& elgradmat)
@@ -1020,7 +1020,7 @@ void MII::ComputeFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& e
     }
 }
 
-void MII::ComputeFDBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                                     mfem::ElementTransformation& Tr,
                                                     const mfem::Array<const mfem::Vector*>& elfun,
                                                     mfem::DenseMatrix& elgradmat)
@@ -1124,7 +1124,7 @@ void MII::ComputeFDBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>&
     }
 }
 
-void MII::ComputeFDBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                                 mfem::ElementTransformation& Tr,
                                                 const mfem::Array<const mfem::Vector*>& elfun,
                                                 mfem::DenseMatrix& elgradmat)
@@ -1478,7 +1478,7 @@ void MII::ComputeFDBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& e
     }
 }
 
-void MII::ComputeFDBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                                     mfem::ElementTransformation& Tr,
                                                     const mfem::Array<const mfem::Vector*>& elfun,
                                                     mfem::DenseMatrix& elgradmat)
@@ -1799,8 +1799,8 @@ void MII::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& e
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array<mfem::Vector*>& elvec)
 {
-    ComputeFDBLMResidual(el, Tr, elfun, *elvec[0]);
-    ComputeFDBAMResidual(el, Tr, elfun, *elvec[1]);
+    ComputeBLMResidual(el, Tr, elfun, *elvec[0]);
+    ComputeBAMResidual(el, Tr, elfun, *elvec[1]);
 }
 
 void MII::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
@@ -1808,10 +1808,10 @@ void MII::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     const mfem::Array2D<mfem::DenseMatrix*>& elmats)
 {
-    ComputeFDBLMuGradient(el, Tr, elfun, *elmats(0,0));
-    ComputeFDBLMphiGradient(el, Tr, elfun, *elmats(0,1));
-    ComputeFDBAMuGradient(el, Tr, elfun, *elmats(1,0));
-    ComputeFDBAMphiGradient(el, Tr, elfun, *elmats(1,1));
+    ComputeBLMuGradient(el, Tr, elfun, *elmats(0,0));
+    ComputeBLMphiGradient(el, Tr, elfun, *elmats(0,1));
+    ComputeBAMuGradient(el, Tr, elfun, *elmats(1,0));
+    ComputeBAMphiGradient(el, Tr, elfun, *elmats(1,1));
 }
 
 using MFI = MicromorphicFungIntegrator;
@@ -1963,7 +1963,7 @@ template void MFI::ComputeA<2>();
 template void MFI::ComputeA<3>();
 
 template<int dim>
-void MFI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
+void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                         mfem::ElementTransformation& Tr, 
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::Vector& elresvec)
@@ -2108,17 +2108,17 @@ void MFI::ComputeFungFDBLMResidual(const mfem::Array<const mfem::FiniteElement*>
 }
 
 // Explicit instantiations of 2-D and 3-D cases
-template void MFI::ComputeFungFDBLMResidual<2>(const mfem::Array<const mfem::FiniteElement*>& el, 
+template void MFI::ComputeFungBLMResidual<2>(const mfem::Array<const mfem::FiniteElement*>& el, 
                                                     mfem::ElementTransformation& Tr, 
                                                     const mfem::Array<const mfem::Vector*>& elfun,
                                                     mfem::Vector& elresvec);
-template void MFI::ComputeFungFDBLMResidual<3>(const mfem::Array<const mfem::FiniteElement*>& el, 
+template void MFI::ComputeFungBLMResidual<3>(const mfem::Array<const mfem::FiniteElement*>& el, 
                                                     mfem::ElementTransformation& Tr, 
                                                     const mfem::Array<const mfem::Vector*>& elfun,
                                                     mfem::Vector& elresvec);
 
 template<int dim>
-void MFI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
+void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::DenseMatrix& elgradmat)
@@ -2332,14 +2332,14 @@ void MFI::ComputeFungFDBLMuGradient(const mfem::Array<const mfem::FiniteElement*
 }
 
 // Explicit instantiation of 2-D and 3-D cases
-template void MFI::ComputeFungFDBLMuGradient<2>(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
-template void MFI::ComputeFungFDBLMuGradient<3>(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat);
+template void MFI::ComputeFungBLMuGradient<2>(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr,
+                                                const mfem::Array<const mfem::Vector*>& elfun,
+                                                mfem::DenseMatrix& elgradmat);
+template void MFI::ComputeFungBLMuGradient<3>(const mfem::Array<const mfem::FiniteElement*>& el,
+                                                mfem::ElementTransformation& Tr,
+                                                const mfem::Array<const mfem::Vector*>& elfun,
+                                                mfem::DenseMatrix& elgradmat);
 
 void MFI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
                             mfem::ElementTransformation& Tr, 
@@ -2347,10 +2347,10 @@ void MFI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& e
                             const mfem::Array<mfem::Vector*>& elvec)
 {
     const int dim = Tr.GetSpaceDim();
-    if (dim == 2) {ComputeFungFDBLMResidual<2>(el, Tr, elfun, *elvec[0]);}
-    else if (dim == 3) {ComputeFungFDBLMResidual<3>(el, Tr, elfun, *elvec[0]);}
+    if (dim == 2) {ComputeFungBLMResidual<2>(el, Tr, elfun, *elvec[0]);}
+    else if (dim == 3) {ComputeFungBLMResidual<3>(el, Tr, elfun, *elvec[0]);}
     else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
-    ComputeFDBAMResidual(el, Tr, elfun, *elvec[1]);
+    ComputeBAMResidual(el, Tr, elfun, *elvec[1]);
 }
 
 void MFI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
@@ -2359,12 +2359,12 @@ void MFI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
                                 const mfem::Array2D<mfem::DenseMatrix*>& elmats)
 {
     const int dim = Tr.GetSpaceDim();
-    if (dim == 2) {ComputeFungFDBLMuGradient<2>(el, Tr, elfun, *elmats(0,0));}
-    else if (dim == 3) {ComputeFungFDBLMuGradient<3>(el, Tr, elfun, *elmats(0,0));}
+    if (dim == 2) {ComputeFungBLMuGradient<2>(el, Tr, elfun, *elmats(0,0));}
+    else if (dim == 3) {ComputeFungBLMuGradient<3>(el, Tr, elfun, *elmats(0,0));}
     else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
-    ComputeFDBLMphiGradient(el, Tr, elfun, *elmats(0,1));
-    ComputeFDBAMuGradient(el, Tr, elfun, *elmats(1,0));
-    ComputeFDBAMphiGradient(el, Tr, elfun, *elmats(1,1));
+    ComputeBLMphiGradient(el, Tr, elfun, *elmats(0,1));
+    ComputeBAMuGradient(el, Tr, elfun, *elmats(1,0));
+    ComputeBAMphiGradient(el, Tr, elfun, *elmats(1,1));
 }
 
 using MPK1TI = MicromorphicPK1TractionIntegrator;

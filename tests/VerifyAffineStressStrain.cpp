@@ -71,7 +71,7 @@ TEST_CASE("Von Mises Stress (affine)")
     REQUIRE_THAT(VMStress[0], Catch::Matchers::WithinAbs(std::sqrt(3./2.*tmp), 1e-12));
 }
 
-TEST_CASE("Affine Isotropic Hyper Elastic PK2 Stress")
+TEST_CASE("Affine Isotropic PK2 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -109,8 +109,10 @@ TEST_CASE("Affine Isotropic Hyper Elastic PK2 Stress")
     S_exact(1,1) += lambda_c * (E[0] + E[3]);
     S_exact(1,1) += 2. * mu_c * E[3];
 
+    auto material = AffineIsotropicMaterial(lambda, mu);
+
     mfem::GridFunction S(&dg_space);
-    CalcHyperElasticPK2Stress(u, mu, lambda, S);
+    CalcAffineIsotropicPK2Stress(u, material, S);
 
     REQUIRE_THAT(S[0], Catch::Matchers::WithinAbs(S_exact(0,0), 1e-12)); 
     REQUIRE_THAT(S[1], Catch::Matchers::WithinAbs(S_exact(0,1), 1e-12)); 
@@ -118,7 +120,7 @@ TEST_CASE("Affine Isotropic Hyper Elastic PK2 Stress")
     REQUIRE_THAT(S[3], Catch::Matchers::WithinAbs(S_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Affine Isotropic Hyper Elastic PK1 Stress")
+TEST_CASE("Affine Isotropic PK1 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -165,8 +167,10 @@ TEST_CASE("Affine Isotropic Hyper Elastic PK1 Stress")
     auto P_exact = mfem::DenseMatrix(2);
     mfem::MultABt(S, F, P_exact);
 
+    auto material = AffineIsotropicMaterial(lambda, mu);
+
     mfem::GridFunction P(&dg_space);
-    CalcHyperElasticPK1Stress(u, mu, lambda, P);
+    CalcAffineIsotropicPK1Stress(u, material, P);
 
     REQUIRE_THAT(P[0], Catch::Matchers::WithinAbs(P_exact(0,0), 1e-12)); 
     REQUIRE_THAT(P[1], Catch::Matchers::WithinAbs(P_exact(0,1), 1e-12)); 
@@ -174,7 +178,7 @@ TEST_CASE("Affine Isotropic Hyper Elastic PK1 Stress")
     REQUIRE_THAT(P[3], Catch::Matchers::WithinAbs(P_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Affine Isotropic Hyper Elastic Cauchy Stress")
+TEST_CASE("Affine Isotropic Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -226,8 +230,10 @@ TEST_CASE("Affine Isotropic Hyper Elastic Cauchy Stress")
 
     sigma_exact *= (1./F.Det());
 
+    auto material = AffineIsotropicMaterial(lambda, mu);
+
     mfem::GridFunction sigma(&dg_space);
-    CalcHyperElasticCauchyStress(u, mu, lambda, sigma);
+    CalcAffineIsotropicCauchyStress(u, material, sigma);
 
     REQUIRE_THAT(sigma[0], Catch::Matchers::WithinAbs(sigma_exact(0,0), 1e-12)); 
     REQUIRE_THAT(sigma[1], Catch::Matchers::WithinAbs(sigma_exact(0,1), 1e-12)); 
@@ -286,7 +292,10 @@ TEST_CASE("Affine Isotropic Helmholtz Free Energy")
     }
 
     double exact_free_energy = mu_c * E_contraction + lambda_c * E_trace * E_trace / 2.;
-    double free_energy = GetHyperElasticHelmholtzEnergy(u, mu, lambda);
+    
+    auto material = AffineIsotropicMaterial(lambda, mu);
+    double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
+    
     REQUIRE_THAT(free_energy, Catch::Matchers::WithinAbs(exact_free_energy, 1e-2));
 }
 
@@ -336,8 +345,10 @@ TEST_CASE("Affine Fung PK2 Stress")
     S_exact(1,0) = a_c * (A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3]) * std::exp(Lambda);
     S_exact(1,1) = a_c * (A2f_c*E[3] + A3f_c*E[0] + A6f_c*E[1]) * std::exp(Lambda);
 
+    auto material = AffineFungMaterial(a, A1f, A2f, A3f, A4f, A5f, A6f);
+
     mfem::GridFunction S(&dg_space);
-    CalcFungPK2Stress(u, a, A1f, A2f, A3f, A4f, A5f, A6f, S);
+    CalcAffineFungPK2Stress<2>(u, material, S);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((S[0]-S_exact(0,0))/S[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -401,8 +412,10 @@ TEST_CASE("Affine Fung PK1 Stress")
     auto P_exact = mfem::DenseMatrix(2);
     mfem::MultABt(S, F, P_exact);
 
+    auto material = AffineFungMaterial(a, A1f, A2f, A3f, A4f, A5f, A6f);
+
     mfem::GridFunction P(&dg_space);
-    CalcFungPK1Stress(u, a, A1f, A2f, A3f, A4f, A5f, A6f, P);
+    CalcAffineFungPK1Stress<2>(u, material, P);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((P[0]-P_exact(0,0))/P[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -471,8 +484,10 @@ TEST_CASE("Affine Fung Cauchy Stress")
 
     sigma_exact *= (1./F.Det());
 
+    auto material = AffineFungMaterial(a, A1f, A2f, A3f, A4f, A5f, A6f);
+
     mfem::GridFunction sigma(&dg_space);
-    CalcFungCauchyStress(u, a, A1f, A2f, A3f, A4f, A5f, A6f, sigma);
+    CalcAffineFungCauchyStress<2>(u, material, sigma);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((sigma[0]-sigma_exact(0,0))/sigma[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -533,6 +548,9 @@ TEST_CASE("Affine Fung Helmholtz Free Energy")
     Lambda += 2.*A6f_c*E(0,1)*E(1,1);
 
     double free_energy = (a_c/2.) * (std::exp(Lambda) - 1.);
-    double computed_free_energy = GetFungHelmholtzEnergy(u, a, A1f, A2f, A3f, A4f, A5f, A6f);
+
+    auto material = AffineFungMaterial(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    double computed_free_energy = GetAffineFungHelmholtzEnergy<2>(u, material);
+    
     REQUIRE_THAT(computed_free_energy, Catch::Matchers::WithinAbs(free_energy, 1e-2));
 }

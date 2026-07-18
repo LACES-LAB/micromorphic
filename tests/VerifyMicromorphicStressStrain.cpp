@@ -251,8 +251,8 @@ TEST_CASE("Mindlin Symmetric Cauchy Stress")
     double g1_c = g1.constant;
     double g2_c = g2.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     double delta = 0.01;
@@ -271,7 +271,7 @@ TEST_CASE("Mindlin Symmetric Cauchy Stress")
     e[3] = 0.;
 
     mfem::GridFunction sigma(&dg_space);
-    CalcMindlinCauchyStress(eps, e, MicroMat, sigma);
+    CalcMindlinCauchyStress(eps, e, material, sigma);
 
     REQUIRE_THAT(sigma[0], Catch::Matchers::WithinAbs(((2.*mu_c+lambda_c)*delta + (2.*g2_c+g1_c)*delta/2.), 1e-12)); 
     REQUIRE_THAT(sigma[1], Catch::Matchers::WithinAbs((mu_c*gamma + g2_c*gamma/2.), 1e-12)); 
@@ -294,8 +294,8 @@ TEST_CASE("Mindlin Relative Stress")
     double g1_c = g1.constant;
     double g2_c = g2.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
 
     double delta = 0.01;
@@ -314,7 +314,7 @@ TEST_CASE("Mindlin Relative Stress")
     e[3] = 0.;
 
     mfem::GridFunction s(&dg_space);
-    CalcMindlinRelativeStress(eps, e, MicroMat, s);
+    CalcMindlinRelativeStress(eps, e, material, s);
 
     REQUIRE_THAT(s[0], Catch::Matchers::WithinAbs(((g1_c+2.*g2_c)*delta + (b1_c+b2_c+b3_c)*delta/2.), 1e-12)); 
     REQUIRE_THAT(s[1], Catch::Matchers::WithinAbs((g2_c*gamma + b2_c*gamma/2.), 1e-12)); 
@@ -343,8 +343,8 @@ TEST_CASE("Mindlin Double Stress")
     double A14_c = A14.constant;
     double A15_c = A15.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
+    MicromorphicIsotropicMaterial material;
+    material.SetMindlinProps(lambda, mu, b1, b2, b3, g1, g2, A1, A2, A3,
                                     A4, A5, A8, A10, A11, A13, A14, A15);
     double dphi= 0.02;
     mfem::GridFunction K(&dg_space);
@@ -352,7 +352,7 @@ TEST_CASE("Mindlin Double Stress")
     K[7] = K[0] = dphi;
 
     mfem::GridFunction S(&dg_space);
-    CalcMindlinDoubleStress(K, MicroMat, S);
+    CalcMindlinDoubleStress(K, material, S);
 
     double S_111 = (2.*A1_c + 2.*A2_c + A3_c + A4_c + 2.*A5_c + A8_c 
                     + A10_c + 2.*A11_c + A13_c + A14_c + A15_c)*dphi;
@@ -477,8 +477,8 @@ TEST_CASE("Eringen Unsymmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.01;
@@ -497,7 +497,7 @@ TEST_CASE("Eringen Unsymmetric Cauchy Stress")
     eps[3] = 0.;
 
     mfem::GridFunction sigma(&dg_space);
-    CalcEringenUnsymCauchyStress(e, eps, MicroMat, sigma);
+    CalcEringenUnsymCauchyStress(e, eps, material, sigma);
 
     double sigma_11 = (2.*(mu_c+sigma_c)+(lambda_c+tau_c))*delta + (kappa_c+nu_c+eta_c)*delta/2.;
     double sigma_12 = (mu_c+sigma_c)*gamma + kappa_c*gamma/2.;
@@ -527,8 +527,8 @@ TEST_CASE("Eringen Symmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.01;
@@ -547,7 +547,7 @@ TEST_CASE("Eringen Symmetric Cauchy Stress")
     eps[3] = 0.;
 
     mfem::GridFunction s(&dg_space);
-    CalcEringenSymCauchyStress(e, eps, MicroMat, s);
+    CalcEringenSymCauchyStress(e, eps, material, s);
 
     double s_11 = (2.*(mu_c+2.*sigma_c)+(lambda_c+2.*tau_c))*delta + (2.*(kappa_c+nu_c-sigma_c)+2.*eta_c-tau_c)*delta/2.;
     double s_12 = (mu_c+2.*sigma_c)*gamma + (kappa_c+nu_c-sigma_c)*gamma/2.;
@@ -581,8 +581,8 @@ TEST_CASE("Eringen Micro Stress")
     double tau10_c = tau10.constant;
     double tau11_c = tau11.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
     
     double dphi = 0.02;
@@ -591,7 +591,7 @@ TEST_CASE("Eringen Micro Stress")
     gamma[7] = gamma[0] = dphi;
 
     mfem::GridFunction m(&dg_space);
-    CalcEringenDoubleStress(gamma, MicroMat, m);
+    CalcEringenDoubleStress(gamma, material, m);
 
     // Index ordering kij
     double m_111 = (2.*tau1_c + 2.*tau2_c + tau3_c + tau4_c + 2.*tau5_c + tau6_c 
@@ -615,7 +615,7 @@ TEST_CASE("Eringen Micro Stress")
     REQUIRE_THAT(m[7], Catch::Matchers::WithinAbs(m_222, 1e-12));   
 }
 
-TEST_CASE("Eringen Finite Deformation Relative Strain")
+TEST_CASE("Micromorphic Relative Strain (Finite Deformation)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -642,7 +642,7 @@ TEST_CASE("Eringen Finite Deformation Relative Strain")
     phi[3] = phi[2] = phi[1] = phi[0] = delta/2.;
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     REQUIRE_THAT(Eps[0], Catch::Matchers::WithinAbs(delta*3./2. + std::pow(delta,2)/2., 1e-12));
     REQUIRE_THAT(Eps[1], Catch::Matchers::WithinAbs(0., 1e-12));
@@ -658,7 +658,7 @@ TEST_CASE("Eringen Finite Deformation Relative Strain")
     phi = 0.;
     phi[7] = phi[6] = phi[5] = phi[4] = gamma/2.;
 
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     REQUIRE_THAT(Eps[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
     REQUIRE_THAT(Eps[1], Catch::Matchers::WithinAbs(gamma/2., 1e-12));
@@ -666,7 +666,7 @@ TEST_CASE("Eringen Finite Deformation Relative Strain")
     REQUIRE_THAT(Eps[3], Catch::Matchers::WithinAbs(std::pow(gamma,2)/2., 1e-12));
 }
 
-TEST_CASE("Eringen Finite Deformation Double Strain")
+TEST_CASE("Micromorphic Double Strain (Finite Deformation)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -699,7 +699,7 @@ TEST_CASE("Eringen Finite Deformation Double Strain")
     phi[13] = phi[12] = 0.;
 
     mfem::GridFunction Gamma(&dg_space);
-    CalcEringenFDDoubleStrain(u, phi, Gamma);
+    CalcMicromorphicDoubleStrain(u, phi, Gamma);
 
     REQUIRE_THAT(Gamma[0], Catch::Matchers::WithinAbs(dphi*(1.+delta), 1e-12));
     REQUIRE_THAT(Gamma[1], Catch::Matchers::WithinAbs(0., 1e-12));
@@ -711,7 +711,7 @@ TEST_CASE("Eringen Finite Deformation Double Strain")
     REQUIRE_THAT(Gamma[7], Catch::Matchers::WithinAbs(dphi*(1.+delta), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK2 Stress")
+TEST_CASE("Micromorphic Isotropic Unsymmetric PK2 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -734,8 +734,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK2 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -756,7 +756,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK2 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto S_exact = mfem::DenseMatrix(2);
     S_exact = 0.;
@@ -778,7 +778,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK2 Stress")
     S_exact(1,1) += (nu_c + kappa_c) * Eps[3];
 
     mfem::GridFunction S(&dg_space);
-    CalcEringenFDUnsymPK2Stress(u, phi, MicroMat, S);
+    CalcMicromorphicIsotropicUnsymPK2Stress(u, phi, material, S);
 
     REQUIRE_THAT(S[0], Catch::Matchers::WithinAbs(S_exact(0,0), 1e-12)); 
     REQUIRE_THAT(S[1], Catch::Matchers::WithinAbs(S_exact(0,1), 1e-12)); 
@@ -786,7 +786,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK2 Stress")
     REQUIRE_THAT(S[3], Catch::Matchers::WithinAbs(S_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK2 Stress")
+TEST_CASE("Micromorphic Isotropic Symmetric PK2 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -809,8 +809,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK2 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -831,7 +831,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK2 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto Sigma_exact = mfem::DenseMatrix(2);
     Sigma_exact = 0.;
@@ -853,7 +853,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK2 Stress")
     Sigma_exact(1,1) += (nu_c + kappa_c - sigma_c)*2.*Eps[3];
 
     mfem::GridFunction Sigma(&dg_space);
-    CalcEringenFDSymPK2Stress(u, phi, MicroMat, Sigma);
+    CalcMicromorphicIsotropicSymPK2Stress(u, phi, material, Sigma);
 
     REQUIRE_THAT(Sigma[0], Catch::Matchers::WithinAbs(Sigma_exact(0,0), 1e-12)); 
     REQUIRE_THAT(Sigma[1], Catch::Matchers::WithinAbs(Sigma_exact(0,1), 1e-12)); 
@@ -861,7 +861,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK2 Stress")
     REQUIRE_THAT(Sigma[3], Catch::Matchers::WithinAbs(Sigma_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK1 Stress")
+TEST_CASE("Micromorphic Isotropic Unsymmetric PK1 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -884,8 +884,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK1 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -906,7 +906,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK1 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto S = mfem::DenseMatrix(2);
     S = 0.;
@@ -937,7 +937,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK1 Stress")
     mfem::MultABt(S, F, P_exact);
 
     mfem::GridFunction P(&dg_space);
-    CalcEringenFDUnsymPK1Stress(u, phi, MicroMat, P);
+    CalcMicromorphicIsotropicUnsymPK1Stress(u, phi, material, P);
 
     REQUIRE_THAT(P[0], Catch::Matchers::WithinAbs(P_exact(0,0), 1e-12)); 
     REQUIRE_THAT(P[1], Catch::Matchers::WithinAbs(P_exact(0,1), 1e-12)); 
@@ -945,7 +945,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric PK1 Stress")
     REQUIRE_THAT(P[3], Catch::Matchers::WithinAbs(P_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK1 Stress")
+TEST_CASE("Micromorphic Isotropic Symmetric PK1 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -968,8 +968,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK1 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -990,7 +990,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK1 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto Sigma = mfem::DenseMatrix(2);
     Sigma = 0.;
@@ -1021,7 +1021,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK1 Stress")
     mfem::MultABt(Sigma, F, Pi_exact);
 
     mfem::GridFunction Pi(&dg_space);
-    CalcEringenFDSymPK1Stress(u, phi, MicroMat, Pi);
+    CalcMicromorphicIsotropicSymPK1Stress(u, phi, material, Pi);
 
     REQUIRE_THAT(Pi[0], Catch::Matchers::WithinAbs(Pi_exact(0,0), 1e-12)); 
     REQUIRE_THAT(Pi[1], Catch::Matchers::WithinAbs(Pi_exact(0,1), 1e-12)); 
@@ -1029,7 +1029,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric PK1 Stress")
     REQUIRE_THAT(Pi[3], Catch::Matchers::WithinAbs(Pi_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric Cauchy Stress")
+TEST_CASE("Micromorphic Isotropic Unsymmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1052,8 +1052,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -1074,7 +1074,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric Cauchy Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto S = mfem::DenseMatrix(2);
     S = 0.;
@@ -1110,7 +1110,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric Cauchy Stress")
     sigma_exact *= (1./F.Det());
 
     mfem::GridFunction sigma(&dg_space);
-    CalcEringenFDUnsymCauchyStress(u, phi, MicroMat, sigma);
+    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma);
 
     REQUIRE_THAT(sigma[0], Catch::Matchers::WithinAbs(sigma_exact(0,0), 1e-12)); 
     REQUIRE_THAT(sigma[1], Catch::Matchers::WithinAbs(sigma_exact(0,1), 1e-12)); 
@@ -1118,7 +1118,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Unsymmetric Cauchy Stress")
     REQUIRE_THAT(sigma[3], Catch::Matchers::WithinAbs(sigma_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Symmetric Cauchy Stress")
+TEST_CASE("Micromorphic Isotropic Symmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1141,8 +1141,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric Cauchy Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -1163,7 +1163,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric Cauchy Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     auto Sigma = mfem::DenseMatrix(2);
     Sigma = 0.;
@@ -1199,7 +1199,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric Cauchy Stress")
     s_exact *= (1./F.Det());
 
     mfem::GridFunction s(&dg_space);
-    CalcEringenFDSymCauchyStress(u, phi, MicroMat, s);
+    CalcMicromorphicIsotropicSymCauchyStress(u, phi, material, s);
 
     REQUIRE_THAT(s[0], Catch::Matchers::WithinAbs(s_exact(0,0), 1e-12)); 
     REQUIRE_THAT(s[1], Catch::Matchers::WithinAbs(s_exact(0,1), 1e-12)); 
@@ -1207,7 +1207,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Symmetric Cauchy Stress")
     REQUIRE_THAT(s[3], Catch::Matchers::WithinAbs(s_exact(1,1), 1e-12));
 }
 
-TEST_CASE("Eringen Isotropic Finite Deformation Double Stress")
+TEST_CASE("Micromorphic Isotropic Double Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1234,8 +1234,8 @@ TEST_CASE("Eringen Isotropic Finite Deformation Double Stress")
     double tau10_c = tau10.constant;
     double tau11_c = tau11.constant;
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.2;
@@ -1256,7 +1256,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Double Stress")
     phi[13] = phi[12] = 0.;
 
     mfem::GridFunction m(&dg_space);
-    CalcEringenFDDoubleStress(u, phi, MicroMat, m);
+    CalcMicromorphicIsotropicDoubleStress(u, phi, material, m);
 
     // Note that the average chi mapping is dphi/2. and index ordering kij
     double m_111 = (2.*tau1_c + 2.*tau2_c + tau3_c + tau4_c + 2.*tau5_c + tau6_c + tau7_c 
@@ -1280,7 +1280,7 @@ TEST_CASE("Eringen Isotropic Finite Deformation Double Stress")
     REQUIRE_THAT(m[7], Catch::Matchers::WithinAbs(m_222, 1e-12));   
 }
 
-TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
+TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz Free Energy")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1296,8 +1296,8 @@ TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
     auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
 
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                     tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     // Displacement and micro displacement gradient fields are intentionally symmetric about the 
@@ -1323,10 +1323,10 @@ TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     CalcGreenLagrangeStrain(u, E_gf);
 
     mfem::GridFunction Eps_gf(&dg_space_2);
-    CalcEringenFDRelativeStrain(u, phi, Eps_gf);
+    CalcMicromorphicRelativeStrain(u, phi, Eps_gf);
 
     mfem::GridFunction Gamma_gf(&dg_space_3);
-    CalcEringenFDDoubleStrain(u, phi, Gamma_gf);
+    CalcMicromorphicDoubleStrain(u, phi, Gamma_gf);
 
     mfem::DenseMatrix E(dim), Eps(dim);
     mfem::DenseTensor Gamma(dim, dim, dim);
@@ -1424,11 +1424,11 @@ TEST_CASE("Isotropic Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     exact_free_energy += tau_c * E_trace * Eps_trace;
     exact_free_energy += sigma_c * (E_Eps_contraction + E_Eps_contraction_T);
 
-    double free_energy = GetFDIsotropicMicromorphicHelmholtzEnergy(u, phi, MicroMat);
+    double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
     REQUIRE_THAT(free_energy, Catch::Matchers::WithinAbs(exact_free_energy, 1e-2));
 }
 
-TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK2 Stress")
+TEST_CASE("Micromorphic Fung Unsymmetric PK2 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1456,9 +1456,9 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK2 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1479,7 +1479,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK2 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -1512,7 +1512,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK2 Stress")
     S_exact(1,1) += (nu_c + kappa_c) * Eps[3];
 
     mfem::GridFunction S(&dg_space);
-    CalcFungEringenFDUnsymPK2Stress<2>(u, phi, MicroMat, S);
+    CalcMicromorphicFungUnsymPK2Stress<2>(u, phi, material, S);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((S[0]-S_exact(0,0))/S[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -1521,7 +1521,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK2 Stress")
     REQUIRE_THAT((S[3]-S_exact(1,1))/S[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK2 Stress")
+TEST_CASE("Micromorphic Fung Symmetric PK2 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1549,9 +1549,9 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK2 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1572,7 +1572,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK2 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -1605,7 +1605,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK2 Stress")
     Sigma_exact(1,1) += (nu_c + kappa_c - sigma_c)*2.*Eps[3];
 
     mfem::GridFunction Sigma(&dg_space);
-    CalcFungEringenFDSymPK2Stress<2>(u, phi, MicroMat, Sigma);
+    CalcMicromorphicFungSymPK2Stress<2>(u, phi, material, Sigma);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((Sigma[0]-Sigma_exact(0,0))/Sigma[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -1614,7 +1614,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK2 Stress")
     REQUIRE_THAT((Sigma[3]-Sigma_exact(1,1))/Sigma[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
+TEST_CASE("Micromorphic Fung Unsymmetric PK1 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1642,9 +1642,9 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1665,7 +1665,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -1707,7 +1707,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
     mfem::MultABt(S, F, P_exact);
 
     mfem::GridFunction P(&dg_space);
-    CalcFungEringenFDUnsymPK1Stress<2>(u, phi, MicroMat, P);
+    CalcMicromorphicFungUnsymPK1Stress<2>(u, phi, material, P);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((P[0]-P_exact(0,0))/P[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -1716,7 +1716,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Unsymmetric PK1 Stress")
     REQUIRE_THAT((P[3]-P_exact(1,1))/P[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
+TEST_CASE("Micromorphic Fung Symmetric PK1 Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1744,9 +1744,9 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1767,7 +1767,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -1809,7 +1809,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
     mfem::MultABt(Sigma, F, Pi_exact);
 
     mfem::GridFunction Pi(&dg_space);
-    CalcFungEringenFDSymPK1Stress<2>(u, phi, MicroMat, Pi);
+    CalcMicromorphicFungSymPK1Stress<2>(u, phi, material, Pi);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((Pi[0]-Pi_exact(0,0))/Pi[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -1818,7 +1818,7 @@ TEST_CASE("Fung Micromorphic Finite Deformation Symmetric PK1 Stress")
     REQUIRE_THAT((Pi[3]-Pi_exact(1,1))/Pi[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stress")
+TEST_CASE("Micromorphic Fung Unsymmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1846,9 +1846,9 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stres
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1869,7 +1869,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stres
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -1916,7 +1916,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stres
     sigma_exact *= (1./F.Det());
 
     mfem::GridFunction sigma(&dg_space);
-    CalcFungEringenFDUnsymCauchyStress<2>(u, phi, MicroMat, sigma);
+    CalcMicromorphicFungUnsymCauchyStress<2>(u, phi, material, sigma);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((sigma[0]-sigma_exact(0,0))/sigma[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -1925,7 +1925,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Unsymmetric Cauchy Stres
     REQUIRE_THAT((sigma[3]-sigma_exact(1,1))/sigma[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress")
+TEST_CASE("Micromorphic Fung Symmetric Cauchy Stress")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -1953,9 +1953,9 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress"
     double tau_c = tau.constant;
     double sigma_c = sigma.constant;
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     double delta = 0.15;
@@ -1976,7 +1976,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress"
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
+    CalcMicromorphicRelativeStrain(u, phi, Eps);
 
     double Lambda = A1f_c*std::pow(E[0], 2);
     Lambda += A2f_c*std::pow(E[3], 2);
@@ -2023,7 +2023,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress"
     s_exact *= (1./F.Det());
 
     mfem::GridFunction s(&dg_space);
-    CalcFungEringenFDSymCauchyStress<2>(u, phi, MicroMat, s);
+    CalcMicromorphicFungSymCauchyStress<2>(u, phi, material, s);
 
     // Relative difference is used because stress values are very large due to exponential stiffening
     REQUIRE_THAT((s[0]-s_exact(0,0))/s[0], Catch::Matchers::WithinAbs(0., 1e-12)); 
@@ -2032,7 +2032,7 @@ TEST_CASE("Fung Eringen Micromorphic Finite Deformation Symmetric Cauchy Stress"
     REQUIRE_THAT((s[3]-s_exact(1,1))/s[3], Catch::Matchers::WithinAbs(0., 1e-12));
 }
 
-TEST_CASE("Fung Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
+TEST_CASE("Micromorphic Fung Helmholtz Free Energy")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
     mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
@@ -2048,9 +2048,9 @@ TEST_CASE("Fung Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     auto dg_space_2 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
     auto dg_space_3 = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim*dim);
 
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     // Displacement and micro displacement gradient fields are intentionally symmetric about the 
@@ -2076,10 +2076,10 @@ TEST_CASE("Fung Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     CalcGreenLagrangeStrain(u, E_gf);
 
     mfem::GridFunction Eps_gf(&dg_space_2);
-    CalcEringenFDRelativeStrain(u, phi, Eps_gf);
+    CalcMicromorphicRelativeStrain(u, phi, Eps_gf);
 
     mfem::GridFunction Gamma_gf(&dg_space_3);
-    CalcEringenFDDoubleStrain(u, phi, Gamma_gf);
+    CalcMicromorphicDoubleStrain(u, phi, Gamma_gf);
 
     mfem::DenseMatrix E(dim), Eps(dim);
     mfem::DenseTensor Gamma(dim, dim, dim);
@@ -2187,6 +2187,6 @@ TEST_CASE("Fung Micromorphic Finite Deformation Helmholtz 2-D Free Energy")
     free_energy += tau_c * E_trace * Eps_trace;
     free_energy += sigma_c * (E_Eps_contraction + E_Eps_contraction_T);
 
-    double computed_free_energy = GetFDFungMicromorphicHelmholtzEnergy<2>(u, phi, MicroMat);
+    double computed_free_energy = GetMicromorphicFungHelmholtzEnergy<2>(u, phi, material);
     REQUIRE_THAT(computed_free_energy, Catch::Matchers::WithinAbs(free_energy, 1e-2));
 }

@@ -10,11 +10,11 @@
 #include <string>
 #include <filesystem>
 
-TEST_CASE("Eringen-Fung Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solve")
+TEST_CASE("Micromorphic Fung 2-D Quadrilateral Nonlinear MoMS Solve")
 {
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/QuadrilateralUnitSquare0.msh";
@@ -49,8 +49,8 @@ TEST_CASE("Eringen-Fung Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solv
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, material, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, material, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -87,7 +87,7 @@ TEST_CASE("Eringen-Fung Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solv
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -102,11 +102,11 @@ TEST_CASE("Eringen-Fung Micromorphic Elasticity 2-D Quadrilateral Nonlinear Solv
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Eringen-Fung  Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
+TEST_CASE("Micromorphic Fung 2-D Triangle Nonlinear MoMS Solve")
 {
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/TriangleUnitSquare.msh";
@@ -141,8 +141,8 @@ TEST_CASE("Eringen-Fung  Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
     mms_residual = 0.;
     mms_residual.SyncToBlocks();
     mms_residual.SyncFromBlocks();
-    ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-    ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+    ManufactureMicromorphicBLMResidual(fespaces, material, mms_residual.GetBlock(0));
+    ManufactureMicromorphicBAMResidual(fespaces, material, mms_residual.GetBlock(1));
 
     auto x = mfem::BlockVector(block_offsets);
     x = 0.;
@@ -179,7 +179,7 @@ TEST_CASE("Eringen-Fung  Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -196,9 +196,9 @@ TEST_CASE("Eringen-Fung  Micromorphic Elasticity 2-D Triangle Nonlinear Solve")
 
 TEST_CASE("Micromorphic Fung 2-D Gradient Matrix Finite-Difference Verification")
 {
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
@@ -248,7 +248,7 @@ TEST_CASE("Micromorphic Fung 2-D Gradient Matrix Finite-Difference Verification"
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -293,10 +293,10 @@ TEST_CASE("Micromorphic Fung 2-D Gradient Matrix Finite-Difference Verification"
 
 TEST_CASE("Micromorphic Fung 3-D Gradient Matrix Finite-Difference Verification")
 {
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set3DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f, A7f, A8f, A9f, A10f, A11f, 
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f, A7f, A8f, A9f, A10f, A11f, 
                             A12f, A13f, A14f, A15f, A16f, A17f, A18f, A19f, A20f, A21f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::string MeshFile = "../../tests/meshes/SingleUnitHex.msh";
@@ -347,7 +347,7 @@ TEST_CASE("Micromorphic Fung 3-D Gradient Matrix Finite-Difference Verification"
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -390,11 +390,11 @@ TEST_CASE("Micromorphic Fung 3-D Gradient Matrix Finite-Difference Verification"
     REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("Eringen-Fung Micromorphic Elasticity MoMS Convergence")
+TEST_CASE("Micromorphic Fung MoMS Convergence")
 {
-    FungMicromorphicMaterial MicroMat;
-    MicroMat.Set2DFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
-    MicroMat.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+    MicromorphicFungMaterial material;
+    material.SetFungProps(a, A1f, A2f, A3f, A4f, A5f, A6f);
+    material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     int num_meshes = 6;
@@ -436,8 +436,8 @@ TEST_CASE("Eringen-Fung Micromorphic Elasticity MoMS Convergence")
         mms_residual = 0.;
         mms_residual.SyncToBlocks();
         mms_residual.SyncFromBlocks();
-        ManufactureMicromorphicBLMResidual(fespaces, MicroMat, mms_residual.GetBlock(0));
-        ManufactureMicromorphicBAMResidual(fespaces, MicroMat, mms_residual.GetBlock(1));
+        ManufactureMicromorphicBLMResidual(fespaces, material, mms_residual.GetBlock(0));
+        ManufactureMicromorphicBAMResidual(fespaces, material, mms_residual.GetBlock(1));
 
         auto x = mfem::BlockVector(block_offsets);
         x = 0.;
@@ -474,7 +474,7 @@ TEST_CASE("Eringen-Fung Micromorphic Elasticity MoMS Convergence")
         rhs[1] = &mms_residual.GetBlock(1);
 
         auto B = CustomBlockNonlinearForm(fespaces);
-        B.AddDomainIntegrator(new MicromorphicFungIntegrator(MicroMat));
+        B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
         B.SetEssentialBC(ess_bdr, rhs);
 
         auto cns = CustomNewtonSolver();

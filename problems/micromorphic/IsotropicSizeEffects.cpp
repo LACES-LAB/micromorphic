@@ -78,37 +78,15 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
-    auto mu_coeff = mfem::ConstantCoefficient(mu);
-    auto eta_coeff = mfem::ConstantCoefficient(eta);
-    auto nu_coeff = mfem::ConstantCoefficient(nu);
-    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
-    auto tau_coeff = mfem::ConstantCoefficient(tau);
-    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
-    auto tau1_coeff = mfem::ConstantCoefficient(tau1);
-    auto tau2_coeff = mfem::ConstantCoefficient(tau2);
-    auto tau3_coeff = mfem::ConstantCoefficient(tau3);
-    auto tau4_coeff = mfem::ConstantCoefficient(tau4);
-    auto tau5_coeff = mfem::ConstantCoefficient(tau5);
-    auto tau6_coeff = mfem::ConstantCoefficient(tau6);
-    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
-    auto tau8_coeff = mfem::ConstantCoefficient(tau8);
-    auto tau9_coeff = mfem::ConstantCoefficient(tau9);
-    auto tau10_coeff = mfem::ConstantCoefficient(tau10);
-    auto tau11_coeff = mfem::ConstantCoefficient(tau11);
-
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
-                                tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
-                                tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                tau_coeff, tau10_coeff, tau11_coeff);
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
+    std::vector<std::unique_ptr<TractionBC>> tr_bcs;
     
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 1)); // Horizontal centerline fixed in y
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(6, 0., 0)); // Vertical centerline fixed in x
-
-    std::vector<std::unique_ptr<TractionBC>> tr_bcs;
 
     if (bc_type == 0)
     {
@@ -154,7 +132,7 @@ int main(int argc, char** argv)
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     if (bc_type == 1)
@@ -181,11 +159,8 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_2_space);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction Eps(&dg_2_space);
-    CalcEringenFDRelativeStrain(u, phi, Eps);
-
     mfem::GridFunction sigma_(&dg_2_space);
-    CalcEringenFDUnsymCauchyStress(u, phi, MicroMat, sigma_);
+    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);
@@ -193,7 +168,6 @@ int main(int argc, char** argv)
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
-    Eps.SaveVTK(file, "Eps", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     file.close();
     

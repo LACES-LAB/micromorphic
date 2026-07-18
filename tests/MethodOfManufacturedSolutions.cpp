@@ -124,7 +124,7 @@ void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact)
 }
 
 mfem::Vector ComputeMindlinf2D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                IsotropicMicromorphicMaterial& MicroMat)
+                                MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(2), f(2);
 
@@ -133,13 +133,13 @@ mfem::Vector ComputeMindlinf2D(mfem::ElementTransformation* Tr, const mfem::Inte
     double x = ipc[0];
     double y = ipc[1];
 
-    double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-    double b1 = MicroMat.GetMatProp("b1")->Eval(*Tr, int_point);
-    double b2 = MicroMat.GetMatProp("b2")->Eval(*Tr, int_point);
-    double b3 = MicroMat.GetMatProp("b3")->Eval(*Tr, int_point);
-    double g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-    double g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+    double b1 = material.GetMatProp("b1")->Eval(*Tr, int_point);
+    double b2 = material.GetMatProp("b2")->Eval(*Tr, int_point);
+    double b3 = material.GetMatProp("b3")->Eval(*Tr, int_point);
+    double g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+    double g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
     
     // f_x
     f[0] = -4.*b1*x;
@@ -163,7 +163,7 @@ mfem::Vector ComputeMindlinf2D(mfem::ElementTransformation* Tr, const mfem::Inte
 }
 
 mfem::Vector ComputeEringenf2D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                IsotropicMicromorphicMaterial& MicroMat)
+                                MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(2), f(2);
 
@@ -172,13 +172,13 @@ mfem::Vector ComputeEringenf2D(mfem::ElementTransformation* Tr, const mfem::Inte
     double x = ipc[0];
     double y = ipc[1];
 
-    double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
     // f_x
     f[0] = -8*eta*x;
@@ -202,7 +202,7 @@ mfem::Vector ComputeEringenf2D(mfem::ElementTransformation* Tr, const mfem::Inte
 }
 
 mfem::Vector ComputeMindlinPsi2D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                    IsotropicMicromorphicMaterial& MicroMat)
+                                    MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(2), Psi(3); // Psi uses Voigt ordering
     
@@ -211,22 +211,22 @@ mfem::Vector ComputeMindlinPsi2D(mfem::ElementTransformation* Tr, const mfem::In
     double x = ipc[0];
     double y = ipc[1];
 
-    double b1 = MicroMat.GetMatProp("b1")->Eval(*Tr, int_point);
-    double b2 = MicroMat.GetMatProp("b2")->Eval(*Tr, int_point);
-    double b3 = MicroMat.GetMatProp("b3")->Eval(*Tr, int_point);
-    double g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-    double g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
-    double A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-    double A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-    double A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-    double A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-    double A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-    double A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-    double A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-    double A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-    double A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-    double A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-    double A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
+    double b1 = material.GetMatProp("b1")->Eval(*Tr, int_point);
+    double b2 = material.GetMatProp("b2")->Eval(*Tr, int_point);
+    double b3 = material.GetMatProp("b3")->Eval(*Tr, int_point);
+    double g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+    double g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
+    double A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+    double A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+    double A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+    double A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+    double A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+    double A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+    double A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+    double A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+    double A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+    double A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+    double A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
 
     // Psi_xx
     Psi[0] = -6*A1;
@@ -280,7 +280,7 @@ mfem::Vector ComputeMindlinPsi2D(mfem::ElementTransformation* Tr, const mfem::In
 }
 
 mfem::Vector ComputeEringenPsi2D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                    IsotropicMicromorphicMaterial& MicroMat)
+                                    MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(2), Psi(3); // Psi uses Voigt ordering
     
@@ -289,22 +289,22 @@ mfem::Vector ComputeEringenPsi2D(mfem::ElementTransformation* Tr, const mfem::In
     double x = ipc[0];
     double y = ipc[1];
 
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
-    double tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-    double tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-    double tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-    double tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-    double tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-    double tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-    double tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-    double tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-    double tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-    double tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-    double tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+    double tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+    double tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+    double tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+    double tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+    double tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+    double tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+    double tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+    double tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+    double tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+    double tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
     // Psi_xx
     Psi[0] = eta*(4*std::pow(x,2) + 4*std::pow(y,2));
@@ -359,7 +359,7 @@ mfem::Vector ComputeEringenPsi2D(mfem::ElementTransformation* Tr, const mfem::In
 }
 
 mfem::Vector ComputeMindlinf3D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                IsotropicMicromorphicMaterial& MicroMat)
+                                MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(3), f(3);
 
@@ -369,13 +369,13 @@ mfem::Vector ComputeMindlinf3D(mfem::ElementTransformation* Tr, const mfem::Inte
     double y = ipc[1];
     double z = ipc[2];
 
-    double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-    double b1 = MicroMat.GetMatProp("b1")->Eval(*Tr, int_point);
-    double b2 = MicroMat.GetMatProp("b2")->Eval(*Tr, int_point);
-    double b3 = MicroMat.GetMatProp("b3")->Eval(*Tr, int_point);
-    double g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-    double g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+    double b1 = material.GetMatProp("b1")->Eval(*Tr, int_point);
+    double b2 = material.GetMatProp("b2")->Eval(*Tr, int_point);
+    double b3 = material.GetMatProp("b3")->Eval(*Tr, int_point);
+    double g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+    double g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
 
     // f_x
     f[0] = -4.*b1*x; 
@@ -408,7 +408,7 @@ mfem::Vector ComputeMindlinf3D(mfem::ElementTransformation* Tr, const mfem::Inte
 }
 
 mfem::Vector ComputeEringenf3D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                IsotropicMicromorphicMaterial& MicroMat)
+                                MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(3), f(3);
 
@@ -418,13 +418,13 @@ mfem::Vector ComputeEringenf3D(mfem::ElementTransformation* Tr, const mfem::Inte
     double y = ipc[1];
     double z = ipc[2];
 
-    double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
     // f_x
     f[0] = -8*eta*x; 
@@ -458,7 +458,7 @@ mfem::Vector ComputeEringenf3D(mfem::ElementTransformation* Tr, const mfem::Inte
 
 
 mfem::Vector ComputeMindlinPsi3D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                    IsotropicMicromorphicMaterial& MicroMat)
+                                    MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(3), Psi(6); // Psi uses Voigt ordering
     
@@ -468,22 +468,22 @@ mfem::Vector ComputeMindlinPsi3D(mfem::ElementTransformation* Tr, const mfem::In
     double y = ipc[1];
     double z = ipc[2];
 
-    double b1 = MicroMat.GetMatProp("b1")->Eval(*Tr, int_point);
-    double b2 = MicroMat.GetMatProp("b2")->Eval(*Tr, int_point);
-    double b3 = MicroMat.GetMatProp("b3")->Eval(*Tr, int_point);
-    double g1 = MicroMat.GetMatProp("g1")->Eval(*Tr, int_point);
-    double g2 = MicroMat.GetMatProp("g2")->Eval(*Tr, int_point);
-    double A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-    double A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-    double A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-    double A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-    double A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-    double A8 = MicroMat.GetMatProp("A8")->Eval(*Tr, int_point);
-    double A10 = MicroMat.GetMatProp("A10")->Eval(*Tr, int_point);
-    double A11 = MicroMat.GetMatProp("A11")->Eval(*Tr, int_point);
-    double A13 = MicroMat.GetMatProp("A13")->Eval(*Tr, int_point);
-    double A14 = MicroMat.GetMatProp("A14")->Eval(*Tr, int_point);
-    double A15 = MicroMat.GetMatProp("A15")->Eval(*Tr, int_point);
+    double b1 = material.GetMatProp("b1")->Eval(*Tr, int_point);
+    double b2 = material.GetMatProp("b2")->Eval(*Tr, int_point);
+    double b3 = material.GetMatProp("b3")->Eval(*Tr, int_point);
+    double g1 = material.GetMatProp("g1")->Eval(*Tr, int_point);
+    double g2 = material.GetMatProp("g2")->Eval(*Tr, int_point);
+    double A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+    double A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+    double A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+    double A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+    double A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+    double A8 = material.GetMatProp("A8")->Eval(*Tr, int_point);
+    double A10 = material.GetMatProp("A10")->Eval(*Tr, int_point);
+    double A11 = material.GetMatProp("A11")->Eval(*Tr, int_point);
+    double A13 = material.GetMatProp("A13")->Eval(*Tr, int_point);
+    double A14 = material.GetMatProp("A14")->Eval(*Tr, int_point);
+    double A15 = material.GetMatProp("A15")->Eval(*Tr, int_point);
     
     // Psi_xx
     Psi[0] = -8.*A1;
@@ -579,7 +579,7 @@ mfem::Vector ComputeMindlinPsi3D(mfem::ElementTransformation* Tr, const mfem::In
 }
 
 mfem::Vector ComputeEringenPsi3D(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                   IsotropicMicromorphicMaterial& MicroMat)
+                                   MicromorphicIsotropicMaterial& material)
 {
     mfem::Vector ipc(3), Psi(6); // Psi uses Voigt ordering
     
@@ -589,22 +589,22 @@ mfem::Vector ComputeEringenPsi3D(mfem::ElementTransformation* Tr, const mfem::In
     double y = ipc[1];
     double z = ipc[2];
 
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
-    double tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-    double tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-    double tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-    double tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-    double tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-    double tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-    double tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-    double tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-    double tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-    double tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-    double tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+    double tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+    double tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+    double tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+    double tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+    double tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+    double tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+    double tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+    double tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+    double tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+    double tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
 
     // Psi_xx
     Psi[0] = eta*(4.*std::pow(x,2) + 4.*std::pow(y,2) + 4.*std::pow(z,2));
@@ -702,7 +702,7 @@ mfem::Vector ComputeEringenPsi3D(mfem::ElementTransformation* Tr, const mfem::In
     return std::move(Psi);
 }
 
-void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& b)
+void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b)
 {
     int NE = u_space->GetNE();
     int dim = u_space->GetMesh()->SpaceDimension();
@@ -728,13 +728,13 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMateri
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicMindlin)
+                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
                 {
-                    f = ComputeMindlinf2D(Tr, int_point, MicroMat);
+                    f = ComputeMindlinf2D(Tr, int_point, material);
                 } 
-                else if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
                 {
-                    f = ComputeEringenf2D(Tr, int_point, MicroMat);
+                    f = ComputeEringenf2D(Tr, int_point, material);
                 }
                 
                 for(int k=0; k<dof; k++)
@@ -751,13 +751,13 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMateri
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicMindlin)
+                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
                 {
-                    f = ComputeMindlinf3D(Tr, int_point, MicroMat);
+                    f = ComputeMindlinf3D(Tr, int_point, material);
                 } 
-                else if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
                 {
-                    f = ComputeEringenf3D(Tr, int_point, MicroMat);
+                    f = ComputeEringenf3D(Tr, int_point, material);
                 }
                 
                 for(int k=0; k<dof; k++)
@@ -771,7 +771,7 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, IsotropicMicromorphicMateri
     }
 }
 
-void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMaterial& MicroMat, mfem::Vector& b)
+void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b)
 {
     int NE = phi_space->GetNE();
     int dim = phi_space->GetMesh()->SpaceDimension();
@@ -797,13 +797,13 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMa
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
 
-                if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicMindlin)
+                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
                 {
-                    Psi = ComputeMindlinPsi2D(Tr, int_point, MicroMat); // Only 3 components computed
+                    Psi = ComputeMindlinPsi2D(Tr, int_point, material); // Only 3 components computed
                 } 
-                else if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
                 {
-                    Psi = ComputeEringenPsi2D(Tr, int_point, MicroMat); // Only 3 components computed
+                    Psi = ComputeEringenPsi2D(Tr, int_point, material); // Only 3 components computed
                 }
 
                 for(int k=0; k<dof; k++)
@@ -822,13 +822,13 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMa
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicMindlin)
+                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
                 {
-                    Psi = ComputeMindlinPsi3D(Tr, int_point, MicroMat); // Only 6 components computed
+                    Psi = ComputeMindlinPsi3D(Tr, int_point, material); // Only 6 components computed
                 } 
-                else if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
                 {
-                    Psi = ComputeEringenPsi3D(Tr, int_point, MicroMat); // Only 6 components computed
+                    Psi = ComputeEringenPsi3D(Tr, int_point, material); // Only 6 components computed
                 }
                 
                 for(int k=0; k<dof;k++)
@@ -850,7 +850,7 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, IsotropicMicromorphicMa
 
 mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* Tr, 
                                                     const mfem::IntegrationPoint& int_point, 
-                                                    MicromorphicMaterial& MicroMat)
+                                                    Material& material)
 {
     mfem::Vector ipc(2), ip_BLM_res(2);
 
@@ -859,13 +859,13 @@ mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* 
     double x = ipc[0];
     double y = ipc[1];
     
-    double lambda = MicroMat.GetMatProp("lambda")->Eval(*Tr, int_point);
-    double mu = MicroMat.GetMatProp("mu")->Eval(*Tr, int_point);
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
     // R_x component 
     ip_BLM_res[0] = 3.*x*(lambda + tau)*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
@@ -896,7 +896,7 @@ mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* 
 
 mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr, 
                                                 const mfem::IntegrationPoint& int_point, 
-                                                MicromorphicMaterial& MicroMat)
+                                                Material& material)
 {
     mfem::Vector ipc(2), ip_BLM_res(2);
 
@@ -905,18 +905,18 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
     double x = ipc[0];
     double y = ipc[1];
     
-    double a = MicroMat.GetMatProp("a")->Eval(*Tr, int_point);
-    double A1 = MicroMat.GetMatProp("A1")->Eval(*Tr, int_point);
-    double A2 = MicroMat.GetMatProp("A2")->Eval(*Tr, int_point);
-    double A3 = MicroMat.GetMatProp("A3")->Eval(*Tr, int_point);
-    double A4 = MicroMat.GetMatProp("A4")->Eval(*Tr, int_point);
-    double A5 = MicroMat.GetMatProp("A5")->Eval(*Tr, int_point);
-    double A6 = MicroMat.GetMatProp("A6")->Eval(*Tr, int_point);
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double a = material.GetMatProp("a")->Eval(*Tr, int_point);
+    double A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+    double A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+    double A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+    double A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+    double A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+    double A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
 
     // R_x component
     ip_BLM_res[0] = A1*A1 * ( 729.*std::pow(x,13) +1458.*std::pow(x,11) + 1053.*std::pow(x,9) 
@@ -1018,7 +1018,7 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
 }
 
 void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                        MicromorphicMaterial& MicroMat, mfem::Vector& BLM_residual)
+                                        Material& material, mfem::Vector& BLM_residual)
 {
     int NE = fespaces[0]->GetNE();
     int dim = fespaces[0]->GetMesh()->SpaceDimension();
@@ -1044,13 +1044,13 @@ void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_u->CalcShape(int_point, N);
 
-            if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen)
+            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic)
             {
-                ip_res = GetIPMicromorphicIsotropicBLMResidual(Tr, int_point, MicroMat);
+                ip_res = GetIPMicromorphicIsotropicBLMResidual(Tr, int_point, material);
             }
-            else if (MicroMat.GetMaterialDescription() == MaterialDescription::FungEringen2D)
+            else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicFung)
             {
-                ip_res = GetIPMicromorphicFungBLMResidual(Tr, int_point, MicroMat);
+                ip_res = GetIPMicromorphicFungBLMResidual(Tr, int_point, material);
             }
             else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
 
@@ -1064,7 +1064,7 @@ void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpa
 }
 
 mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point,
-                                                    MicromorphicMaterial& MicroMat)
+                                                    Material& material)
 {
     mfem::Vector ipc(2), ip_BAM_res(4);
 
@@ -1073,22 +1073,22 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
     double x = ipc[0];
     double y = ipc[1];
     
-    double eta = MicroMat.GetMatProp("eta")->Eval(*Tr, int_point);
-    double nu = MicroMat.GetMatProp("nu")->Eval(*Tr, int_point);
-    double kappa = MicroMat.GetMatProp("kappa")->Eval(*Tr, int_point);
-    double tau = MicroMat.GetMatProp("tau")->Eval(*Tr, int_point);
-    double sigma = MicroMat.GetMatProp("sigma")->Eval(*Tr, int_point);
-    double tau1 = MicroMat.GetMatProp("tau1")->Eval(*Tr, int_point);
-    double tau2 = MicroMat.GetMatProp("tau2")->Eval(*Tr, int_point);
-    double tau3 = MicroMat.GetMatProp("tau3")->Eval(*Tr, int_point);
-    double tau4 = MicroMat.GetMatProp("tau4")->Eval(*Tr, int_point);
-    double tau5 = MicroMat.GetMatProp("tau5")->Eval(*Tr, int_point);
-    double tau6 = MicroMat.GetMatProp("tau6")->Eval(*Tr, int_point);
-    double tau7 = MicroMat.GetMatProp("tau7")->Eval(*Tr, int_point);
-    double tau8 = MicroMat.GetMatProp("tau8")->Eval(*Tr, int_point);
-    double tau9 = MicroMat.GetMatProp("tau9")->Eval(*Tr, int_point);
-    double tau10 = MicroMat.GetMatProp("tau10")->Eval(*Tr, int_point);
-    double tau11 = MicroMat.GetMatProp("tau11")->Eval(*Tr, int_point);
+    double eta = material.GetMatProp("eta")->Eval(*Tr, int_point);
+    double nu = material.GetMatProp("nu")->Eval(*Tr, int_point);
+    double kappa = material.GetMatProp("kappa")->Eval(*Tr, int_point);
+    double tau = material.GetMatProp("tau")->Eval(*Tr, int_point);
+    double sigma = material.GetMatProp("sigma")->Eval(*Tr, int_point);
+    double tau1 = material.GetMatProp("tau1")->Eval(*Tr, int_point);
+    double tau2 = material.GetMatProp("tau2")->Eval(*Tr, int_point);
+    double tau3 = material.GetMatProp("tau3")->Eval(*Tr, int_point);
+    double tau4 = material.GetMatProp("tau4")->Eval(*Tr, int_point);
+    double tau5 = material.GetMatProp("tau5")->Eval(*Tr, int_point);
+    double tau6 = material.GetMatProp("tau6")->Eval(*Tr, int_point);
+    double tau7 = material.GetMatProp("tau7")->Eval(*Tr, int_point);
+    double tau8 = material.GetMatProp("tau8")->Eval(*Tr, int_point);
+    double tau9 = material.GetMatProp("tau9")->Eval(*Tr, int_point);
+    double tau10 = material.GetMatProp("tau10")->Eval(*Tr, int_point);
+    double tau11 = material.GetMatProp("tau11")->Eval(*Tr, int_point);
     
     // R_xx component 
     ip_BAM_res[0] = 2.*tau1*(3.*std::pow(x,2) + 1.)*(42.*std::pow(x,4) + 30.*std::pow(x,3)*y 
@@ -1249,7 +1249,7 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
 }
 
 void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
-                                        MicromorphicMaterial& MicroMat, mfem::Vector& BAM_residual)
+                                        Material& material, mfem::Vector& BAM_residual)
 {
     int NE = fespaces[1]->GetNE();
     int dim = fespaces[1]->GetMesh()->SpaceDimension();
@@ -1275,10 +1275,10 @@ void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_phi->CalcShape(int_point, N);
 
-            if (MicroMat.GetMaterialDescription() == MaterialDescription::IsotropicEringen ||
-                MicroMat.GetMaterialDescription() == MaterialDescription::FungEringen2D)
+            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic ||
+                material.GetMaterialDescription() == MaterialDescription::MicromorphicFung)
             {
-                ip_res = GetIPMicromorphicIsotropicBAMResidual(Tr, int_point, MicroMat);
+                ip_res = GetIPMicromorphicIsotropicBAMResidual(Tr, int_point, material);
             }
             else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
 
@@ -1293,8 +1293,9 @@ void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpa
     }
 }
 
-mfem::Vector GetIPAffineIsotropicBLMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                                mfem::Coefficient& muc, mfem::Coefficient& lambdac)
+mfem::Vector GetIPAffineIsotropicBLMResidual(mfem::ElementTransformation* Tr, 
+                                                const mfem::IntegrationPoint& int_point, 
+                                                Material& material)
 {
     mfem::Vector ipc(2), ip_BLM_res(2);
 
@@ -1303,8 +1304,8 @@ mfem::Vector GetIPAffineIsotropicBLMResidual(mfem::ElementTransformation* Tr, co
     double x = ipc[0];
     double y = ipc[1];
     
-    double lambda = lambdac.Eval(*Tr, int_point);
-    double mu = muc.Eval(*Tr, int_point);
+    double lambda = material.GetMatProp("lambda")->Eval(*Tr, int_point);
+    double mu = material.GetMatProp("mu")->Eval(*Tr, int_point);
 
     // R_x component 
     ip_BLM_res[0] = 3.*x*lambda*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
@@ -1319,45 +1320,9 @@ mfem::Vector GetIPAffineIsotropicBLMResidual(mfem::ElementTransformation* Tr, co
     return std::move(ip_BLM_res);
 }
 
-void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, mfem::Coefficient& mu, 
-                                    mfem::Coefficient& lambda, mfem::Vector& BLM_residual)
-{
-    int NE = fespace.GetNE();
-    int dim = fespace.GetMesh()->SpaceDimension();
-    mfem::Vector N, ip_res(dim);
-    mfem::Array<int> vdofs;
-
-    for(int el=0; el<NE; el++)
-    {
-        const mfem::FiniteElement *FE = fespace.GetFE(el);
-        int dof = FE->GetDof();
-        N.SetSize(dof);
-        vdofs.SetSize(dim*dof);
-        fespace.GetElementVDofs(el, vdofs);
-
-        const mfem::IntegrationRule* int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 3*FE->GetOrder());
-        mfem::ElementTransformation* Tr = fespace.GetElementTransformation(el);
-
-        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
-        {
-            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
-            FE->CalcShape(int_point, N);
-
-            ip_res = GetIPAffineIsotropicBLMResidual(Tr, int_point, mu, lambda);
-
-            for (int i=0; i<dof; i++)
-            {
-                BLM_residual[vdofs[i]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[0];
-                BLM_residual[vdofs[i+dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[1];
-            }
-        }
-    }
-}
-
-mfem::Vector GetIPAffineFungBLMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point, 
-                                        mfem::Coefficient& ac, mfem::Coefficient& A1c, mfem::Coefficient& A2c, 
-                                        mfem::Coefficient& A3c, mfem::Coefficient& A4c, mfem::Coefficient& A5c,
-                                        mfem::Coefficient& A6c)
+mfem::Vector GetIPAffineFungBLMResidual(mfem::ElementTransformation* Tr, 
+                                        const mfem::IntegrationPoint& int_point,
+                                        Material& material)
 {
    mfem::Vector ipc(2), ip_BLM_res(2);
 
@@ -1365,14 +1330,14 @@ mfem::Vector GetIPAffineFungBLMResidual(mfem::ElementTransformation* Tr, const m
     Tr->Transform(int_point, ipc);
     double x = ipc[0];
     double y = ipc[1];
-    
-    double a = ac.Eval(*Tr, int_point);
-    double A1 = A1c.Eval(*Tr, int_point);
-    double A2 = A2c.Eval(*Tr, int_point);
-    double A3 = A3c.Eval(*Tr, int_point);
-    double A4 = A4c.Eval(*Tr, int_point);
-    double A5 = A5c.Eval(*Tr, int_point);
-    double A6 = A6c.Eval(*Tr, int_point);
+
+    double a = material.GetMatProp("a")->Eval(*Tr, int_point);
+    double A1 = material.GetMatProp("A1")->Eval(*Tr, int_point);
+    double A2 = material.GetMatProp("A2")->Eval(*Tr, int_point);
+    double A3 = material.GetMatProp("A3")->Eval(*Tr, int_point);
+    double A4 = material.GetMatProp("A4")->Eval(*Tr, int_point);
+    double A5 = material.GetMatProp("A5")->Eval(*Tr, int_point);
+    double A6 = material.GetMatProp("A6")->Eval(*Tr, int_point);
 
     // R_x component
     ip_BLM_res[0] = A1*A1 * ( 729.*std::pow(x,13) +1458.*std::pow(x,11) + 1053.*std::pow(x,9) 
@@ -1453,10 +1418,10 @@ mfem::Vector GetIPAffineFungBLMResidual(mfem::ElementTransformation* Tr, const m
     return std::move(ip_BLM_res);
 }
 
-void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, mfem::Coefficient& a, mfem::Coefficient& A1, 
-                                    mfem::Coefficient& A2, mfem::Coefficient& A3, mfem::Coefficient& A4, 
-                                    mfem::Coefficient& A5, mfem::Coefficient& A6, mfem::Vector& BLM_residual)
+void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, Material& material, mfem::Vector& BLM_residual)
 {
+    BLM_residual = 0.;
+
     int NE = fespace.GetNE();
     int dim = fespace.GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim);
@@ -1479,7 +1444,15 @@ void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, mfem::Coeff
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             FE->CalcShape(int_point, N);
 
-            ip_res = GetIPAffineFungBLMResidual(Tr, int_point, a, A1, A2, A3, A4, A5, A6);
+            if (material.GetMaterialDescription() == MaterialDescription::AffineIsotropic)
+            {
+                ip_res= GetIPAffineIsotropicBLMResidual(Tr, int_point, material);
+            }
+            else if (material.GetMaterialDescription() == MaterialDescription::AffineFung)
+            {
+                ip_res = GetIPAffineFungBLMResidual(Tr, int_point, material);
+            }
+            else {MFEM_ABORT("Unrecognized material description.");}
 
             for (int i=0; i<dof; i++)
             {

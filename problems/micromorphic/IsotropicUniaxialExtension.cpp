@@ -81,30 +81,9 @@ int main(int argc, char** argv)
     b.SyncToBlocks();
     b.SyncFromBlocks();
 
-    auto lambda_coeff = mfem::ConstantCoefficient(lambda);
-    auto mu_coeff = mfem::ConstantCoefficient(mu);
-    auto eta_coeff = mfem::ConstantCoefficient(eta);
-    auto nu_coeff = mfem::ConstantCoefficient(nu);
-    auto kappa_coeff = mfem::ConstantCoefficient(kappa);
-    auto tau_coeff = mfem::ConstantCoefficient(tau);
-    auto sigma_coeff = mfem::ConstantCoefficient(sigma);
-    auto tau1_coeff = mfem::ConstantCoefficient(tau1);
-    auto tau2_coeff = mfem::ConstantCoefficient(tau2);
-    auto tau3_coeff = mfem::ConstantCoefficient(tau3);
-    auto tau4_coeff = mfem::ConstantCoefficient(tau4);
-    auto tau5_coeff = mfem::ConstantCoefficient(tau5);
-    auto tau6_coeff = mfem::ConstantCoefficient(tau6);
-    auto tau7_coeff = mfem::ConstantCoefficient(tau7);
-    auto tau8_coeff = mfem::ConstantCoefficient(tau8);
-    auto tau9_coeff = mfem::ConstantCoefficient(tau9);
-    auto tau10_coeff = mfem::ConstantCoefficient(tau10);
-    auto tau11_coeff = mfem::ConstantCoefficient(tau11);
-
-    IsotropicMicromorphicMaterial MicroMat;
-    MicroMat.SetEringenProps(lambda_coeff, mu_coeff, eta_coeff, nu_coeff, kappa_coeff, 
-                                tau_coeff, sigma_coeff, tau1_coeff, tau2_coeff, tau3_coeff,
-                                tau4_coeff, tau5_coeff, tau6_coeff, tau7_coeff, tau8_coeff,
-                                tau_coeff, tau10_coeff, tau11_coeff);
+    MicromorphicIsotropicMaterial material;
+    material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,
+                                tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_mag, 0));
@@ -120,7 +99,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_mag, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(MicroMat));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     auto cns = CustomNewtonSolver();
@@ -146,15 +125,15 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction sigma_(&dg_space_2);
-    CalcEringenFDUnsymCauchyStress(u, phi, MicroMat, sigma_);
+    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcEringenFDUnsymPK1Stress(u, phi, MicroMat, P);
+    CalcMicromorphicIsotropicUnsymPK1Stress(u, phi, material, P);
 
     mfem::GridFunction S(&dg_space_2);
-    CalcEringenFDUnsymPK2Stress(u, phi, MicroMat, S);
+    CalcMicromorphicIsotropicUnsymPK2Stress(u, phi, material, S);
 
-    double free_energy = GetFDIsotropicMicromorphicHelmholtzEnergy(u, phi, MicroMat);
+    double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
 
     std::ofstream file(ResultFile);
     file.precision(16);
