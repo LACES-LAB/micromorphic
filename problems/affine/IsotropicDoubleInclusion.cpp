@@ -3,7 +3,6 @@
 #include <cmath>
 #include "mfem.hpp"
 #include "affine.hpp"
-#include "utilities.hpp"
 
 double r_inc, u_r, inc_spacing;
 

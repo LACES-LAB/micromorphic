@@ -1,12 +1,11 @@
 import gmsh
 from numpy import sqrt
-from AuxiliaryFunctions import MeshDir
+from AuxiliaryFunctions import MeshDir, mtol
 
 L = 0.025
 cx, cy = L/2., L/2.
 r = 0.001
 NE = 2116
-tol = 1e-6 # For locating things in bounding box (do not make smaller)
 
 SquareMeshFile = MeshDir + "SunSacksSquare.msh"
 SquareWithInclusionMeshFile = MeshDir + "SunSacksSquareWithInclusion.msh"
@@ -34,17 +33,17 @@ def main():
     for dim, tag in edges:
         xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
 
-        if abs(xmin) < tol and abs(xmax) < tol:
+        if abs(xmin) < mtol and abs(xmax) < mtol:
             left.append(tag)
-        elif abs(xmin - L) < tol and abs(xmax - L) < tol:
+        elif abs(xmin - L) < mtol and abs(xmax - L) < mtol:
             right.append(tag)
-        elif abs(ymin) < tol and abs(ymax) < tol:
+        elif abs(ymin) < mtol and abs(ymax) < mtol:
             bottom.append(tag)
-        elif abs(ymin - L) < tol and abs(ymax - L) < tol:
+        elif abs(ymin - L) < mtol and abs(ymax - L) < mtol:
             top.append(tag)
-        elif abs(ymin - cy) < tol and abs(ymax - cy) < tol:
+        elif abs(ymin - cy) < mtol and abs(ymax - cy) < mtol:
             hsplit.append(tag)
-        elif abs(xmin - cx) < tol and abs(xmax - cx) < tol:
+        elif abs(xmin - cx) < mtol and abs(xmax - cx) < mtol:
             vsplit.append(tag)
 
     gmsh.model.addPhysicalGroup(1, bottom, tag=1, name="Bottom")
@@ -95,17 +94,17 @@ def main():
     for dim, tag in edges:
         xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
 
-        if abs(xmin) < tol and abs(xmax) < tol:
+        if abs(xmin) < mtol and abs(xmax) < mtol:
             left.append(tag)
-        elif abs(xmin - L) < tol and abs(xmax - L) < tol:
+        elif abs(xmin - L) < mtol and abs(xmax - L) < mtol:
             right.append(tag)
-        elif abs(ymin) < tol and abs(ymax) < tol:
+        elif abs(ymin) < mtol and abs(ymax) < mtol:
             bottom.append(tag)
-        elif abs(ymin - L) < tol and abs(ymax - L) < tol:
+        elif abs(ymin - L) < mtol and abs(ymax - L) < mtol:
             top.append(tag)
-        elif abs(ymin - cy) < tol and abs(ymax - cy) < tol and (xmax > (cx + r) or xmin < (cx - r)):
+        elif abs(ymin - cy) < mtol and abs(ymax - cy) < mtol and (xmax > (cx + r) or xmin < (cx - r)):
             centerline.append(tag)
-        elif (abs(xmin-cx+r) < tol or abs(xmax-cx-r) < tol or abs(ymin-cy+r) < tol or abs(ymax-cy-r) < tol):
+        elif (abs(xmin-cx+r) < mtol or abs(xmax-cx-r) < mtol or abs(ymin-cy+r) < mtol or abs(ymax-cy-r) < mtol):
             inc.append(tag)
 
     gmsh.model.addPhysicalGroup(1, bottom, tag=1, name="Bottom")

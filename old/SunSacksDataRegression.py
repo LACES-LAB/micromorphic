@@ -79,9 +79,10 @@ fig1 = plt.figure(figsize=[8,6])
 if fig1:
     plt.scatter(data1[:,0], data1[:,1], color="dodgerblue", label=r"$S_{11}$ data")
     plt.scatter(data2[:,0], data2[:,1], color="plum", label=r"$S_{22}$ data")
-    plt.plot(E11_vals, S_vals[0], color="navy", label=r"$S_{11}$ best-fit", linewidth=af.LineWidth)
-    plt.plot(E22_vals, S_vals[1], color="rebeccapurple", label=r"$S_{22}$ best-fit", linewidth = af.LineWidth)
-
+    plt.plot(E11_vals, S_vals[0], color="navy", label=r"$S_{11}$ best-fit", 
+             marker="s", markersize=af.MarkerSize-6, linewidth=af.LineWidth-1)
+    plt.plot(E22_vals, S_vals[1], color="rebeccapurple", label=r"$S_{22}$ best-fit", 
+             marker="^", markersize=af.MarkerSize-6, linewidth=af.LineWidth-1)
     plt.legend(fontsize=14)
     plt.xlabel("Green-Lagrange Strain", fontsize=14)
     plt.xticks(fontsize=14)

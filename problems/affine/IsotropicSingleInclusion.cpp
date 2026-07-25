@@ -2,7 +2,6 @@
 #include <string>
 #include "mfem.hpp"
 #include "affine.hpp"
-#include "utilities.hpp"
 
 // Inclusion radius and radial displacement 
 double r_inc, u_r;

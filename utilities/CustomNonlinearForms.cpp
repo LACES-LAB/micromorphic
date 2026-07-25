@@ -141,6 +141,7 @@ void CNF::UpdateEssentialBoundaryConditions(const double factor, mfem::Vector& x
                 bdr_attrs[(*ess_bcs_)[j]->GetBoundaryAttribute()-1] = 1;
                 fes->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j]->GetComponent());
                 x.SetSubVector(temp_vdofs, factor*(*ess_bcs_)[j]->GetValue());
+                
                 if (!ess_tdofs_set_) {ess_tdof_list.Append(temp_vdofs);}
                 break;
 
@@ -157,7 +158,7 @@ void CNF::UpdateEssentialBoundaryConditions(const double factor, mfem::Vector& x
                 x_gf.MakeRef(fes, x, 0);
                 x_gf.ProjectBdrCoefficient(*ess_bc_coeff, bdr_attrs);
                 delete ess_bc_coeff;
-                
+
                 if (!ess_tdofs_set_) {ess_tdof_list.Append(temp_vdofs);}
                 break;
 
@@ -165,6 +166,7 @@ void CNF::UpdateEssentialBoundaryConditions(const double factor, mfem::Vector& x
 
                 // Set constant valued essential BC at a point
                 point_vdofs = ApplyPointEssentialBoundaryCondition(fes, *(*ess_bcs_)[j], x, factor);
+                
                 if (!ess_tdofs_set_) {ess_tdof_list.Append(point_vdofs);}
                 break;
 

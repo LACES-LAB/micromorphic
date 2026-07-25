@@ -3,67 +3,66 @@ from math import sqrt
 from AuxiliaryFunctions import MeshDir
 
 # Mesh parameters
-Height = 0.04
-Width = 0.02
-DomainMeshSize = Height/20.
-CrackTipMeshSize = [DomainMeshSize/val for val in [4**i for i in range(0,9)]]
+L = 0.04
+h1 = L/20. # Domain mesh size
+h2 = [h1/val for val in [4**i for i in range(0,9)]] # Crack tip mesh size
 
 def main():
 
-    for i in range(0, len(CrackTipMeshSize)):
+    for i in range(0, len(h2)):
 
         gmsh.initialize()
 
         # Create crack-like geometry
-        Beam = gmsh.model.occ.addRectangle(0., 0., 0., Width, Height)
-        Point1 = gmsh.model.occ.addPoint(0., (Height*255./512.), 0.)
-        Point2 = gmsh.model.occ.addPoint((1./4.*Width), (Height/2.), 0.)
-        Point3 = gmsh.model.occ.addPoint(0., (Height*257./512.), 0.)
-        Side1 = gmsh.model.occ.addLine(Point1, Point2)
-        Side2 = gmsh.model.occ.addLine(Point2, Point3)
-        Side3 = gmsh.model.occ.addLine(Point3, Point1)
-        Loop = gmsh.model.occ.addCurveLoop([Side1, Side2, Side3])
-        CrackTriangle = gmsh.model.occ.addPlaneSurface([Loop])
-        Cut = gmsh.model.occ.cut([(2, Beam)], [(2, CrackTriangle)])
+        square = gmsh.model.occ.addRectangle(0., 0., 0., L, L)
+        p1 = gmsh.model.occ.addPoint(0., (L*511./1024.), 0.)
+        p2 = gmsh.model.occ.addPoint((L/4.), (L/2.), 0.)
+        p3 = gmsh.model.occ.addPoint(0., (L*513./1024.), 0.)
+        s1 = gmsh.model.occ.addLine(p1, p2)
+        s2 = gmsh.model.occ.addLine(p2, p3)
+        s3 = gmsh.model.occ.addLine(p3, p1)
+        loop = gmsh.model.occ.addCurveLoop([s1, s2, s3])
+        notch = gmsh.model.occ.addPlaneSurface([loop])
+        cut = gmsh.model.occ.cut([(2, square)], [(2, notch)])
         gmsh.model.occ.synchronize()
 
-        Boundary = gmsh.model.getBoundary(Cut[0], oriented=False)
+        boundary = gmsh.model.getBoundary(cut[0], oriented=False)
 
         # Use fields to establish mesh sizes and zones
-        DistanceField = gmsh.model.mesh.field.add("Distance")
-        gmsh.model.mesh.field.setNumbers(DistanceField, "PointsList", [Point2])
+        distance_field = gmsh.model.mesh.field.add("Distance")
+        gmsh.model.mesh.field.setNumbers(distance_field, "PointsList", [p2])
         
-        RefinedMeshField = gmsh.model.mesh.field.add("Threshold")
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "InField", DistanceField)
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMin", CrackTipMeshSize[i])
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "SizeMax", CrackTipMeshSize[i])
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "DistMin", 0.)
-        gmsh.model.mesh.field.setNumber(RefinedMeshField, "DistMax", 8.*CrackTipMeshSize[i])
+        crack_tip_field = gmsh.model.mesh.field.add("Threshold")
+        gmsh.model.mesh.field.setNumber(crack_tip_field, "InField", distance_field)
+        gmsh.model.mesh.field.setNumber(crack_tip_field, "SizeMin", h2[i])
+        gmsh.model.mesh.field.setNumber(crack_tip_field, "SizeMax", h2[i])
+        gmsh.model.mesh.field.setNumber(crack_tip_field, "DistMin", 0.)
+        gmsh.model.mesh.field.setNumber(crack_tip_field, "DistMax", 10.*h2[i])
 
-        UnrefinedMeshField = gmsh.model.mesh.field.add("Threshold")
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "InField", DistanceField)
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "SizeMin", CrackTipMeshSize[i])
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "SizeMax", DomainMeshSize)
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "DistMin", 8.*CrackTipMeshSize[i])
-        gmsh.model.mesh.field.setNumber(UnrefinedMeshField, "DistMax", sqrt((Height/2.)**2 + Width**2))
+        domain_field = gmsh.model.mesh.field.add("Threshold")
+        gmsh.model.mesh.field.setNumber(domain_field, "InField", distance_field)
+        gmsh.model.mesh.field.setNumber(domain_field, "SizeMin", h2[i])
+        gmsh.model.mesh.field.setNumber(domain_field, "SizeMax", h1)
+        gmsh.model.mesh.field.setNumber(domain_field, "DistMin", 10.*h2[i])
+        gmsh.model.mesh.field.setNumber(domain_field, "DistMax", L/2.)
     
-        MaxField = gmsh.model.mesh.field.add("Max")
-        FieldList = [RefinedMeshField, UnrefinedMeshField]
-        gmsh.model.mesh.field.setNumbers(MaxField, "FieldsList", FieldList)
-        gmsh.model.mesh.field.setAsBackgroundMesh(MaxField)
+        max_field = gmsh.model.mesh.field.add("Max")
+        field_list = [crack_tip_field, domain_field]
+        gmsh.model.mesh.field.setNumbers(max_field, "FieldsList", field_list)
+        gmsh.model.mesh.field.setAsBackgroundMesh(max_field)
 
-         # Create physical groups for the edges
-        gmsh.model.addPhysicalGroup(1, [Boundary[0][1]], tag=1, name="Crack Top Edge")
-        gmsh.model.addPhysicalGroup(1, [Boundary[1][1]], tag=2, name="Crack Bottom Edge")
-        gmsh.model.addPhysicalGroup(1, [Boundary[2][1]], tag=3, name="Left Edge Below Crack")
-        gmsh.model.addPhysicalGroup(1, [Boundary[3][1]], tag=4, name="Left Edge Above Crack")
-        gmsh.model.addPhysicalGroup(1, [Boundary[4][1]], tag=5, name="Top")
-        gmsh.model.addPhysicalGroup(1, [Boundary[5][1]], tag=6, name="Right")
-        gmsh.model.addPhysicalGroup(1, [Boundary[6][1]], tag=7, name="Bottom")
+        # Create physical groups for the edges
+        gmsh.model.addPhysicalGroup(1, [boundary[0][1]], tag=1, name="Crack Top Edge")
+        gmsh.model.addPhysicalGroup(1, [boundary[1][1]], tag=2, name="Crack Bottom Edge")
+        gmsh.model.addPhysicalGroup(1, [boundary[2][1]], tag=3, name="Left Edge Below Crack")
+        gmsh.model.addPhysicalGroup(1, [boundary[3][1]], tag=4, name="Left Edge Above Crack")
+        gmsh.model.addPhysicalGroup(1, [boundary[4][1]], tag=5, name="Top")
+        gmsh.model.addPhysicalGroup(1, [boundary[5][1]], tag=6, name="Right")
+        gmsh.model.addPhysicalGroup(1, [boundary[6][1]], tag=7, name="Bottom")
 
         # Create physical group for the surface
-        Surface = [Entity[1] for Entity in gmsh.model.getEntities(dim=2)]
-        gmsh.model.addPhysicalGroup(2, Surface, tag=8, name="Surface")
+        surface = [entity[1] for entity in gmsh.model.getEntities(dim=2)]
+        gmsh.model.addPhysicalGroup(2, surface, tag=8, name="Surface")
 
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)

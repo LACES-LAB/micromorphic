@@ -68,7 +68,7 @@ class DisplacementBC : public EssentialBC
         DisplacementBC(const int bdr_attr, const double val, const int comp = -1);
         
         // Construct an essential boundary condition that is a function of position defined by val_func
-        DisplacementBC(const int bdr_attr, BCFunction val_func, const int comp = -1);
+        DisplacementBC(const int bdr_attr, BCFunction val_func);
 
         // Construct an essential boundary condition for a point at location coords
         DisplacementBC(const mfem::Vector& coords, const double val, const int comp = -1);
@@ -92,7 +92,7 @@ class MicroDisplacementGradientBC : public EssentialBC
         MicroDisplacementGradientBC(const int bdr_attr, const double val, const int comp = -1);
         
         // Construct an essential boundary condition that is a function of position defined by val_func
-        MicroDisplacementGradientBC(const int bdr_attr, BCFunction val_func, const int comp = -1);
+        MicroDisplacementGradientBC(const int bdr_attr, BCFunction val_func);
 
         // Construct an essential boundary condition for a point at location coords
         MicroDisplacementGradientBC(const mfem::Vector& coords, const double val, const int comp = -1);

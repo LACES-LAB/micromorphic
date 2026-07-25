@@ -15,7 +15,6 @@ ResultDir = af.ResultDir + "DoubleInclusion/"
 LengthScales = [InclusionRadius*i for i in range(1,7)]
 u_r = -InclusionRadius/2.5
 
-
 def RunMicromorphicFung():
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MFDI")]

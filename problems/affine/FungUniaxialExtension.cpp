@@ -4,7 +4,6 @@
 #include <filesystem>
 #include "mfem.hpp"
 #include "affine.hpp"
-#include "utilities.hpp"
 
 int main(int argc, char** argv)
 {

@@ -1,6 +1,6 @@
 import subprocess
 import AuxiliaryFunctions as af
-from meshes.CrackMesh import CrackTipMeshSize, Height
+from meshes.CrackMesh import h2, L
 from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa, tau7
 
 # Material models:
@@ -10,19 +10,21 @@ from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa, tau7
 # 3 = affine Fung
 # 4 = affine isotropic
 # 5 = affine and micromorphic isotropic cases
-material_model = 5
+material_model = 2
 
 ResultDir = af.ResultDir + "Crack/"
 
-kappa *= 2.
-tau7 *= 2.
+u_y = 0.04 * L
+phi_yy = -u_y/(L+u_y)
 
-u_y = 0.04 * Height
-phi_yy = -u_y/(Height+u_y)
+T = 3.2e4 # approximately equivalent to the 4% strain essential bc from above
+
+Fung_increments = 100
+isotropic_increments = 50
 
 def RunMicromorphicFung():
     
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MFC")]
+    CommandLineInput = [str(af.BinaryDir + "micromorphic/MFCr")]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(a)]) 
@@ -50,10 +52,10 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-u_y", str(u_y)])
     CommandLineInput.extend(["-phi_yy", str(phi_yy)])
-    CommandLineInput.extend(["-i", str(60)])
+    CommandLineInput.extend(["-i", str(Fung_increments)])
 
     processes = []
-    for i in range(0, len(CrackTipMeshSize)):
+    for i in range(0, len(h2)):
         CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(i) + ".msh")
         CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(i) + ".vtk")
         process = subprocess.Popen(CommandLineInput)
@@ -64,33 +66,34 @@ def RunMicromorphicFung():
 
 def RunMicromorphicIsotropic():
 
-    CommandLineInput = [af.BinaryDir + "micromorphic/MIC"]
+    CommandLineInput = [af.BinaryDir + "micromorphic/MICr"]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
-    CommandLineInput.extend(["-kappa", str(kappa)])
+    CommandLineInput.extend(["-kappa", str(1e4*kappa)])
     CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-sigma", str(0.)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", "0."])
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
-    CommandLineInput.extend(["-tau7", str(tau7)])
+    CommandLineInput.extend(["-tau7", str(1e4*tau7)])
     CommandLineInput.extend(["-tau8", "0."])
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["-u_y", str(u_y)])
+    #CommandLineInput.extend(["-u_y", str(u_y)])
+    CommandLineInput.extend(["-T", str(T)])
     CommandLineInput.extend(["-phi_yy", str(phi_yy)])
-    CommandLineInput.extend(["-i", str(20)])
+    CommandLineInput.extend(["-i", str(isotropic_increments)])
 
     processes = []
-    for i in range(0, len(CrackTipMeshSize)):
+    for i in range(0, len(h2)):
         CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(i) + ".msh")
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
         process = subprocess.Popen(CommandLineInput)
@@ -101,7 +104,7 @@ def RunMicromorphicIsotropic():
 
 def RunAffineFung():
 
-    CommandLineInput = [str(af.BinaryDir + "affine/AFC")]
+    CommandLineInput = [str(af.BinaryDir + "affine/AFCr")]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-a", str(a)]) 
@@ -112,10 +115,10 @@ def RunAffineFung():
     CommandLineInput.extend(["-A5", str(A5)])
     CommandLineInput.extend(["-A6", str(A6)])
     CommandLineInput.extend(["-u_y", str(u_y)])
-    CommandLineInput.extend(["-i", str(60)])
+    CommandLineInput.extend(["-i", str(Fung_increments)])
 
     processes = []
-    for i in range(0, len(CrackTipMeshSize)):
+    for i in range(0, len(h2)):
         CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(i) + ".msh")
         CommandLineInput[4] = str(ResultDir + "affine_Fung_result_" + str(i) + ".vtk")
         process = subprocess.Popen(CommandLineInput)
@@ -126,16 +129,17 @@ def RunAffineFung():
 
 def RunAffineIsotropic():
 
-    CommandLineInput = [str(af.BinaryDir + "affine/AIC")]
+    CommandLineInput = [str(af.BinaryDir + "affine/AICr")]
     CommandLineInput.extend(["--MeshFile", " "])
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", "0"])
     CommandLineInput.extend(["-mu", str(kappa)])
-    CommandLineInput.extend(["-u_y", str(u_y)])
-    CommandLineInput.extend(["-i", str(20)])
+    #CommandLineInput.extend(["-u_y", str(u_y)])
+    CommandLineInput.extend(["-T", str(T)])
+    CommandLineInput.extend(["-i", str(isotropic_increments)])
 
     processes = []
-    for i in range(0, len(CrackTipMeshSize)):
+    for i in range(0, len(h2)):
         CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(i) + ".msh")
         CommandLineInput[4] = str(ResultDir + "affine_isotropic_result_" + str(i) + ".vtk")
         process = subprocess.Popen(CommandLineInput)

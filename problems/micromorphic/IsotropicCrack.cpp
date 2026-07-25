@@ -10,7 +10,7 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
 
     // Boundary conditions
-    double u_y, phi_yy;
+    double u_y = 0., T = 0., phi_yy = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -40,6 +40,7 @@ int main(int argc, char** argv)
     args.AddOption(&tau10, "-tau10", "--tau10", "tau10");
     args.AddOption(&tau11, "-tau11", "--tau11", "tau11");
     args.AddOption(&u_y, "-u_y", "--u_y", "Vertical top displacement");
+    args.AddOption(&T, "-T", "--T", "Vertical top traction");
     args.AddOption(&phi_yy, "-phi_yy", "--phi_yy", "yy micro displacement gradient");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
@@ -83,21 +84,37 @@ int main(int argc, char** argv)
                                 tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
-    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
-    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, u_y, 1));
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(7, 0.));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 0));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 1));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 2));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, phi_yy, 3));
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(7, 0., 0));
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(7, 0., 1));
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(7, 0., 2));
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(7, phi_yy, 3));
 
+    std::vector<std::unique_ptr<TractionBC>> tr_bcs;
+
+    if (u_y > 0.)
+    {
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
+        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, u_y, 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 0));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 1));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, 0., 2));
+        ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(5, phi_yy, 3));
+    }
+    else if (T > 0.)
+    {
+        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(5, T, 1));
+    }
+
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
+
+    if (T > 0.)
+    {
+        B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
+        B.SetTractionBoundaryConditions(tr_bcs);
+    }
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
@@ -124,6 +141,7 @@ int main(int argc, char** argv)
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
+    phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     file.close();

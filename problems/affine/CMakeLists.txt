@@ -22,8 +22,14 @@ target_link_libraries(AFUE PRIVATE mfem affine)
 add_executable(AFBE FungBiaxialExtension.cpp)
 target_link_libraries(AFBE PRIVATE mfem affine)
 
-add_executable(AIC IsotropicCrack.cpp)
-target_link_libraries(AIC PRIVATE mfem affine)
+add_executable(AICr IsotropicCrack.cpp)
+target_link_libraries(AICr PRIVATE mfem affine)
 
-add_executable(AFC FungCrack.cpp)
-target_link_libraries(AFC PRIVATE mfem affine)
+add_executable(AFCr FungCrack.cpp)
+target_link_libraries(AFCr PRIVATE mfem affine)
+
+add_executable(AICyl IsotropicCylinder.cpp)
+target_link_libraries(AICyl PRIVATE mfem affine)
+
+add_executable(AFCyl FungCylinder.cpp)
+target_link_libraries(AFCyl PRIVATE mfem affine)

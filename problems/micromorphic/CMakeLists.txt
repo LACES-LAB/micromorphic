@@ -27,11 +27,17 @@ if(NOT MFEM_USE_CUDA)
     add_executable(MFBE FungBiaxialExtension.cpp)
     target_link_libraries(MFBE PRIVATE mfem micromorphic)
 
-    add_executable(MIC IsotropicCrack.cpp)
-    target_link_libraries(MIC PRIVATE mfem micromorphic)
+    add_executable(MICr IsotropicCrack.cpp)
+    target_link_libraries(MICr PRIVATE mfem micromorphic)
 
-    add_executable(MFC FungCrack.cpp)
-    target_link_libraries(MFC PRIVATE mfem micromorphic)
+    add_executable(MFCr FungCrack.cpp)
+    target_link_libraries(MFCr PRIVATE mfem micromorphic)
+
+    add_executable(MICyl IsotropicCylinder.cpp)
+    target_link_libraries(MICyl PRIVATE mfem micromorphic)
+
+    add_executable(MFCyl FungCylinder.cpp)
+    target_link_libraries(MFCyl PRIVATE mfem micromorphic)
 
 else()
 

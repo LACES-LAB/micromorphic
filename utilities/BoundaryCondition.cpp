@@ -29,10 +29,10 @@ DisplacementBC::DisplacementBC(const int bdr_attr, const double val, const int c
     bc_type_ = BCType::Constant;
 } 
 
-DisplacementBC::DisplacementBC(const int bdr_attr, BCFunction val_func, const int comp)
+DisplacementBC::DisplacementBC(const int bdr_attr, BCFunction val_func)
 {
     fespace_ = 0;
-    VerifyAndSetInputs(bdr_attr, comp);
+    VerifyAndSetInputs(bdr_attr, -1);
     val_func_ = val_func;
     bc_type_ = BCType::Function;
 }
@@ -66,10 +66,10 @@ MDGBC::MicroDisplacementGradientBC(const int bdr_attr, const double val, const i
     bc_type_ = BCType::Constant;
 } 
 
-MDGBC::MicroDisplacementGradientBC(const int bdr_attr, BCFunction val_func, const int comp)
+MDGBC::MicroDisplacementGradientBC(const int bdr_attr, BCFunction val_func)
 {
     fespace_ = 1;
-    VerifyAndSetInputs(bdr_attr, comp);
+    VerifyAndSetInputs(bdr_attr, -1);
     val_func_ = val_func;
     bc_type_ = BCType::Function;
 }

@@ -4,8 +4,8 @@ import vtk
 import vtk.util.numpy_support as vns # type: ignore
 from pathlib import Path
 
-# Global tolerance
-tol = 1e-8
+tol = 1e-8 # Function tolerance
+mtol = 1e-6 # Mesh tolerance for bounding box location
 
 # Directories
 PlotDir = str(Path.cwd()) + "/../results/Plots/"

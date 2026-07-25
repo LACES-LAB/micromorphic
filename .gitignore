@@ -22,6 +22,8 @@ results/MoMS/*
 !results/MoMS/.gitkeep
 results/BiaxialExtension/*
 !results/BiaxialExtension/.gitkeep
+results/Cylinder/*
+!results/Cylinder/.gitkeep
 
 # Cached files
 *__pycache__*
