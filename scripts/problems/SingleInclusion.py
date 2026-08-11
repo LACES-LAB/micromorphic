@@ -1,6 +1,6 @@
 
 import subprocess
-from meshes.SingleInclusionMesh import InclusionRadius, MeshFile2
+from meshes.SingleInclusionMesh import r_inc, MeshFile2
 import AuxiliaryFunctions as af
 from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa
 
@@ -10,18 +10,19 @@ from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa
 # 2 = micromorphic isotropic
 # 3 = affine Fung
 # 4 = affine isotropic
-material_model = 0
+# 5 = both Fung cases
+# 6 = both isotropic cases
+material_model = 7
 
-ResultDir = af.ResultDir + "SingleInclusion/"
-LengthScales = [0.01*InclusionRadius*(2.**i) for i in range(0,9)]
-u_r = -0.32*InclusionRadius
-
+# Contraction percentages and length scales
+prcnts = [4., 8., 12., 16., 20., 24., 28., 32.]
+LengthScales = [0.01*r_inc*(2.**i) for i in range(0,9)]
 
 def RunMicromorphicFung():
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MFSI")]
-    CommandLineInput.extend(["--MeshFile", MeshFile2])
-    CommandLineInput.extend(["--ResultFile", " "])
+    CommandLineInput.extend(["--MeshFile", str(MeshFile2)])
+    CommandLineInput.extend(["--VTKResultFile", " "])
     CommandLineInput.extend(["-a", str(a)]) 
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -33,7 +34,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-nu", "0."])
     CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-sigma","0."])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", "0."])
@@ -45,25 +46,41 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
-    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
-    CommandLineInput.extend(["-i", str(200)])
+    CommandLineInput.extend(["-r_inc", str(r_inc)])
+    CommandLineInput.extend(["-u_r", " "])
+    CommandLineInput.extend(["-i", " "])
 
-    processes = []
-    for i in range(0,len(LengthScales)):
-        CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(i) + ".vtk") 
-        CommandLineInput[42] = str(kappa*LengthScales[i]**2)
-        process = subprocess.Popen(CommandLineInput)
-        processes.append(process)
+    af.RemoveFile(af.ResultDir + "SingleInclusion/micromorphic_Fung_free_energy.csv")
 
-    af.ProcessBarrier(processes)
+    for i in range(0,len(prcnts)):
+
+        ResultDir = af.ResultDir + "SingleInclusion/"+ str(int(prcnts[i])) + "/"
+        CommandLineInput[54] = str(-(prcnts[i]/100.)*r_inc)
+        CommandLineInput[56] = str(int((prcnts[i]/prcnts[-1])*200))
+
+        processes = []
+        for j in range(0,len(LengthScales)):
+            CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(j) + ".vtk")
+
+            if j == (len(LengthScales)-1):
+                CommandLineInput.extend(["--CSVResultFile", \
+                                         str(af.ResultDir + "SingleInclusion/micromorphic_Fung_free_energy.csv")])
+
+            CommandLineInput[42] = str(kappa*LengthScales[j]**2)
+            process = subprocess.Popen(CommandLineInput)
+            processes.append(process)
+
+            if j == (len(LengthScales)-1):
+                del CommandLineInput[-2:]
+
+        af.ProcessBarrier(processes)
 
 
 def RunMicromorphicIsotropic():
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MISI")]
-    CommandLineInput.extend(["--MeshFile", MeshFile2])
-    CommandLineInput.extend(["--ResultFile", " "])
+    CommandLineInput.extend(["--MeshFile", str(MeshFile2)])
+    CommandLineInput.extend(["--VTKResultFile", " "])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
@@ -82,25 +99,42 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
-    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
-    CommandLineInput.extend(["-i", str(100)])
+    CommandLineInput.extend(["-r_inc", str(r_inc)])
+    CommandLineInput.extend(["-u_r", " "])
+    CommandLineInput.extend(["-i", " "])
 
-    processes = []
-    for i in range(0,len(LengthScales)):
-        CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
-        CommandLineInput[32] = str(kappa*LengthScales[i]**2)
-        process = subprocess.Popen(CommandLineInput)
-        processes.append(process)
+    af.RemoveFile(af.ResultDir + "SingleInclusion/micromorphic_isotropic_free_energy.csv")
 
-    af.ProcessBarrier(processes)
+    for i in range(0,len(prcnts)):
+
+        ResultDir = af.ResultDir + "SingleInclusion/"+ str(int(prcnts[i])) + "/"
+        CommandLineInput[44] = str(-(prcnts[i]/100.)*r_inc)
+        CommandLineInput[46] = str(int((prcnts[i]/prcnts[-1])*100))
+
+        processes = []
+        for j in range(0,len(LengthScales)):
+            CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(j) + ".vtk") 
+
+            if j == (len(LengthScales)-1):
+                CommandLineInput.extend(["--CSVResultFile", \
+                                         str(af.ResultDir + "SingleInclusion/micromorphic_isotropic_free_energy.csv")])
+
+            CommandLineInput[32] = str(kappa*LengthScales[j]**2)
+            process = subprocess.Popen(CommandLineInput)
+            processes.append(process)
+
+            if j == (len(LengthScales)-1):
+                del CommandLineInput[-2:]
+
+        af.ProcessBarrier(processes)
 
 
 def RunAffineFung():
     
     CommandLineInput = [str(af.BinaryDir + "affine/AFSI")]
-    CommandLineInput.extend(["--MeshFile", MeshFile2])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_Fung_result.vtk")])
+    CommandLineInput.extend(["--MeshFile", str(MeshFile2)])
+    CommandLineInput.extend(["--VTKResultFile", " "])
+    CommandLineInput.extend(["--CSVResultFile", " "])
     CommandLineInput.extend(["-a", str(a)]) 
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -108,25 +142,52 @@ def RunAffineFung():
     CommandLineInput.extend(["-A4", str(A4)])
     CommandLineInput.extend(["-A5", str(A5)])
     CommandLineInput.extend(["-A6", str(A6)])
-    CommandLineInput.extend(["-r_inc", str(InclusionRadius)])
-    CommandLineInput.extend(["-u_r", str(-0.32*InclusionRadius)])
-    CommandLineInput.extend(["-i", str(200)])
+    CommandLineInput.extend(["-r_inc", str(r_inc)])
+    CommandLineInput.extend(["-u_r", " "])
+    CommandLineInput.extend(["-i", " "])
 
-    subprocess.run(CommandLineInput)
+    af.RemoveFile(af.ResultDir + "SingleInclusion/affine_Fung_free_energy.csv")
+
+    processes = []
+    for i in range(0,len(prcnts)):
+
+        ResultDir = af.ResultDir + "SingleInclusion/"+ str(int(prcnts[i])) + "/"
+        CommandLineInput[4] = str(ResultDir + "affine_Fung_result.vtk")
+        CommandLineInput[6] = str(af.ResultDir + "SingleInclusion/affine_Fung_free_energy.csv")
+        CommandLineInput[24] = str(-(prcnts[i]/100.)*r_inc)
+        CommandLineInput[26] = str(int((prcnts[i]/prcnts[-1])*200))
+        process = subprocess.Popen(CommandLineInput)
+        processes.append(process)
+
+    af.ProcessBarrier(processes)
 
 
 def RunAffineIsotropic():
 
     CommandLineInput = [str(af.BinaryDir + "affine/AISI")]
-    CommandLineInput.extend(["--MeshFile", str(af.MeshDir + MeshFile2)])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_isotropic_result.vtk")])
-    CommandLineInput.extend(["--lambda", "0."])
-    CommandLineInput.extend(["--mu", str(kappa)])
-    CommandLineInput.extend(["--InclusionRadius", str(InclusionRadius)])
-    CommandLineInput.extend(["--RadialDisplacement", str(u_r)])
-    CommandLineInput.extend(["-i", str(100)])
+    CommandLineInput.extend(["--MeshFile", str(MeshFile2)])
+    CommandLineInput.extend(["--VTKResultFile", " "])
+    CommandLineInput.extend(["--CSVResultFile", " "])
+    CommandLineInput.extend(["-lambda", "0."])
+    CommandLineInput.extend(["-mu", str(kappa)])
+    CommandLineInput.extend(["-r_inc", str(r_inc)])
+    CommandLineInput.extend(["-u_r", " "])
+    CommandLineInput.extend(["-i", " "])
 
-    subprocess.run(CommandLineInput)
+    af.RemoveFile(af.ResultDir + "SingleInclusion/affine_isotropic_free_energy.csv")
+
+    processes = []
+    for i in range(0,len(prcnts)):
+
+        ResultDir = af.ResultDir + "SingleInclusion/"+ str(int(prcnts[i])) + "/"
+        CommandLineInput[4] = str(ResultDir + "affine_isotropic_result.vtk")
+        CommandLineInput[6] = str(af.ResultDir + "SingleInclusion/affine_isotropic_free_energy.csv")
+        CommandLineInput[14] = str(-(prcnts[i]/100.)*r_inc)
+        CommandLineInput[16] = str(int((prcnts[i]/prcnts[-1])*100))
+        process = subprocess.Popen(CommandLineInput)
+        processes.append(process)
+
+    af.ProcessBarrier(processes)
 
 
 if __name__ == "__main__":
@@ -143,6 +204,11 @@ if __name__ == "__main__":
         RunAffineFung()
     elif material_model == 4:
         RunAffineIsotropic()
+    elif material_model == 5:
+        RunMicromorphicFung()
+        RunAffineFung()
+    elif material_model == 6:
+        RunMicromorphicIsotropic()
+        RunAffineIsotropic()
     else:
         raise ValueError("Invalid material model.")
-

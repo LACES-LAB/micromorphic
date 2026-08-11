@@ -11,19 +11,19 @@ int main(int argc, char** argv)
     double mu, lambda, T_mag = 1e6;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
-    int output_csv;
+    std::string mesh_file, VTK_result_file, CSV_result_file;
     
-    int num_increments = 1; // Number of load increments
+    // Number of load steps
+    int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
+    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
+    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&T_mag, "-T", "--T_mag", "TractionMagnitude");
     args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
-    args.AddOption(&output_csv, "-o", "--output_csv", "Ouput the CSV Data Files");
     args.Parse();
     if (!args.Good())
     {
@@ -33,7 +33,7 @@ int main(int argc, char** argv)
 
     auto start = std::chrono::system_clock::now();
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -92,7 +92,7 @@ int main(int argc, char** argv)
     
     double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
 
-    std::ofstream file(ResultFile);
+    std::ofstream file(VTK_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
@@ -102,52 +102,18 @@ int main(int argc, char** argv)
     sigma.SaveVTK(file, "sigma", 0);
     file.close();
 
-    if (output_csv)
+    if (std::filesystem::exists(CSV_result_file))
     {
-        std::string DOF_file_name = "../results/BiaxialExtension/affine_isotropic_DOF.csv";
-        if (std::filesystem::exists(DOF_file_name)) 
-        {
-            std::ofstream DOF_file(DOF_file_name, std::ios::app);
-            DOF_file << T_mag << ", " << u.Size() << "\n";
-            DOF_file.close();
-        } 
-        else 
-        {
-            std::ofstream DOF_file(DOF_file_name);
-            DOF_file << "# DOF counts\n";
-            DOF_file << T_mag << ", " << u.Size() << "\n";
-            DOF_file.close();
-        }
-
-        std::string solve_time_file_name = "../results/BiaxialExtension/affine_isotropic_solve_time.csv";
-        if (std::filesystem::exists(solve_time_file_name)) 
-        {
-            std::ofstream solve_time_file(solve_time_file_name, std::ios::app);
-            solve_time_file << T_mag << ", " << elapsed.count() << "\n";
-            solve_time_file.close();
-        } 
-        else 
-        {
-            std::ofstream solve_time_file(solve_time_file_name);
-            solve_time_file << "# Solve times for each strain\n";
-            solve_time_file << T_mag << ", " << elapsed.count() << "\n";
-            solve_time_file.close();
-        }
-        
-        std::string free_energy_file_name = "../results/BiaxialExtension/affine_isotropic_free_energy.csv";
-        if (std::filesystem::exists(free_energy_file_name))
-        {
-            std::ofstream free_energy_file(free_energy_file_name, std::ios::app);
-            free_energy_file << T_mag << ", " << free_energy << "\n";
-            free_energy_file.close();
-        } 
-        else 
-        {
-            std::ofstream free_energy_file(free_energy_file_name);
-            free_energy_file << "# Total Helmholtz free energy for each strain\n";
-            free_energy_file << T_mag << ", " << free_energy << "\n";
-            free_energy_file.close();
-        }
+        std::ofstream file_stream(CSV_result_file, std::ios::app);
+        file_stream << T_mag << ", " << free_energy << "\n";
+        file_stream.close();
+    } 
+    else 
+    {
+        std::ofstream file_stream(CSV_result_file);
+        file_stream << "# Total Helmholtz free energy for each traction\n";
+        file_stream << T_mag << ", " << free_energy << "\n";
+        file_stream.close();
     }
 
     return 0;

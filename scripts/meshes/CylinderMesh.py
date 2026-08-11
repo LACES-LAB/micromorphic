@@ -1,14 +1,13 @@
 import gmsh
 from AuxiliaryFunctions import MeshDir, mtol
 
-CylinderMeshFile = MeshDir + "cylinder.msh"
+CylinderMeshFile = MeshDir + "Cylinder.msh"
 
 R = 0.01
 H = 0.03
-
-nr = 6 # radial divisions
-nc = 12 # circumferential divisions (multiple of 4)
-nz = 18 # axial divisions
+Nc = 7 # Number of seed points for circumferential curves
+Nr = 5 # Number of seed points for radial curves
+Nz = 9 # Number of seed points for axial curves
 
 def main():
 
@@ -47,34 +46,38 @@ def main():
 
     gmsh.model.occ.synchronize()
 
-    for c in [l1, l2, l3, l4]:
-        gmsh.model.mesh.setTransfiniteCurve(c, nr)
-
-    for c in [a1, a2, a3, a4]:
-        gmsh.model.mesh.setTransfiniteCurve(c, nc // 4 + 1)
-
-    for s in [s1, s2, s3, s4]:
-        gmsh.model.mesh.setTransfiniteSurface(s)
-        gmsh.model.mesh.setRecombine(2, s)
-        gmsh.model.occ.extrude([(2, s)], 0, 0, H, [nz], recombine=True)
+    gmsh.model.occ.extrude([(2, s1), (2, s2), (2, s3), (2, s4)], 0, 0, H, [Nz], recombine=True)
 
     gmsh.model.occ.synchronize()
 
-    surfaces = gmsh.model.getEntities(2)
-    volumes = gmsh.model.getEntities(3)
+    edges = gmsh.model.getEntities(1)
+    for e in edges:
+
+        xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(e[0], e[1])
+
+        if (abs(xmin) > mtol or abs(xmax) > mtol) and \
+            (abs(ymin) > mtol or abs(ymax) > mtol): # Circumferential curves
+            gmsh.model.mesh.setTransfiniteCurve(e[1], Nc)
+
+        elif ((abs(xmin) < mtol and abs(xmax) < mtol) and \
+            ((abs(ymin) - R) < mtol or (abs(ymax) - R) < mtol)) or \
+            (((abs(xmin) - R) < mtol or (abs(xmax) - R) < mtol) and \
+             ((abs(ymin) < mtol and abs(ymax) < mtol))): # Radial curves
+            gmsh.model.mesh.setTransfiniteCurve(e[1], Nr)
 
     bottom, top, wall = [], [], []
-
-    for dim, tag in surfaces:
-
-        xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
+    surfaces = gmsh.model.getEntities(2)
+    for s in surfaces:
+        xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(s[0], s[1])
 
         if abs(zmin) < mtol and abs(zmax) < mtol:
-            bottom.append(tag)
+            bottom.append(s[1])
         elif abs(zmin - H) < mtol and abs(zmax - H) < mtol:
-            top.append(tag)
+            top.append(s[1])
         else:
-            wall.append(tag)
+            wall.append(s[1])
+
+    volumes = gmsh.model.getEntities(3) # Volumes based on the concatenated mesh
 
     gmsh.model.addPhysicalGroup(2, bottom, tag=1, name="Bottom")
     gmsh.model.addPhysicalGroup(2, top, tag=2, name="Top")
@@ -84,6 +87,7 @@ def main():
     gmsh.model.mesh.generate(dim=3)
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.write(CylinderMeshFile)
+
     gmsh.finalize()
 
 if __name__ == "__main__":

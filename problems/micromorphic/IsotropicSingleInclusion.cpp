@@ -3,6 +3,7 @@
 #include "mfem.hpp"
 #include "micromorphic.hpp"
 #include <cmath>
+#include <filesystem>
 
 // Inclusion radius and radial displacement 
 double r_inc, u_r;
@@ -42,14 +43,15 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
-
-    // Load stepping
-    int num_increments;
+    std::string mesh_file, VTK_result_file, CSV_result_file;
+    
+    // Number of load steps
+    int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
+    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
+    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -78,7 +80,7 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
@@ -133,27 +135,28 @@ int main(int argc, char** argv)
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
 
-    mfem::GridFunction E(&dg_space);
-    CalcGreenLagrangeStrain(u, E);
-
-    mfem::GridFunction Eps(&dg_space);
-    CalcMicromorphicRelativeStrain(u, phi, Eps);
-
-    mfem::GridFunction sigma_(&dg_space);
-    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
-
-    std::ofstream file(ResultFile);
+    std::ofstream file(VTK_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
-    E.SaveVTK(file, "E", 0);
-    Eps.SaveVTK(file, "Eps", 0);
-    sigma_.SaveVTK(file, "sigma", 0);
     file.close();
-    
+
+    if (std::filesystem::exists(CSV_result_file))
+    {
+        std::ofstream file_stream(CSV_result_file, std::ios::app);
+        file_stream << u_r << ", " << free_energy << "\n";
+        file_stream.close();
+    } 
+    else 
+    {
+        std::ofstream file_stream(CSV_result_file);
+        file_stream << "# Total Helmholtz free energy for each radial displacement\n";
+        file_stream << u_r << ", " << free_energy << "\n";
+        file_stream.close();
+    }
+
     return 0;
 }

@@ -2,6 +2,7 @@
 #include <string>
 #include "mfem.hpp"
 #include "affine.hpp"
+#include <filesystem>
 
 // Inclusion radius and radial displacement 
 double r_inc, u_r;
@@ -20,14 +21,15 @@ int main(int argc, char** argv)
     double lambda, mu;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
-
-    // Load stepping
-    int num_increments;
+    std::string mesh_file, VTK_result_file, CSV_result_file;
+    
+    // Number of load steps
+    int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
+    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
+    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
+    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&r_inc, "-r_inc", "--r_inc", "Inclusion radius");
@@ -40,7 +42,7 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -68,23 +70,28 @@ int main(int argc, char** argv)
     cns.SetMaxIter(40);
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, f, u);
-
-    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
-
-    auto E = mfem::GridFunction(&dg_tensor_space);
-    CalcGreenLagrangeStrain(u, E);
-                        
-    auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineIsotropicCauchyStress(u, material, sigma);
     
-    std::ofstream file(ResultFile);
+    double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
+
+    std::ofstream file(VTK_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
-    E.SaveVTK(file, "E", 0);
-    sigma.SaveVTK(file, "sigma", 0);
     file.close();
+
+    if (std::filesystem::exists(CSV_result_file))
+    {
+        std::ofstream file_stream(CSV_result_file, std::ios::app);
+        file_stream << u_r << ", " << free_energy << "\n";
+        file_stream.close();
+    } 
+    else 
+    {
+        std::ofstream file_stream(CSV_result_file);
+        file_stream << "# Total Helmholtz free energy for each radial displacement\n";
+        file_stream << u_r << ", " << free_energy << "\n";
+        file_stream.close();
+    }
 
     return 0;
 }

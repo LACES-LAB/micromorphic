@@ -30,11 +30,11 @@ for i in range(0, len(E_xx)):
         af.AppendTraction(filename, "sigma0", 2, Fa_Cauchy_tractions)
         af.AppendTraction(filename, "P0", 2, Fa_PK1_tractions)
 
-E_xx = [0] + E_xx
+E_xx = [0.] + E_xx
 stretches = [sqrt(2.*strain+1.) for strain in E_xx]
 
-Fm_Cauchy_tractions = [([0] + stress_list) for stress_list in Fm_Cauchy_tractions]
-Fm_PK1_tractions = [([0] + stress_list) for stress_list in Fm_PK1_tractions]
+Fm_Cauchy_tractions = [([0.] + stress_list) for stress_list in Fm_Cauchy_tractions]
+Fm_PK1_tractions = [([0.] + stress_list) for stress_list in Fm_PK1_tractions]
 dstretches = gradient(stretches, edge_order=2)
 dFm_PK1_tractions = [gradient(tractions, edge_order=2) for tractions in Fm_PK1_tractions]
 micromorphic_E_tangent = [(dtractions/dstretches) for dtractions in dFm_PK1_tractions]
@@ -45,23 +45,14 @@ im_free_energy_indices = argsort(im_free_energy_data[:,0])
 Fm_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_free_energy.csv")
 Fm_free_energy_indices = argsort(Fm_free_energy_data[:,0])
 
-im_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_solve_time.csv")
-im_solve_time_indices = argsort(im_solve_time_data[:,0]) 
-
-Fm_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_solve_time.csv")
-Fm_solve_time_indices = argsort(Fm_solve_time_data[:,0])
-
 if affine_exists:
-    Fa_Cauchy_tractions = [0] + Fa_Cauchy_tractions
-    Fa_PK1_tractions = [0] + Fa_PK1_tractions
+    Fa_Cauchy_tractions = [0.] + Fa_Cauchy_tractions
+    Fa_PK1_tractions = [0.] + Fa_PK1_tractions
     dFa_PK1_tractions = gradient(Fa_PK1_tractions, edge_order=2)
     affine_E_tangent = dFa_PK1_tractions / dstretches
 
     Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
     Fa_free_energy_indices = argsort(Fa_free_energy_data[:,0])
-
-    Fa_solve_time_data = af.GetCSVFile(ResultDir + "affine_Fung_solve_time.csv")
-    Fa_solve_time_indices = argsort(Fa_solve_time_data[:,0])
 
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,4])
@@ -99,26 +90,15 @@ if fig2:
                     linewidth=af.LineWidth, markersize=af.MarkerSize-1, label="Affine Fung")
 
     # Bottom slope triangle
-    x_start = 1.5e1
-    x_end = 3.*x_start
-    y_start = 1.3e2
-    y_end = 5.*y_start
+    x_start = 1e5
+    x_end = 5.*x_start
+    y_start = 1.8e6
+    y_end = 6.*y_start
     plt.plot([x_start, x_end], [y_start, y_start], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_end, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     slope = (log(y_end) - log(y_start)) / (log(x_end) - log(x_start))
-    plt.text(1.8*x_start, 1.35*y_start, f"{slope:.1f}", fontsize=20)
-
-    # Top slope triangle
-    x_start = 2e2
-    x_end = 3.*x_start
-    y_start = 1.2e4
-    y_end = 3.*y_start
-    plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
-    slope = (log(y_end) - log(y_start)) / (log(x_end) - log(x_start))
-    plt.text(1.05*x_start, 1.6*y_start, f"{slope:.1f}", fontsize=20)
+    plt.text(2.5*x_start, 1.35*y_start, f"{slope:.1f}", fontsize=20)
 
     plt.legend(fontsize=af.FontSize)
     plt.xscale("log")
@@ -134,14 +114,14 @@ if fig2:
 # Helmholtz free energy for each of the uniaxial extension problems
 fig3 = plt.figure(figsize=[8,4])
 if fig3:
-    plt.plot(E_xx, im_free_energy_data[im_free_energy_indices,1], label="Isotropic Micromorphic",
-             linewidth=af.LineWidth, marker="d", markersize=af.MarkerSize, color="rebeccapurple")
-    plt.plot(E_xx, Fm_free_energy_data[Fm_free_energy_indices,1], label="Micromorphic Fung",
-             linewidth=af.LineWidth+1, marker="s", markersize=af.MarkerSize+1, color="navy")
+    plt.plot(E_xx, ([0.] + im_free_energy_data[im_free_energy_indices,1].tolist()), label="Isotropic Micromorphic",
+             linewidth=af.LineWidth, marker="d", markersize=af.MarkerSize, color="firebrick")
+    plt.plot(E_xx, ([0.] + Fm_free_energy_data[Fm_free_energy_indices,1].tolist()), label="Micromorphic Fung",
+             linewidth=af.LineWidth+1, marker="s", markersize=af.MarkerSize+1, color="midnightblue")
 
     if affine_exists:
-        plt.plot(E_xx, Fa_free_energy_data[Fa_free_energy_indices,1], label="Affine Fung",
-                 linewidth=af.LineWidth-1, marker="o", markersize=af.MarkerSize-1, color="mediumpurple")
+        plt.plot(E_xx, ([0.] + Fa_free_energy_data[Fa_free_energy_indices,1].tolist()), label="Affine Fung",
+                 linewidth=af.LineWidth-1, marker="o", markersize=af.MarkerSize-1, color="darkorange")
 
     plt.legend(fontsize=af.FontSize)
     plt.xlabel(r"Green-Lagrange Strain $E_{11}$", fontsize=af.FontSize)
@@ -153,25 +133,3 @@ if fig3:
     plt.tight_layout(pad=0.8)
     plt.savefig(af.PlotDir + "UniaxialHelmholtzEnergy.png", dpi=300)
     plt.close(fig3)
-
-# Solve time for each of the uniaxial extension problems
-fig4 = plt.figure(figsize=[8,4])
-if fig4:
-    plt.plot(E_xx, im_solve_time_data[im_solve_time_indices,1], label="Isotropic Micromorphic",
-             linewidth=af.LineWidth, marker="d", markersize=af.MarkerSize, color="rebeccapurple")
-    plt.plot(E_xx, Fm_solve_time_data[Fm_solve_time_indices,1], label="Micromorphic Fung",
-             linewidth=af.LineWidth, marker="s", markersize=af.MarkerSize, color="navy")
-
-    if affine_exists:
-        plt.plot(E_xx, Fa_solve_time_data[Fa_solve_time_indices,1], label="Affine Fung",
-                 linewidth=af.LineWidth, marker="o", markersize=af.MarkerSize, color="mediumpurple")
-
-    plt.legend(fontsize=af.FontSize)
-    plt.xlabel(r"Green-Lagrange Strain $E_{11}$", fontsize=af.FontSize)
-    plt.xticks(fontsize=af.FontSize)
-    plt.ylabel("Solve Time (s)", fontsize=af.FontSize)
-    plt.yticks(fontsize=af.FontSize)
-    plt.yscale("log")
-    plt.tight_layout(pad=0.8)
-    plt.savefig(af.PlotDir + "UniaxialSolveTime.png", dpi=300)
-    plt.close(fig4)

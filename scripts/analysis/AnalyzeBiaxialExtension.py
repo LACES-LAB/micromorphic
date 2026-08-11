@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 from numpy import argsort, zeros, logspace, log10, linspace
 from numpy.polynomial import Polynomial
 
-# Fm = Fung micromorphic, Fa = Fung affine
+# Fm = Fung micromorphic
+# Fa = Fung affine
 
 # What data do we have?
 affine_exists = af.CheckExistence(ResultDir + "affine_Fung_result_0.vtk")
@@ -48,20 +49,6 @@ if affine_exists:
     Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
     Fa_free_energy_data = Fa_free_energy_data[argsort(Fa_free_energy_data[:,0]), 1]
 
-# Total solve time data
-im_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_solve_time.csv")
-im_solve_time = im_solve_time_data[argsort(im_solve_time_data[:,0]), 1][-1]
-
-Fm_solve_time_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_solve_time.csv")
-Fm_solve_time = Fm_solve_time_data[argsort(Fm_solve_time_data[:,0]), 1][-1]
-
-if affine_exists:    
-    Fa_solve_time_data = af.GetCSVFile(ResultDir + "affine_Fung_solve_time.csv")
-    Fa_solve_time = Fa_solve_time_data[argsort(Fa_solve_time_data[:,0]), 1][-1]
-
-#print("im/fa ratio:", im_solve_time/Fa_solve_time)
-#print("fm/fa ratio:", Fm_solve_time/Fa_solve_time)
-
 # Sun/Sacks data best fit E11 and E22 strain combos
 if Sun_Sacks_data_exists:
     
@@ -99,7 +86,7 @@ if Sun_Sacks_data_exists:
 fig1 = plt.figure(figsize=[8,5])
 if fig1:
     # Factor of 1e3 is to convert all data to kPa
-    plt.plot(Fm_strains[0], [s/1e3 for s in Fm_stresses[0]], color="navy", marker="o", linewidth=af.LineWidth,
+    plt.plot(Fm_strains[0], [s/1e3 for s in Fm_stresses[0]], color="midnightblue", marker="o", linewidth=af.LineWidth,
              label=r"Micromorphic Fung $E_{11}/S_{11}$", markersize=af.MarkerSize-1)
     plt.plot(Fm_strains[1], [s/1e3 for s in Fm_stresses[1]], color="rebeccapurple", marker="s", linewidth=af.LineWidth,
              label=r"Micromorphic Fung $E_{22}/S_{22}$", markersize=af.MarkerSize-1)
@@ -126,21 +113,21 @@ if fig1:
     plt.close(fig1)
 
 # Helmholtz energy for each of the biaxial extension problem variations
-fig2 = plt.figure(figsize=[7,4])
+fig2 = plt.figure(figsize=[6,4])
 if fig2:
-    plt.plot([t/1e3 for t in T], im_free_energy_data, label="Isotropic Micromorphic", linewidth=af.LineWidth, 
+    plt.plot([t/1e3 for t in T], im_free_energy_data, label="Micromorphic Isotropic", linewidth=af.LineWidth, 
              marker="d", markersize=af.MarkerSize, color="firebrick")
     plt.plot([t/1e3 for t in T], Fm_free_energy_data, label="Micromorphic Fung", linewidth=af.LineWidth+1, 
-             marker="s", markersize=af.MarkerSize+1, color="navy")
+             marker="s", markersize=af.MarkerSize+1, color="rebeccapurple")
 
     if affine_exists:
         plt.plot([t/1e3 for t in T], Fa_free_energy_data, label="Affine Fung", linewidth=af.LineWidth-1, 
-                 marker="o", markersize=af.MarkerSize-2, color="rebeccapurple")
+                 marker="^", markersize=af.MarkerSize-2, color="darkorange")
 
-    plt.legend(fontsize=af.FontSize-1)
+    plt.legend(fontsize=af.FontSize-2)
     plt.xlabel("Biaxial Traction Applied (kPa)", fontsize=af.FontSize)
     plt.xticks(fontsize=af.FontSize)
-    plt.xscale("log")
+    #plt.xscale("log")
     plt.ylabel("Helmholtz Free Energy (kJ)", fontsize=af.FontSize)
     plt.yticks(fontsize=af.FontSize)
     plt.yscale("log")
@@ -148,22 +135,9 @@ if fig2:
     plt.savefig(af.PlotDir + "BiaxialHelmholtzEnergy.png", dpi=300)
     plt.close(fig2)
 
-# Solve time for each of the biaxial extension problems
-fig3 = plt.figure(figsize=[7,4])
-if fig3 and affine_exists:
-    plt.bar(["Isotropic Micromorphic", "Affine Fung", "Micromorphic Fung"],
-            [im_solve_time, Fa_solve_time, Fm_solve_time],
-            color=["firebrick", "rebeccapurple", "navy"])
-    plt.xticks(fontsize=af.FontSize-2)
-    plt.ylabel("Solve Time (s)", fontsize=af.FontSize)
-    plt.yticks(fontsize=af.FontSize)
-    plt.tight_layout(pad=0.8)
-    plt.savefig(af.PlotDir + "BiaxialSolveTime.png", dpi=300)
-    plt.close(fig3)
-
 # Plot of strain combinations used in the biaxal testing
-fig4 = plt.figure(figsize=[6,5])
-if fig4 and Sun_Sacks_data_exists:
+fig3 = plt.figure(figsize=[6,5])
+if not fig3 and Sun_Sacks_data_exists:
     plt.scatter(strain_pairs[:,0], strain_pairs[:,1], s=4*af.MarkerSize, 
                 color="limegreen", label="Sun/Sacks Data")
     plt.plot(approx_E11, approx_E22, color="darkgreen", linewidth=af.LineWidth, 
@@ -175,4 +149,4 @@ if fig4 and Sun_Sacks_data_exists:
     plt.yticks(fontsize=af.FontSize)
     plt.tight_layout(pad=0.8)
     plt.savefig(af.PlotDir + "SunSacksStrainCombos.png", dpi=300)
-    plt.close(fig4)
+    plt.close(fig3)

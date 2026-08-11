@@ -5,6 +5,7 @@
 #include <string>
 
 double psi = 0.0873, theta = 0.1745, H = 0.03;
+int phi_bc_type = 1;
 
 void u_bottom(const mfem::Vector& x, double factor, mfem::Vector& u)
 {
@@ -12,7 +13,6 @@ void u_bottom(const mfem::Vector& x, double factor, mfem::Vector& u)
 
     const double X = x[0];
     const double Y = x[1];
-    const double Z = x[2];
     const double rho = H / (2.*psi);
 
     u[0] = X * (std::cos(-theta) - 1.) - Y * std::sin(-theta);
@@ -29,7 +29,6 @@ void u_top(const mfem::Vector& x, double factor, mfem::Vector& u)
 
     const double X = x[0];
     const double Y = x[1];
-    const double Z = x[2];
     const double rho = H / (2.*psi);
 
     u[0] = X * (std::cos(theta) - 1.) - Y * std::sin(theta);
@@ -39,6 +38,57 @@ void u_top(const mfem::Vector& x, double factor, mfem::Vector& u)
     
     u *= factor;
 }
+
+void phi_bottom(const mfem::Vector& x, double factor, mfem::Vector& phi)
+{
+    phi.SetSize(9);
+
+    if (phi_bc_type == 0) {phi = 0.;}
+    else 
+    {
+        double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+
+        phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
+        phi[0] -= std::pow(std::sin(theta), 2) / denominator;
+        phi[1] = -(std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
+        phi[1] += (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
+        phi[2] = std::sin(psi) * std::sin(theta) / denominator;
+        phi[3] = (std::cos(theta) - 1.) * std::sin(theta) / denominator;
+        phi[3] -= std::sin(theta) * std::cos(theta) / denominator;
+        phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
+        phi[4] -= std::pow(std::sin(theta), 2) / denominator;
+        phi[5] = std::sin(psi) * std::cos(theta) / denominator;
+        phi[8] = phi[7] = phi[6] = 0.;
+
+        phi *= factor;
+    }
+}
+
+void phi_top(const mfem::Vector& x, double factor, mfem::Vector& phi)
+{
+    phi.SetSize(9);
+
+    if (phi_bc_type == 0) {phi = 0.;}
+    else 
+    {
+        double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+
+        phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
+        phi[0] -= std::pow(std::sin(theta), 2) / denominator;
+        phi[1] = (std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
+        phi[1] -= (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
+        phi[2] = std::sin(psi) * std::sin(theta) / denominator;
+        phi[3] = -(std::cos(theta) - 1.) * std::sin(theta) / denominator;
+        phi[3] += std::sin(theta) * std::cos(theta) / denominator;
+        phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
+        phi[4] -= std::pow(std::sin(theta), 2) / denominator;
+        phi[5] = -std::sin(psi) * std::cos(theta) / denominator;
+        phi[8] = phi[7] = phi[6] = 0.;
+
+        phi *= factor;
+    }
+}
+
 int main(int argc, char** argv)
 {   
     // Material Parameters
@@ -75,6 +125,7 @@ int main(int argc, char** argv)
     args.AddOption(&psi, "-psi", "--psi", "Half bending angle in radians");
     args.AddOption(&theta, "-theta", "--theta", "Half torsion angle in radians");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
+    args.AddOption(&phi_bc_type, "-pbct", "--phi_bc_type", "Zero or minimal Helmholtz energy boundary conditions");
     args.Parse();
     if (!args.Good())
     {
@@ -118,8 +169,8 @@ int main(int argc, char** argv)
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(1, u_bottom));
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, u_top));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_bottom));
+    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, phi_top));
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
@@ -130,7 +181,7 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-6);
     cns.SetMaxIter(20);
-    cns.SetPrintLevel(1);
+    cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, b, x);
 
     mfem::GridFunction u, phi;
@@ -138,16 +189,17 @@ int main(int argc, char** argv)
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
-    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+    auto dg_scalar_space = mfem::FiniteElementSpace(&mesh, &dg_ec, 1);
+    auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
-    mfem::GridFunction E(&dg_space);
+    auto E = mfem::GridFunction(&dg_tensor_space);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction Eps(&dg_space);
-    CalcMicromorphicRelativeStrain(u, phi, Eps);
-
-    mfem::GridFunction sigma_(&dg_space);
+    auto sigma_ = mfem::GridFunction(&dg_tensor_space);
     CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
+
+    auto vm_stress = mfem::GridFunction(&dg_scalar_space);
+    CalcVonMisesStress(sigma_, vm_stress);
 
     std::ofstream file(ResultFile);
     file.precision(16);
@@ -155,8 +207,8 @@ int main(int argc, char** argv)
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
-    Eps.SaveVTK(file, "Eps", 0);
     sigma_.SaveVTK(file, "sigma", 0);
+    vm_stress.SaveVTK(file, "VonMises", 0);
     file.close();
     
     return 0;

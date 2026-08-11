@@ -9,18 +9,19 @@ from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa, tau7
 # 2 = micromorphic isotropic
 # 3 = affine Fung
 # 4 = affine isotropic
-# 5 = affine and micromorphic isotropic cases
+# 5 = both isotropic cases
 material_model = 2
 
 ResultDir = af.ResultDir + "Crack/"
-
-u_y = 0.04 * L
+u_y = 3e-2 * L
 phi_yy = -u_y/(L+u_y)
+Fung_increments = 120
+isotropic_increments = 80
 
-T = 3.2e4 # approximately equivalent to the 4% strain essential bc from above
 
-Fung_increments = 100
-isotropic_increments = 50
+# Needs to be translated to length scales and sigma needs to be +/- evaluated
+# Used to show scaling of material properties to weaken the crack-tip singularity
+factors = [10**(2*i) for i in range(0,3)]
 
 def RunMicromorphicFung():
     
@@ -73,33 +74,36 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
-    CommandLineInput.extend(["-kappa", str(1e4*kappa)])
+    CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", str(0.)])
+    CommandLineInput.extend(["-sigma", str(kappa/4.)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", "0."])
     CommandLineInput.extend(["-tau4", "0."])
     CommandLineInput.extend(["-tau5", "0."])
     CommandLineInput.extend(["-tau6", "0."])
-    CommandLineInput.extend(["-tau7", str(1e4*tau7)])
+    CommandLineInput.extend(["-tau7", str(tau7)])
     CommandLineInput.extend(["-tau8", "0."])
     CommandLineInput.extend(["-tau9", "0."])
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
-    #CommandLineInput.extend(["-u_y", str(u_y)])
-    CommandLineInput.extend(["-T", str(T)])
+    CommandLineInput.extend(["-u_y", str(u_y)])
     CommandLineInput.extend(["-phi_yy", str(phi_yy)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
 
-    processes = []
-    for i in range(0, len(h2)):
-        CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(i) + ".msh")
-        CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
-        process = subprocess.Popen(CommandLineInput)
-        processes.append(process)
+    for i in range(0, len(factors)):
+        processes = []
+        #CommandLineInput[14] = str(kappa*factors[i])
+        CommandLineInput[32] = str(tau7*factors[i])
 
-    af.ProcessBarrier(processes)
+        for j in range(0, len(h2)):
+            CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(j) + ".msh")
+            CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i*len(h2)+j) + ".vtk")
+            process = subprocess.Popen(CommandLineInput)
+            processes.append(process)
+
+        af.ProcessBarrier(processes)
 
 
 def RunAffineFung():
@@ -134,8 +138,7 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["--ResultFile", " "])
     CommandLineInput.extend(["-lambda", "0"])
     CommandLineInput.extend(["-mu", str(kappa)])
-    #CommandLineInput.extend(["-u_y", str(u_y)])
-    CommandLineInput.extend(["-T", str(T)])
+    CommandLineInput.extend(["-u_y", str(u_y)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
 
     processes = []

@@ -92,10 +92,11 @@ int main(int argc, char** argv)
     cns.SetRelTol(1e-12);
     cns.SetAbsTol(1e-8);
     cns.SetMaxIter(40);
-    cns.SetPrintLevel(1);
+    cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_scalar_space = mfem::FiniteElementSpace(&mesh, &dg_ec, 1);
     auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
     auto E = mfem::GridFunction(&dg_tensor_space);
@@ -104,12 +105,16 @@ int main(int argc, char** argv)
     auto sigma = mfem::GridFunction(&dg_tensor_space);
     CalcAffineIsotropicCauchyStress(u, material, sigma);
 
+    auto vm_stress = mfem::GridFunction(&dg_scalar_space);
+    CalcVonMisesStress(sigma, vm_stress);
+
     std::ofstream file(ResultFile);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     E.SaveVTK(file, "E", 0);
     sigma.SaveVTK(file, "sigma", 0);
+    vm_stress.SaveVTK(file, "VonMises", 0);
     file.close();
 
     return 0;

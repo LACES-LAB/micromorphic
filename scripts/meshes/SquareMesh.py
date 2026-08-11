@@ -1,10 +1,9 @@
 import gmsh
 from math import sqrt
-from AuxiliaryFunctions import MeshDir
+from AuxiliaryFunctions import MeshDir, mtol
 
 L = 1.
 NE = [16, 36, 64, 144, 256, 484, 1024, 2116, 4096, 8100, 16384]
-tol = 1e-6 # Do not make tolerance smaller
 
 def main():
     
@@ -31,17 +30,17 @@ def main():
         for dim, tag in edges:
             xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
 
-            if abs(xmin) < tol and abs(xmax) < tol:
+            if abs(xmin) < mtol and abs(xmax) < mtol:
                 left.append(tag)
-            elif abs(xmin - L) < tol and abs(xmax - L) < tol:
+            elif abs(xmin - L) < mtol and abs(xmax - L) < mtol:
                 right.append(tag)
-            elif abs(ymin) < tol and abs(ymax) < tol:
+            elif abs(ymin) < mtol and abs(ymax) < mtol:
                 bottom.append(tag)
-            elif abs(ymin - L) < tol and abs(ymax - L) < tol:
+            elif abs(ymin - L) < mtol and abs(ymax - L) < mtol:
                 top.append(tag)
-            elif abs(ymin - L/2.) < tol and abs(ymax - L/2.) < tol:
+            elif abs(ymin - L/2.) < mtol and abs(ymax - L/2.) < mtol:
                 hsplit.append(tag)
-            elif abs(xmin - L/2.) < tol and abs(xmax - L/2.) < tol:
+            elif abs(xmin - L/2.) < mtol and abs(xmax - L/2.) < mtol:
                 vsplit.append(tag)
 
         gmsh.model.addPhysicalGroup(1, bottom, tag=1, name="Bottom")

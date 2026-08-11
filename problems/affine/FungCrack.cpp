@@ -10,7 +10,7 @@ int main(int argc, char** argv)
     double a, A1, A2, A3, A4, A5, A6;
 
     // Boundary conditions
-    double u_y = 0., T = 0.;
+    double u_y = 0.;
     
     // I/O parameters
     std::string MeshFile, ResultFile;
@@ -29,7 +29,6 @@ int main(int argc, char** argv)
     args.AddOption(&A5, "-A5", "--A5", "A5");
     args.AddOption(&A6, "-A6", "--A6", "A6");
     args.AddOption(&u_y, "-u_y", "--u_y", "Vertical top displacement");
-    args.AddOption(&T, "-T", "--T", "Vertical top traction");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
     if (!args.Good())
@@ -53,28 +52,12 @@ int main(int argc, char** argv)
 
     std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(7, 0.));
-
-    std::vector<std::unique_ptr<CauchyTractionBC>> tr_bcs;
-
-    if (u_y > 0.)
-    {
-        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
-        ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, u_y, 1));
-    }
-    else if (T > 0.)
-    {
-        tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(5, T, 1));
-    }
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, 0., 0));
+    ess_bcs.emplace_back(std::make_unique<DisplacementBC>(5, u_y, 1));
 
     auto B = CustomNonlinearForm(u_space);
     B.AddDomainIntegrator(new AffineFungIntegrator(material));
     B.SetEssentialBoundaryConditions(ess_bcs, f, u);
-    
-    if (T > 0.)
-    {
-        B.AddBoundaryIntegrator(new AffinePK1TractionIntegrator());
-        B.SetTractionBoundaryConditions(tr_bcs);
-    }
 
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);

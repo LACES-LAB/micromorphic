@@ -1,5 +1,4 @@
 import gmsh
-from math import sqrt
 from AuxiliaryFunctions import MeshDir
 
 # Mesh parameters
