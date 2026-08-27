@@ -153,4 +153,8 @@ template<int dim>
 double GetMicromorphicFungHelmholtzEnergy(const mfem::GridFunction& u, const mfem::GridFunction& phi,
                                             const MicromorphicFungMaterial& material);
 
+// Get the Forbenius norm of a Lagrange interpolated tensor quantity
+// "forb_norm" must be defined on the same mesh and order fespace as "tensor"
+void CalcForbeniusNorm(const mfem::GridFunction& tensor, mfem::GridFunction& forb_norm);
+
 #endif

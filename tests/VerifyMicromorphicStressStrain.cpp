@@ -2190,3 +2190,25 @@ TEST_CASE("Micromorphic Fung Helmholtz Free Energy")
     double computed_free_energy = GetMicromorphicFungHelmholtzEnergy<2>(u, phi, material);
     REQUIRE_THAT(computed_free_energy, Catch::Matchers::WithinAbs(free_energy, 1e-2));
 }
+
+TEST_CASE("Forbenius Tensor Norm")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    const int dim = mesh.SpaceDimension();
+    
+    auto phi_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, dim*dim);
+    auto scalar_H1_space = mfem::FiniteElementSpace(&mesh, &phi_ec, 1);
+
+    auto phi = mfem::GridFunction(&phi_space);
+    for (int i=0; i<phi.Size(); i++) {phi[i] = i;}
+
+    auto Forbenius_phi = mfem::GridFunction(&scalar_H1_space);
+    CalcForbeniusNorm(phi, Forbenius_phi);
+
+    REQUIRE_THAT(Forbenius_phi[0], Catch::Matchers::WithinAbs(std::sqrt(224.), 1e-8));
+    REQUIRE_THAT(Forbenius_phi[1], Catch::Matchers::WithinAbs(std::sqrt(276.), 1e-8));
+    REQUIRE_THAT(Forbenius_phi[2], Catch::Matchers::WithinAbs(std::sqrt(336.), 1e-8));
+    REQUIRE_THAT(Forbenius_phi[3], Catch::Matchers::WithinAbs(std::sqrt(404.), 1e-8));
+}

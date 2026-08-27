@@ -3540,3 +3540,23 @@ template double GetMicromorphicFungHelmholtzEnergy<2>(const mfem::GridFunction& 
 // Explicit instantiation for 3-D
 template double GetMicromorphicFungHelmholtzEnergy<3>(const mfem::GridFunction& u, const mfem::GridFunction& phi,
                                                         const MicromorphicFungMaterial& material);
+
+void CalcForbeniusNorm(const mfem::GridFunction& tensor, mfem::GridFunction& forb_norm)
+{
+    const int dim = tensor.FESpace()->GetMesh()->SpaceDimension();
+    const int num_vertices = tensor.Size()/(dim*dim);
+
+    MFEM_VERIFY(num_vertices == forb_norm.Size(), 
+                "tensor and forb_norm must use same order elements on the same mesh");
+
+    double sum_squares;
+    for (int i=0; i<num_vertices; i++)
+    {
+        sum_squares = 0.;
+        for (int j=0; j<(dim*dim); j++)
+        {
+            sum_squares += std::pow(tensor[i+j*num_vertices], 2);
+        }
+        forb_norm[i] = std::sqrt(sum_squares);
+    }
+}

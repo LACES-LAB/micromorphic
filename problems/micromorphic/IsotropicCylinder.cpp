@@ -219,6 +219,10 @@ int main(int argc, char** argv)
     auto vm_stress = mfem::GridFunction(&dg_scalar_space);
     CalcVonMisesStress(sigma_, vm_stress);
 
+    auto scalar_H1_space = mfem::FiniteElementSpace(&mesh, &phi_ec, 1);
+    auto Forbenius_phi = mfem::GridFunction(&scalar_H1_space);
+    CalcForbeniusNorm(phi, Forbenius_phi);
+
     std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
@@ -227,6 +231,7 @@ int main(int argc, char** argv)
     E.SaveVTK(file, "E", 0);
     sigma_.SaveVTK(file, "sigma", 0);
     vm_stress.SaveVTK(file, "VonMises", 0);
+    Forbenius_phi.SaveVTK(file, "Forbenius_phi", 0);
     file.close();
     
     return 0;
