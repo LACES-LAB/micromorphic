@@ -19,7 +19,7 @@ material_model = 0
 # 0 = zero-valued micro displacement gradient
 # 1 = approxmate micro displacement gradient based on displacement boundary conditions
 # 2 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 2
+bc_type = 0
 
 assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
 SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
@@ -54,7 +54,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-A17", str(0.)])
     CommandLineInput.extend(["-A18", str(A4)])
     CommandLineInput.extend(["-A19", str(A5)])
-    CommandLineInput.extend(["-A20", str(A3)])
+    CommandLineInput.extend(["-A20", str(A6)])
     CommandLineInput.extend(["-A21", str((A5+A6)/2.)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
@@ -82,6 +82,7 @@ def RunMicromorphicFung():
     ResultPath.mkdir(parents=True, exist_ok=True)
 
     subprocess.run(CommandLineInput)
+
 
 def RunMicromorphicIsotropic():
 
@@ -148,6 +149,7 @@ def RunAffineFung():
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(Fung_increments)])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
     ResultPath = Path(ResultDir)
     ResultPath.mkdir(parents=True, exist_ok=True)
@@ -166,6 +168,7 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
     ResultPath = Path(ResultDir)
     ResultPath.mkdir(parents=True, exist_ok=True)

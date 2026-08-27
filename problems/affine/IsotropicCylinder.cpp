@@ -49,6 +49,9 @@ int main(int argc, char** argv)
     // Load stepping
     int num_increments = 1;
 
+    // Determines whether the displacement gradient .csv is saved or not
+    int bc_type = 0;
+
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
     args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
@@ -58,6 +61,7 @@ int main(int argc, char** argv)
     args.AddOption(&psi, "-psi", "--psi", "Half bending angle in radians");
     args.AddOption(&theta, "-theta", "--theta", "Half torsion angle in radians");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
+    args.AddOption(&bc_type, "-bct", "--bc_type", "if 2 outputs displacement gradient .csv");
     args.Parse();
     if (!args.Good())
     {
@@ -116,7 +120,7 @@ int main(int argc, char** argv)
     vm_stress.SaveVTK(file, "VonMises", 0);
     file.close();
 
-    if (!disp_grad_result_file.empty())
+    if (!disp_grad_result_file.empty() && (bc_type == 2))
     {
         auto Grad_u = mfem::GridFunction(&dg_tensor_space);
         CalcDisplacementGradient(u, Grad_u);

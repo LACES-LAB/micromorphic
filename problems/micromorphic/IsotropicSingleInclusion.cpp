@@ -157,11 +157,16 @@ int main(int argc, char** argv)
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
+    auto scalar_H1_space = mfem::FiniteElementSpace(&mesh, &phi_ec, 1);
+    auto Forbenius_phi = mfem::GridFunction(&scalar_H1_space);
+    CalcForbeniusNorm(phi, Forbenius_phi);
+
     std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
+    Forbenius_phi.SaveVTK(file, "Forbenius_phi", 0);
     file.close();
 
     if (!free_energy_result_file.empty())

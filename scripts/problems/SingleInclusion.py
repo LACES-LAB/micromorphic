@@ -18,7 +18,7 @@ material_model = 0
 # 0 = zero-valued micro displacement gradient
 # 1 = approxmate micro displacement gradient based on displacement boundary conditions
 # 2 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 2
+bc_type = 0
 
 prcnts = [4., 8., 12., 16., 20., 24., 28., 32.]
 LengthScales = [0.01*r_inc*(2.**i) for i in range(0,9)]
@@ -78,7 +78,7 @@ def RunMicromorphicFung():
 
             if j == (len(LengthScales)-1):
                 CommandLineInput.extend(["--free_energy_result_file", \
-                                         str(af.ResultDir  + str(SubResultDirectories[bc_type]) + "micromorphic_Fung_free_energy.csv")])
+                                         str(ParentDirectory + "micromorphic_Fung_free_energy.csv")])
 
             CommandLineInput[44] = str(kappa*LengthScales[j]**2)
             process = subprocess.Popen(CommandLineInput)
@@ -165,6 +165,7 @@ def RunAffineFung():
     CommandLineInput.extend(["-r_inc", str(r_inc)])
     CommandLineInput.extend(["-u_r", " "])
     CommandLineInput.extend(["-i", " "])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
     af.RemoveFile(ParentDirectory + "affine_Fung_free_energy.csv")
 
@@ -198,6 +199,7 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["-r_inc", str(r_inc)])
     CommandLineInput.extend(["-u_r", " "])
     CommandLineInput.extend(["-i", " "])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
     af.RemoveFile(ParentDirectory + "affine_isotropic_free_energy.csv")
 

@@ -18,6 +18,9 @@ int main(int argc, char** argv)
     // Number of load steps
     int num_increments = 1;
 
+    // Determines whether the displacement gradient .csv is saved or not
+    int bc_type = 0;
+
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
     args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
@@ -32,6 +35,7 @@ int main(int argc, char** argv)
     args.AddOption(&A6, "-A6", "--A6", "A6");
     args.AddOption(&T_mag, "-T", "--T_mag", "TractionMagnitude");
     args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
+    args.AddOption(&bc_type, "-bct", "--bc_type", "if 1 outputs displacement gradient .csv");
     args.Parse();
     if (!args.Good())
     {
@@ -102,7 +106,7 @@ int main(int argc, char** argv)
     sigma.SaveVTK(file, "sigma", 0);
     file.close();
 
-    if (!disp_grad_result_file.empty())
+    if (!disp_grad_result_file.empty() && (bc_type == 1))
     {
         auto Grad_u = mfem::GridFunction(&dg_tensor_space);
         CalcDisplacementGradient(u, Grad_u);

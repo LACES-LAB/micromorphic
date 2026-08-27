@@ -26,6 +26,9 @@ int main(int argc, char** argv)
     // Number of load steps
     int num_increments = 1;
 
+    // Determines whether the displacement gradient .csv is saved or not
+    int bc_type = 0;
+
     mfem::OptionsParser args(argc, argv);
     args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
     args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
@@ -36,6 +39,7 @@ int main(int argc, char** argv)
     args.AddOption(&r_inc, "-r_inc", "--r_inc", "Inclusion radius");
     args.AddOption(&u_r, "-u_r", "--u_r", "Inclusion radial displacement");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
+    args.AddOption(&bc_type, "-bct", "--bc_type", "if 2 outputs displacement gradient .csv");
     args.Parse();
     if (!args.Good())
     {
@@ -78,7 +82,7 @@ int main(int argc, char** argv)
     u.SaveVTK(file, "u", 0);
     file.close();
 
-    if (!disp_grad_result_file.empty())
+    if (!disp_grad_result_file.empty() && (bc_type == 2))
     {
         auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
         auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
