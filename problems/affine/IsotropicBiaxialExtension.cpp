@@ -1,6 +1,5 @@
 #include <fstream>
 #include <string>
-#include <chrono>
 #include <filesystem>
 #include "mfem.hpp"
 #include "affine.hpp"
@@ -8,30 +7,32 @@
 int main(int argc, char** argv)
 {
     // Material parameters
-    double mu, lambda, T_mag = 1e6;
-    
+    double mu, lambda;
+
+    // Boundary condition values
+    double T_mag = 1e6, L = 0.025; // Square edge length
+
     // I/O parameters
-    std::string mesh_file, VTK_result_file, CSV_result_file;
+    std::string mesh_file, field_result_file, free_energy_result_file, disp_grad_result_file;
     
     // Number of load steps
     int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
-    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
+    args.AddOption(&free_energy_result_file, "-ferf", "--free_energy_result_file", "Free energy result file");
+    args.AddOption(&disp_grad_result_file, "-dgrf", "--disp_grad_result_file", "Displacement gradient result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
-    args.AddOption(&T_mag, "-T", "--T_mag", "TractionMagnitude");
-    args.AddOption(&num_increments, "-i", "--increments", "Number of Load Increments");
+    args.AddOption(&T_mag, "-T", "--T_mag", "Traction magnitude");
+    args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
     args.Parse();
     if (!args.Good())
     {
        args.PrintUsage(std::cout);
        return 1;
     }
-
-    auto start = std::chrono::system_clock::now();
 
     mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
@@ -46,7 +47,6 @@ int main(int argc, char** argv)
 
     auto material = AffineIsotropicMaterial(lambda, mu);
 
-    double L = 0.025;
     std::vector<std::unique_ptr<DisplacementBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., 0.}), 0.));
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({0., L}), 0., 0));
@@ -72,9 +72,6 @@ int main(int argc, char** argv)
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
-    auto end = std::chrono::system_clock::now();
-    std::chrono::duration<double> elapsed = end - start;
-
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
@@ -89,10 +86,8 @@ int main(int argc, char** argv)
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
     CalcAffineIsotropicCauchyStress(u, material, sigma);
-    
-    double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
 
-    std::ofstream file(VTK_result_file);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
@@ -101,19 +96,32 @@ int main(int argc, char** argv)
     P.SaveVTK(file, "P", 0);
     sigma.SaveVTK(file, "sigma", 0);
     file.close();
+    
+    if (!disp_grad_result_file.empty())
+    {
+        auto Grad_u = mfem::GridFunction(&dg_tensor_space);
+        CalcDisplacementGradient(u, Grad_u);
 
-    if (std::filesystem::exists(CSV_result_file))
+        SaveH1DisplacementGradient(Grad_u, disp_grad_result_file);
+    }
+
+    if (!free_energy_result_file.empty())
     {
-        std::ofstream file_stream(CSV_result_file, std::ios::app);
-        file_stream << T_mag << ", " << free_energy << "\n";
-        file_stream.close();
-    } 
-    else 
-    {
-        std::ofstream file_stream(CSV_result_file);
-        file_stream << "# Total Helmholtz free energy for each traction\n";
-        file_stream << T_mag << ", " << free_energy << "\n";
-        file_stream.close();
+        double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
+
+        if (std::filesystem::exists(free_energy_result_file))
+        {
+            std::ofstream file(free_energy_result_file, std::ios::app);
+            file << T_mag << ", " << free_energy << "\n";
+            file.close();
+        } 
+        else 
+        {
+            std::ofstream file(free_energy_result_file);
+            file << "# Total Helmholtz free energy for each traction\n";
+            file << T_mag << ", " << free_energy << "\n";
+            file.close();
+        }
     }
 
     return 0;

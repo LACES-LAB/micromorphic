@@ -1,10 +1,10 @@
 import AuxiliaryFunctions as af
 import matplotlib.pyplot as plt
 from meshes.CrackMesh import h2
-from problems.Crack import ResultDir, factors
+from problems.Crack import ResultDir, length_scales
 
 affine_Fung_stress, micromorphic_Fung_stress = [], []
-affine_isotropic_stress, micromorphic_isotropic_stress = [], [[] for _ in range(0,len(factors))]
+affine_isotropic_stress, micromorphic_isotropic_stress = [], [[] for _ in range(0,len(length_scales))]
 
 affine_Fung_exists = af.CheckExistence("affine_Fung_result_0.vtk")
 micromorphic_Fung_exists = af.CheckExistence("micromorphic_Fung_result_0.vtk")
@@ -22,12 +22,10 @@ for i in range(0, len(h2)):
     filename = ResultDir + "affine_isotropic_result_" + str(i) + ".vtk"
     affine_isotropic_stress.append(max(af.GetVTKArray(filename, "sigma3")))
 
-    for j in range(0, len(factors)):
+    for j in range(0, len(length_scales)):
 
         filename = ResultDir + "micromorphic_isotropic_result_" + str(j*len(h2)+i) + ".vtk"
         micromorphic_isotropic_stress[j].append(max(af.GetVTKArray(filename, "sigma3")))
-
-
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1 and affine_Fung_exists and micromorphic_Fung_exists:
@@ -49,16 +47,11 @@ if fig2:
     plt.plot(h2[:], affine_isotropic_stress[:], color="saddlebrown", 
              linewidth=af.LineWidth, markersize=af.MarkerSize, marker="s", label="Affine")
     plt.plot(h2[:], micromorphic_isotropic_stress[0][:], color="firebrick", 
-             linewidth=af.LineWidth, marker="P", markersize=af.MarkerSize, label=r"Micromorphic, $f=1$")
+             linewidth=af.LineWidth, marker="P", markersize=af.MarkerSize, label=r"Micromorphic, $l=0.004$")
     plt.plot(h2[:], micromorphic_isotropic_stress[1][:], color="darkorange", 
-             linewidth=af.LineWidth, marker="o", markersize=af.MarkerSize, label=r"Micromorphic, $f=1e2$")
+             linewidth=af.LineWidth, marker="o", markersize=af.MarkerSize, label=r"Micromorphic, $l=0.04$")
     plt.plot(h2[:], micromorphic_isotropic_stress[2][:], color="forestgreen", 
-             linewidth=af.LineWidth, marker="^", markersize=af.MarkerSize, label=r"Micromorphic, $f=1e4$")
-
-    #expected_scaling = [(3e2/sqrt(h)) for h in h2]
-    #plt.plot(h2[4:], expected_scaling[4:], color="royalblue", linestyle="dashed", 
-    #         linewidth=af.LineWidth, label=r"$K/\sqrt{h}$")
-    
+             linewidth=af.LineWidth, marker="^", markersize=af.MarkerSize, label=r"Micromorphic, $l=0.4$")
     plt.legend(fontsize=af.FontSize-1)
     plt.xscale("log")
     plt.xlabel("Mesh Size at Crack Tip (m)", fontsize=af.FontSize)

@@ -5,9 +5,9 @@ CylinderMeshFile = MeshDir + "Cylinder.msh"
 
 R = 0.01
 H = 0.03
-Nc = 7 # Number of seed points for circumferential curves
-Nr = 5 # Number of seed points for radial curves
-Nz = 9 # Number of seed points for axial curves
+Nc = 9 # Number of seed points for circumferential curves
+Nr = 7 # Number of seed points for radial curves
+Nz = 11 # Number of seed points for axial curves
 
 def main():
 

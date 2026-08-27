@@ -3,6 +3,9 @@
 
 #include "mfem.hpp"
 #include <functional>
+#include <string>
+#include <fstream>
+#include <iostream>
 
 // This file contains a unifying, simplified, boundary condition representation
 
@@ -12,7 +15,8 @@ enum BCType
 {
     Constant,
     Function,
-    Point
+    Point,
+    Grid
 };
 
 class BC
@@ -44,22 +48,26 @@ class BC
         [[nodiscard]] BCFunction GetFunction() const;
 };
 
-class EssentialBC : public BC
+class EssentialBC : public BC // EssentialBC exists to be stored as a base pointer
 {
-    // EssentialBC exists to be stored as a base pointer
+    protected:
+
+        mfem::Vector loc_; // Location for point-wise essential boundary condition (only dim entries)
+        const mfem::GridFunction* gf_; // Used to pull values for the GridFunction based boundary condition
+
     public:
-        virtual const mfem::Vector& GetLocation() const = 0;
-        virtual ~EssentialBC() {}
+
+        // Get the location of a point-wise boundary condition
+        const mfem::Vector& GetLocation() const;
+
+        // Get the GridFunction associated with a BCType::Grid boundary condition
+        const mfem::GridFunction& GetGridFunction() const;
 };
 
 class DisplacementBC : public EssentialBC
-{   
-    private:
-
-        mfem::Vector loc_; // Location for point-wise essential boundary condition
-
+{ 
     // bdr_attr starts from 1 (i.e. 1, 2, 3 .. etc)
-    // comp starts from 0 (i.e. 0, 1, 2, 3 .. etc)
+    // comp starts from 0 (i.e. 0, 1, 2, 3)
     // comp = -1 will apply the boundary condition to all components of the fespace
 
     public:
@@ -72,18 +80,12 @@ class DisplacementBC : public EssentialBC
 
         // Construct an essential boundary condition for a point at location coords
         DisplacementBC(const mfem::Vector& coords, const double val, const int comp = -1);
-
-        [[nodiscard]] const mfem::Vector& GetLocation() const override;
 };
 
 class MicroDisplacementGradientBC : public EssentialBC
 {   
-    private:
-
-        mfem::Vector loc_; // Location for point-wise essential boundary condition
-
     // bdr_attr starts from 1 (i.e. 1, 2, 3 .. etc)
-    // comp starts from 0 (i.e. 0, 1, 2, 3 .. etc)
+    // comp starts from 0 (i.e. 0, 1, 2, 3 ... 9)
     // comp = -1 will apply the boundary condition to all components of the fespace
 
     public:
@@ -97,7 +99,8 @@ class MicroDisplacementGradientBC : public EssentialBC
         // Construct an essential boundary condition for a point at location coords
         MicroDisplacementGradientBC(const mfem::Vector& coords, const double val, const int comp = -1);
 
-        [[nodiscard]] const mfem::Vector& GetLocation() const override;
+        // Applies the values in GridFunction phi to the boundary attribute bdr_attr as an essential boundary condition
+        MicroDisplacementGradientBC(const int bdr_attr, const mfem::GridFunction& phi);
 };
 
 class TractionBC : public BC
@@ -137,5 +140,18 @@ class DoubleTractionBC : public TractionBC
         // All components of the boundary traction must be described within val_func
         DoubleTractionBC(const int bdr_attr, BCFunction val_func);
 };
+
+// These functions are required for writing, reading, and translating the affine H1 displacement gradient 
+// into micro displacement gradient boundary conditions that minimize Helmholtz free energy
+
+// grad_u should be element-wise discontinous
+void SaveH1DisplacementGradient(const mfem::GridFunction& grad_u, const std::string& grad_u_result_file);
+
+// Reads and populates grad_u with the H1 displacement gradient data stored in grad_u_result_file
+void ReadH1DisplacementGradient(const std::string& grad_u_result_file, mfem::GridFunction& grad_u);
+
+// For a given displacement gradient c omputes the micro displacement gradient that will 
+// minimize the Helmholtz free energy function
+void CalcMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi);
 
 #endif 

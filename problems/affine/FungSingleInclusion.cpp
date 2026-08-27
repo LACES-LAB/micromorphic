@@ -21,15 +21,16 @@ int main(int argc, char** argv)
     double a, A1, A2, A3, A4, A5, A6;
     
     // I/O parameters
-    std::string mesh_file, VTK_result_file, CSV_result_file;
+    std::string mesh_file, field_result_file, free_energy_result_file, disp_grad_result_file;
     
     // Number of load steps
     int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
-    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
+    args.AddOption(&free_energy_result_file, "-ferf", "--free_energy_result_file", "Free energy result file");
+    args.AddOption(&disp_grad_result_file, "-dgrf", "--disp_grad_result_file", "Displacement gradient result file");
     args.AddOption(&a, "-a", "--a", "a");
     args.AddOption(&A1, "-A1", "--A1", "A1");
     args.AddOption(&A2, "-A2", "--A2", "A2");
@@ -75,27 +76,41 @@ int main(int argc, char** argv)
     cns.SetMaxIter(40);
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, f, u);
-
-    double free_energy = GetAffineFungHelmholtzEnergy<2>(u, material);
     
-    std::ofstream file(VTK_result_file);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     file.close();
 
-    if (std::filesystem::exists(CSV_result_file))
+    if (!disp_grad_result_file.empty())
     {
-        std::ofstream file_stream(CSV_result_file, std::ios::app);
-        file_stream << u_r << ", " << free_energy << "\n";
-        file_stream.close();
-    } 
-    else 
+        auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+        auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+        auto Grad_u = mfem::GridFunction(&dg_tensor_space);
+        CalcDisplacementGradient(u, Grad_u);
+
+        SaveH1DisplacementGradient(Grad_u, disp_grad_result_file);
+    }
+
+    if (!free_energy_result_file.empty())
     {
-        std::ofstream file_stream(CSV_result_file);
-        file_stream << "# Total Helmholtz free energy for each radial displacement\n";
-        file_stream << u_r << ", " << free_energy << "\n";
-        file_stream.close();
+        double free_energy = GetAffineFungHelmholtzEnergy<2>(u, material);
+
+        if (std::filesystem::exists(free_energy_result_file))
+        {
+            std::ofstream file_stream(free_energy_result_file, std::ios::app);
+            file_stream << u_r << ", " << free_energy << "\n";
+            file_stream.close();
+        } 
+        else 
+        {
+            std::ofstream file_stream(free_energy_result_file);
+            file_stream << "# Total Helmholtz free energy for each radial displacement\n";
+            file_stream << u_r << ", " << free_energy << "\n";
+            file_stream.close();
+        }
     }
 
     return 0;

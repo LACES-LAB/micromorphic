@@ -1,5 +1,53 @@
 #include "AffineStressStrain.hpp"
 
+void CalcDisplacementGradient(const mfem::GridFunction& u, mfem::GridFunction& grad_u)
+{
+    int NE = u.FESpace()->GetNE();
+    int dim = u.FESpace()->GetMesh()->SpaceDimension();
+
+    // Check that u and grad_u are defined on the same mesh.
+    MFEM_VERIFY(NE == grad_u.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == grad_u.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+
+    mfem::DenseMatrix dNdeta, dNdx;
+    mfem::Array<int> vdofs;
+    
+    grad_u = 0.;
+    for(int el=0; el<NE; el++)
+    {
+        const mfem::FiniteElement *FE = u.FESpace()->GetFE(el);
+        int dof = FE->GetDof();
+
+        dNdeta.SetSize(dof, dim);
+        dNdx.SetSize(dof, dim);
+        vdofs.SetSize(dim*dof);
+
+        u.FESpace()->GetElementVDofs(el,vdofs);
+
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        mfem::ElementTransformation *Tr = u.FESpace()->GetElementTransformation(el);
+
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+            FE->CalcDShape(int_point, dNdeta);
+            mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
+
+            for(int i=0; i<dim; i++)
+            {
+                for(int j=0; j<dim; j++)
+                {
+                    for(int k=0; k<dof; k++)
+                    {
+                        grad_u[el+(dim*i+j)*NE] += int_point.weight * dNdx(k,j) * u[vdofs[k+i*dof]];
+                    }
+                }
+            }
+        }
+    }
+}
+
 void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E)
 {
     int NE = u.FESpace()->GetNE();

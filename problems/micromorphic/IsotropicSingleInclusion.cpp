@@ -4,6 +4,7 @@
 #include "micromorphic.hpp"
 #include <cmath>
 #include <filesystem>
+#include <memory>
 
 // Inclusion radius and radial displacement 
 double r_inc, u_r;
@@ -20,10 +21,6 @@ void phi_inc(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
-    //phi[0] = u_r * (1./r_inc - std::pow(x[0], 2) / std::pow(r_inc, 3));
-    //phi[1] = u_r * -(x[0] * x[1] / std::pow(r_inc, 3));
-    //phi[2] = u_r * -(x[0] * x[1] / std::pow(r_inc, 3));
-    //phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
 
     phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
     phi[0] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
@@ -43,15 +40,19 @@ int main(int argc, char** argv)
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // I/O parameters
-    std::string mesh_file, VTK_result_file, CSV_result_file;
+    std::string mesh_file, field_result_file, free_energy_result_file, disp_grad_result_file;
     
     // Number of load steps
     int num_increments = 1;
 
+    // Boundary condition type for the micro displacement gradient 
+    int bc_type = 0;
+
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
-    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
+    args.AddOption(&free_energy_result_file, "-ferf", "--free_energy_result_file", "Free energy result file");
+    args.AddOption(&disp_grad_result_file, "-dgrf", "--disp_grad_result_file", "Displacement gradient result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -73,6 +74,7 @@ int main(int argc, char** argv)
     args.AddOption(&r_inc, "-r_inc", "--InclusionRadius", "Inclusion radius");
     args.AddOption(&u_r, "-u_r", "--RadialDisplacement", "Radial displacement");
     args.AddOption(&num_increments, "-i", "--increments", "Number of load increments");
+    args.AddOption(&bc_type, "-bct", "--bc_type", "0 = zero phi, 1 = approx phi, 2 = numerical phi");
     args.Parse();
     if (!args.Good())
     {
@@ -115,9 +117,29 @@ int main(int argc, char** argv)
 
     std::vector<std::unique_ptr<EssentialBC>> ess_bcs;
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(1, u_inc));
-    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc));
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(2, 0.));
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
+
+    std::unique_ptr<mfem::GridFunction> Grad_u, phi_bc;
+
+    switch (bc_type)
+    {
+        case 0:
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
+            break;
+        case 1: 
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc));
+            break;
+        case 2:
+            Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
+            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
+            CalcMinHelmholtzPhi(*Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
+            break;
+        default:
+            MFEM_ABORT("unkown boundary condition type");
+    }
 
     auto B = CustomBlockNonlinearForm(fespaces);
     B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
@@ -135,27 +157,30 @@ int main(int argc, char** argv)
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
 
-    double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
-
-    std::ofstream file(VTK_result_file);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     file.close();
 
-    if (std::filesystem::exists(CSV_result_file))
+    if (!free_energy_result_file.empty())
     {
-        std::ofstream file_stream(CSV_result_file, std::ios::app);
-        file_stream << u_r << ", " << free_energy << "\n";
-        file_stream.close();
-    } 
-    else 
-    {
-        std::ofstream file_stream(CSV_result_file);
-        file_stream << "# Total Helmholtz free energy for each radial displacement\n";
-        file_stream << u_r << ", " << free_energy << "\n";
-        file_stream.close();
+        double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
+
+        if (std::filesystem::exists(free_energy_result_file))
+        {
+            std::ofstream file_stream(free_energy_result_file, std::ios::app);
+            file_stream << u_r << ", " << free_energy << "\n";
+            file_stream.close();
+        } 
+        else 
+        {
+            std::ofstream file_stream(free_energy_result_file);
+            file_stream << "# Total Helmholtz free energy for each radial displacement\n";
+            file_stream << u_r << ", " << free_energy << "\n";
+            file_stream.close();
+        }
     }
 
     return 0;

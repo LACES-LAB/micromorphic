@@ -4,6 +4,9 @@
 #include "mfem.hpp"
 #include "utilities.hpp"
 
+// Compute the element-wise displacement gradient
+void CalcDisplacementGradient(const mfem::GridFunction& u, mfem::GridFunction& grad_u);
+
 // Calculate the element-wise Green-Lagrange strain 
 void CalcGreenLagrangeStrain(const mfem::GridFunction& u, mfem::GridFunction& E);
 

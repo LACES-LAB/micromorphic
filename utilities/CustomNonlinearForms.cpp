@@ -416,7 +416,9 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
     const int n_attrs = fes[0]->GetMesh()->bdr_attributes.Max();
     mfem::Array<int> bdr_attrs(n_attrs), temp_vdofs, point_vdofs;
     mfem::GridFunction x_gf;
-    mfem::VectorFunctionCoefficient* ess_bc_coeff;
+    mfem::GridFunction* temp_gf;
+    mfem::VectorFunctionCoefficient* ess_bc_func_coeff;
+    mfem::VectorGridFunctionCoefficient* ess_bc_gf_coeff;
     int vdim;
 
     for (int i=0; i<fes.Size(); i++)
@@ -447,11 +449,11 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
                         // Wrap the function as a vector function coefficient and project it
                         if (i == 0) {vdim = dim;}
                         else if (i == 1) {vdim = dim*dim;}
-                        ess_bc_coeff = new mfem::VectorFunctionCoefficient(vdim, (*ess_bcs_)[j]->GetFunction());
-                        ess_bc_coeff->SetTime(factor); // Use "time" to incrementally apply bc
+                        ess_bc_func_coeff = new mfem::VectorFunctionCoefficient(vdim, (*ess_bcs_)[j]->GetFunction());
+                        ess_bc_func_coeff->SetTime(factor); // Use "time" to incrementally apply bc
                         x_gf.MakeRef(fes[i], x.GetBlock(i), 0);
-                        x_gf.ProjectBdrCoefficient(*ess_bc_coeff, bdr_attrs);
-                        delete ess_bc_coeff;
+                        x_gf.ProjectBdrCoefficient(*ess_bc_func_coeff, bdr_attrs);
+                        delete ess_bc_func_coeff;
                         
                         if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
                         break;
@@ -461,6 +463,24 @@ void CBNF::UpdateEssentialBoundaryConditions(const double factor, mfem::BlockVec
                         // Set constant valued essential BC at a point
                         point_vdofs = ApplyPointEssentialBoundaryCondition(fes[i], *(*ess_bcs_)[j], x.GetBlock(i), factor);
                         if (!ess_tdofs_set_) {ess_tdofs[i]->Append(point_vdofs);}
+                        break;
+
+                    case BCType::Grid:
+
+                        bdr_attrs = 0;
+                        bdr_attrs[(*ess_bcs_)[j]->GetBoundaryAttribute()-1] = 1;
+                        fes[i]->GetEssentialTrueDofs(bdr_attrs, temp_vdofs, (*ess_bcs_)[j]->GetComponent());
+                        
+                        temp_gf = new mfem::GridFunction((*ess_bcs_)[j]->GetGridFunction());
+                        (*temp_gf) *= factor;
+                        ess_bc_gf_coeff = new mfem::VectorGridFunctionCoefficient(temp_gf);
+
+                        x_gf.MakeRef(fes[i], x.GetBlock(i), 0);
+                        x_gf.ProjectBdrCoefficient(*ess_bc_gf_coeff, bdr_attrs);
+                        delete ess_bc_gf_coeff;
+                        delete temp_gf;
+
+                        if (!ess_tdofs_set_) {ess_tdofs[i]->Append(temp_vdofs);}
                         break;
 
                     default:

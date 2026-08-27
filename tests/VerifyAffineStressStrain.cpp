@@ -5,6 +5,43 @@
 #include "affine.hpp"
 #include "TestMaterialProperties.hpp"
 
+TEST_CASE("Displacement Gradient (affine)")
+{
+    std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";
+    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    int dim = mesh.SpaceDimension();
+
+    auto u_ec = mfem::H1_FECollection(1, dim, mfem::BasisType::GaussLobatto);
+    auto u_space = mfem::FiniteElementSpace(&mesh, &u_ec, dim);
+
+    auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
+    auto dg_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
+
+    double lambda = 1.01; // Stretch in deformed coordinate x_1
+    double theta = 5.;
+    double cos_theta = std::cos(theta*M_PI/180.);
+    double sin_theta = std::sin(theta*M_PI/180.);
+
+    // Corresponds to rigid body rotation about the origin and stretch in deformed coordinate x_1
+    mfem::GridFunction u(&u_space);
+    u[0] = 0.;
+    u[1] = lambda*cos_theta - 1.;
+    u[2] = lambda*cos_theta - sin_theta - 1.;
+    u[3] = -sin_theta;
+    u[4] = 0.;
+    u[5] = lambda*sin_theta;
+    u[6] = lambda*sin_theta + cos_theta - 1.;
+    u[7] = cos_theta - 1.;
+    
+    mfem::GridFunction disp_grad(&dg_space);
+    CalcDisplacementGradient(u, disp_grad);
+
+    REQUIRE_THAT(disp_grad[0], Catch::Matchers::WithinAbs((lambda*cos_theta-1.), 1e-12));
+    REQUIRE_THAT(disp_grad[1], Catch::Matchers::WithinAbs((-sin_theta), 1e-12));
+    REQUIRE_THAT(disp_grad[2], Catch::Matchers::WithinAbs((lambda*sin_theta), 1e-12));
+    REQUIRE_THAT(disp_grad[3], Catch::Matchers::WithinAbs((cos_theta-1.), 1e-12));
+}
+
 TEST_CASE("Green Lagrange Strain (affine)")
 {
     std::string MeshFile = "../../tests/meshes/SingleUnitQuad.msh";

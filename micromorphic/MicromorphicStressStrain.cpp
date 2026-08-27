@@ -1,18 +1,18 @@
 #include "MicromorphicStressStrain.hpp"
 
-void CalcDispGrad(const mfem::GridFunction& u, mfem::GridFunction& disp_grad)
+void CalcDisplacementGradient(const mfem::GridFunction& u, mfem::GridFunction& grad_u)
 {
     int NE = u.FESpace()->GetNE();
     int dim = u.FESpace()->GetMesh()->SpaceDimension();
 
-    // Check that u and disp_grad are defined on the same mesh.
-    MFEM_VERIFY(NE == disp_grad.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
-    MFEM_VERIFY(dim == disp_grad.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
+    // Check that u and grad_u are defined on the same mesh.
+    MFEM_VERIFY(NE == grad_u.FESpace()->GetNE(), "GridFunctions must use the same mesh.");
+    MFEM_VERIFY(dim == grad_u.FESpace()->GetMesh()->SpaceDimension(), "GridFunctions must use the same mesh.");
 
     mfem::DenseMatrix dNdeta, dNdx;
     mfem::Array<int> vdofs;
     
-    disp_grad = 0.;
+    grad_u = 0.;
     for(int el=0; el<NE; el++)
     {
         const mfem::FiniteElement *FE = u.FESpace()->GetFE(el);
@@ -40,7 +40,7 @@ void CalcDispGrad(const mfem::GridFunction& u, mfem::GridFunction& disp_grad)
                 {
                     for(int k=0; k<dof; k++)
                     {
-                        disp_grad[el+(dim*i+j)*NE] += int_point.weight * dNdx(k,j) * u[vdofs[k+i*dof]];
+                        grad_u[el+(dim*i+j)*NE] += int_point.weight * dNdx(k,j) * u[vdofs[k+i*dof]];
                     }
                 }
             }

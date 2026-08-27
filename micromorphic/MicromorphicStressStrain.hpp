@@ -7,7 +7,7 @@
 #include <algorithm>
 
 // Compute the element-wise displacement gradient
-void CalcDispGrad(const mfem::GridFunction& u, mfem::GridFunction& disp_grad);
+void CalcDisplacementGradient(const mfem::GridFunction& u, mfem::GridFunction& grad_u);
 
 // Compute the element-wise linearized strain
 void CalcStrain(const mfem::GridFunction& u, mfem::GridFunction& eps);

@@ -39,7 +39,7 @@ TEST_CASE("Displacement Gradient (micromorphic)")
     u[7] = cos_theta - 1.;
     
     mfem::GridFunction disp_grad(&dg_space);
-    CalcDispGrad(u, disp_grad);
+    CalcDisplacementGradient(u, disp_grad);
 
     REQUIRE_THAT(disp_grad[0], Catch::Matchers::WithinAbs((lambda*cos_theta-1.), 1e-12));
     REQUIRE_THAT(disp_grad[1], Catch::Matchers::WithinAbs((-sin_theta), 1e-12));

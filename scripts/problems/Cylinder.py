@@ -3,6 +3,7 @@ import AuxiliaryFunctions as af
 from meshes.CylinderMesh import CylinderMeshFile
 from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa, tau7
 from math import pi
+from pathlib import Path
 
 # Material models:
 # 0 = all
@@ -10,20 +11,29 @@ from math import pi
 # 2 = micromorphic isotropic
 # 3 = affine Fung
 # 4 = affine isotropic
-# 5 = both micromorphic cases
+# 5 = both isotropic cases
+# 6 = both Fung cases
 material_model = 0
 
-ResultDir = af.ResultDir + "Cylinder/"
-Fung_increments = 20
-isotropic_increments = 10
-psi = (pi/180.) * 10. # Bending half-angle
-theta = (pi/180.) * 15. # Torsion half-angle
+# Micro displacement gradient boundary condition types:
+# 0 = zero-valued micro displacement gradient
+# 1 = approxmate micro displacement gradient based on displacement boundary conditions
+# 2 = use affine displacement gradient to approximate micro displacement gradient
+bc_type = 2
+
+assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
+SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
+ResultDir = str(af.ResultDir + "Cylinder/" + str(SubResultDirectories[bc_type]))
+Fung_increments = 40
+isotropic_increments = 20
+psi = (pi/180.) * 15. # Bending half-angle
+theta = (pi/180.) * 10. # Torsion half-angle
 
 def RunMicromorphicFung():
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MFCyl")]
-    CommandLineInput.extend(["--MeshFile", str(CylinderMeshFile)])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "micromorphic_Fung_result_0.vtk")])
+    CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
+    CommandLineInput.extend(["--field_result_file", str(ResultDir + "micromorphic_Fung_result.vtk")])
     CommandLineInput.extend(["-a", str(a)])
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -65,28 +75,19 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(Fung_increments)])
-    CommandLineInput.extend(["--phi_bc_type", "0"])
+    CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_Fung_disp_grad.csv")])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    processes = []
+    ResultPath = Path(ResultDir)
+    ResultPath.mkdir(parents=True, exist_ok=True)
 
-    # Zero-valued phi boundary conditions
-    process = subprocess.Popen(CommandLineInput)
-    processes.append(process)
-
-    # Mimimal Helmholtz energy phi boundary conditions
-    CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_1.vtk")
-    CommandLineInput[-1] = str(1)
-    process = subprocess.Popen(CommandLineInput)
-    processes.append(process)
-    
-    af.ProcessBarrier(processes)
-
+    subprocess.run(CommandLineInput)
 
 def RunMicromorphicIsotropic():
 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MICyl")]
-    CommandLineInput.extend(["--MeshFile", str(CylinderMeshFile)])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "micromorphic_isotropic_result_0.vtk")])
+    CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
+    CommandLineInput.extend(["--field_result_file", str(ResultDir + "micromorphic_isotropic_result.vtk")])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
@@ -108,28 +109,20 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
-    CommandLineInput.extend(["--phi_bc_type", "0"])
+    CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_isotropic_disp_grad.csv")])
+    CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    processes = []
+    ResultPath = Path(ResultDir)
+    ResultPath.mkdir(parents=True, exist_ok=True)
 
-    # Zero-valued phi boundary conditions
-    process = subprocess.Popen(CommandLineInput)
-    processes.append(process)
-
-    # Mimimal Helmholtz energy phi boundary conditions
-    CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_1.vtk")
-    CommandLineInput[-1] = str(1)
-    process = subprocess.Popen(CommandLineInput)
-    processes.append(process)
-    
-    af.ProcessBarrier(processes)
-
+    subprocess.run(CommandLineInput)
 
 def RunAffineFung():
 
     CommandLineInput = [str(af.BinaryDir + "affine/AFCyl")]
-    CommandLineInput.extend(["--MeshFile", str(CylinderMeshFile)])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_Fung_result.vtk")])
+    CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
+    CommandLineInput.extend(["--field_result_file", str(ResultDir + "affine_Fung_result.vtk")])
+    CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_Fung_disp_grad.csv")])
     CommandLineInput.extend(["-a", str(a)])
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -155,6 +148,9 @@ def RunAffineFung():
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(Fung_increments)])
+
+    ResultPath = Path(ResultDir)
+    ResultPath.mkdir(parents=True, exist_ok=True)
 
     subprocess.run(CommandLineInput)
 
@@ -162,23 +158,27 @@ def RunAffineFung():
 def RunAffineIsotropic():
 
     CommandLineInput = [str(af.BinaryDir + "affine/AICyl")]
-    CommandLineInput.extend(["--MeshFile", str(CylinderMeshFile)])
-    CommandLineInput.extend(["--ResultFile", str(ResultDir + "affine_isotropic_result.vtk")])
+    CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
+    CommandLineInput.extend(["--field_result_file", str(ResultDir + "affine_isotropic_result.vtk")])
+    CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_isotropic_disp_grad.csv")])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-psi", str(psi)])
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
 
+    ResultPath = Path(ResultDir)
+    ResultPath.mkdir(parents=True, exist_ok=True)
+
     subprocess.run(CommandLineInput)
 
 
 if __name__ == "__main__":
     if material_model == 0:
-        RunMicromorphicFung()
-        RunMicromorphicIsotropic()
         RunAffineFung()
         RunAffineIsotropic()
+        RunMicromorphicFung()
+        RunMicromorphicIsotropic()
     elif material_model == 1:
         RunMicromorphicFung()
     elif material_model == 2:
@@ -188,7 +188,10 @@ if __name__ == "__main__":
     elif material_model == 4:
         RunAffineIsotropic()
     elif material_model == 5:
-        RunMicromorphicFung()
+        RunAffineIsotropic()
         RunMicromorphicIsotropic()
+    elif material_model == 6:
+        RunAffineFung()
+        RunMicromorphicFung()
     else:
         raise ValueError("Invalid material model.")

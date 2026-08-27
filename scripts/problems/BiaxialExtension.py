@@ -1,7 +1,7 @@
 import subprocess
-from meshes.SunSacksMeshes import SquareMeshFile, L
+from meshes.SunSacksSquareMesh import SquareMeshFile
 import AuxiliaryFunctions as af
-from math import sqrt
+from pathlib import Path
 
 # Material models:
 # 0 = all
@@ -9,9 +9,20 @@ from math import sqrt
 # 2 = micromorphic isotropic
 # 3 = affine Fung
 # 4 = affine isotropic
+# 5 = both isotropic cases
+# 6 = both Fung cases
 material_model = 0
 
-ResultDir = af.ResultDir + "BiaxialExtension/"
+# Micro displacement gradient boundary condition types:
+# 0 = zero-valued micro displacement gradient (same as approximate from displacement)
+# 1 = use affine displacement gradient to approximate micro displacement gradient
+bc_type = 1
+
+assert (bc_type == 0 or bc_type == 1)
+SubResultDirectories = ["zero_phi/", "numerical_phi/"]
+ResultDir = str(af.ResultDir + "BiaxialExtension/" + str(SubResultDirectories[bc_type]))
+ResultPath = Path(ResultDir)
+ResultPath.mkdir(parents=True, exist_ok=True)
 
 a = 2.82e3
 A1 = 133.93
@@ -27,26 +38,16 @@ tau7 = kappa*ls**2
 
 T = [12.5e3, 25e3] + [50e3*i for i in range(1,21)]
 
+Fung_increments = [3, 5] + [int(10*(i+1)) for i in range(0,len(T))]
+isotropic_increments = [1, 2] + [int(5*(i+1)) for i in range(0,len(T))]
+
 def RunMicromorphicFung():
 
-    increments = [3, 5] + [int(10*(i+1)) for i in range(0,len(T))]
-
-    # Strain based on linear interpolation from max observed affine strains
-    E_xx = [0.0396, 0.0566, 0.0734, 0.089, 0.0977, 0.1035, 0.108, 0.1115, 0.1144, 0.1169, 0.1191, 
-            0.1211, 0.1228, 0.1244, 0.1258, 0.1271, 0.1283, 0.1294, 0.1305, 0.1315, 0.1324, 0.1333]
-    E_yy = [0.0578, 0.0824, 0.1063, 0.1286, 0.1409, 0.1492, 0.1554, 0.1604, 0.1646, 0.1681, 0.1712, 
-            0.1739, 0.1764, 0.1786, 0.1806, 0.1824, 0.1842, 0.1857, 0.1872, 0.1886, 0.1899, 0.1912]
-
-    u_x = [L*(sqrt(2.*strain+1.)-1.) for strain in E_xx]
-    u_y = [L*(sqrt(2.*strain+1.)-1.) for strain in E_yy]
-
-    phi_xx = [-u/(L+u) for u in u_x]
-    phi_yy = [-u/(L+u) for u in u_y]
- 
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MFBE")]
-    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
-    CommandLineInput.extend(["--VTKResultFile", " "])
-    CommandLineInput.extend(["--CSVResultFile", str(ResultDir + "micromorphic_Fung_free_energy.csv")])
+    CommandLineInput.extend(["--mesh_file", str(SquareMeshFile)])
+    CommandLineInput.extend(["--field_result_file", " "])
+    CommandLineInput.extend(["--free_energy_result_file", str(ResultDir + "micromorphic_Fung_free_energy.csv")])
+    CommandLineInput.extend(["--disp_grad_result_file", " "])
     CommandLineInput.extend(["-a", str(a)])
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -71,8 +72,6 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-T", " "])
-    CommandLineInput.extend(["-phi_xx", " "])
-    CommandLineInput.extend(["-phi_yy", " "])
     CommandLineInput.extend(["-i", " "])
 
     af.RemoveFile(ResultDir + "micromorphic_Fung_free_energy.csv")
@@ -80,10 +79,9 @@ def RunMicromorphicFung():
     processes = []
     for i in range(0,len(T)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_Fung_result_" + str(i) + ".vtk")
-        CommandLineInput[54] = str(T[i])
-        CommandLineInput[56] = str(phi_xx[i])
-        CommandLineInput[58] = str(phi_yy[i])
-        CommandLineInput[60] = str(increments[i])
+        CommandLineInput[8] = str(ResultDir + "affine_Fung_disp_grad_" + str(i) + ".csv")
+        CommandLineInput[56] = str(T[i])
+        CommandLineInput[58] = str(Fung_increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -92,16 +90,11 @@ def RunMicromorphicFung():
 
 def RunMicromorphicIsotropic():
 
-    # Strain based on linear interpolation from max observed strains
-    E = [1.75*(T[i]/T[-1]) for i in range(0,len(T))] 
-    u = [L*(sqrt(2.*strain+1.)-1.) for strain in E]
-    phi = [-displacement/(L+displacement) for displacement in u]
-    increments = [1, 2] + [int(5*(i+1)) for i in range(0,len(T))]
-
     CommandLineInput = [str(af.BinaryDir + "micromorphic/MIBE")]
-    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
-    CommandLineInput.extend(["--VTKResultFile", " "])
-    CommandLineInput.extend(["--CSVResultFile", str(ResultDir + "micromorphic_isotropic_free_energy.csv")])
+    CommandLineInput.extend(["--mesh_file", str(SquareMeshFile)])
+    CommandLineInput.extend(["--field_result_file", " "])
+    CommandLineInput.extend(["--free_energy_result_file", str(ResultDir + "micromorphic_isotropic_free_energy.csv")])
+    CommandLineInput.extend(["--disp_grad_result_file", " "])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
@@ -121,7 +114,6 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-tau10", "0."])
     CommandLineInput.extend(["-tau11", "0."])
     CommandLineInput.extend(["-T", " "])
-    CommandLineInput.extend(["-phi", " "])
     CommandLineInput.extend(["-i", " "])
 
     af.RemoveFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
@@ -129,9 +121,9 @@ def RunMicromorphicIsotropic():
     processes = []
     for i in range(0, len(T)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
-        CommandLineInput[44] = str(T[i])
-        CommandLineInput[46] = str(phi[i])
-        CommandLineInput[48] = str(increments[i])
+        CommandLineInput[8] = str(ResultDir + "affine_isotropic_disp_grad_" + str(i) + ".csv")
+        CommandLineInput[46] = str(T[i])
+        CommandLineInput[48] = str(isotropic_increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -140,12 +132,11 @@ def RunMicromorphicIsotropic():
 
 def RunAffineFung():
 
-    increments = [3, 5] + [int(10*(i+1)) for i in range(0,len(T))]
-
     CommandLineInput = [str(af.BinaryDir + "affine/AFBE")]
-    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
-    CommandLineInput.extend(["--VTKResultFile", " "])
-    CommandLineInput.extend(["--CSVResultFile", str(ResultDir + "affine_Fung_free_energy.csv")])
+    CommandLineInput.extend(["--mesh_file", str(SquareMeshFile)])
+    CommandLineInput.extend(["--field_result_file", " "])
+    CommandLineInput.extend(["--free_energy_result_file", str(ResultDir + "affine_Fung_free_energy.csv")])
+    CommandLineInput.extend(["--disp_grad_result_file", " "])
     CommandLineInput.extend(["-a", str(a)])
     CommandLineInput.extend(["-A1", str(A1)])
     CommandLineInput.extend(["-A2", str(A2)])
@@ -157,12 +148,14 @@ def RunAffineFung():
     CommandLineInput.extend(["-i", " "])
 
     af.RemoveFile(ResultDir + "affine_Fung_free_energy.csv")
-
+    
     processes = []
     for i in range(0, len(T)):
+        af.RemoveFile(ResultDir + "affine_Fung_disp_grad_" + str(i) + ".csv")
         CommandLineInput[4] = str(ResultDir + "affine_Fung_result_" + str(i) + ".vtk")
-        CommandLineInput[22] = str(T[i])
-        CommandLineInput[24] = str(increments[i])
+        CommandLineInput[8] = str(ResultDir + "affine_Fung_disp_grad_" + str(i) + ".csv")
+        CommandLineInput[24] = str(T[i])
+        CommandLineInput[26] = str(Fung_increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
@@ -171,35 +164,36 @@ def RunAffineFung():
 
 def RunAffineIsotropic():
 
-    increments = [1, 2] + [int(5*(i+1)) for i in range(0,len(T))]
-
     CommandLineInput = [str(af.BinaryDir + "affine/AIBE")]
-    CommandLineInput.extend(["--MeshFile", SquareMeshFile])
-    CommandLineInput.extend(["--VTKResultFile", " "])
-    CommandLineInput.extend(["--CSVResultFile", str(ResultDir + "affine_isotropic_free_energy.csv")])
+    CommandLineInput.extend(["--mesh_file", str(SquareMeshFile)])
+    CommandLineInput.extend(["--field_result_file", " "])
+    CommandLineInput.extend(["--free_energy_result_file", str(ResultDir + "affine_isotropic_free_energy.csv")])
+    CommandLineInput.extend(["--disp_grad_result_file", " "])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-T", " "])
     CommandLineInput.extend(["-i", " "])
 
     af.RemoveFile(ResultDir + "affine_isotropic_free_energy.csv")
-
+    
     processes = []
     for i in range(0, len(T)):
+        af.RemoveFile(ResultDir + "affine_isotropic_disp_grad_" + str(i) + ".csv")
         CommandLineInput[4] = str(ResultDir + "affine_isotropic_result_" + str(i) + ".vtk")
-        CommandLineInput[12] = str(T[i])
-        CommandLineInput[14] = str(increments[i])
+        CommandLineInput[8] = str(ResultDir + "affine_isotropic_disp_grad_" + str(i) + ".csv")
+        CommandLineInput[14] = str(T[i])
+        CommandLineInput[16] = str(isotropic_increments[i])
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
     af.ProcessBarrier(processes)
 
 if __name__ == "__main__":
-    if material_model == 0:
-        RunMicromorphicFung()
-        RunMicromorphicIsotropic()
+    if material_model == 0: # Affine models are run first to output displacement gradient data
         RunAffineFung()
         RunAffineIsotropic()
+        RunMicromorphicFung()
+        RunMicromorphicIsotropic()
     elif material_model == 1:
         RunMicromorphicFung()
     elif material_model == 2:
@@ -208,5 +202,11 @@ if __name__ == "__main__":
         RunAffineFung()
     elif material_model == 4:
         RunAffineIsotropic()
+    elif material_model == 5:
+        RunAffineIsotropic()
+        RunMicromorphicIsotropic()
+    elif material_model == 6:
+        RunAffineFung()
+        RunMicromorphicFung()
     else:
         raise ValueError("Invalid material model.")

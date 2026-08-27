@@ -1,5 +1,13 @@
 #include "CustomNewtonSolver.hpp"
 
+CustomNewtonSolver::CustomNewtonSolver(const bool use_best_UMF_ordering)
+{
+    auto umf = new mfem::UMFPackSolver(true);
+    if (use_best_UMF_ordering) {umf->Control[UMFPACK_ORDERING_BEST];}
+    prec = umf;
+    oper = nullptr;
+}
+
 void CustomNewtonSolver::Mult(const mfem::Vector& b, mfem::Vector& x) const
 {
     MFEM_VERIFY(oper != nullptr, "the Operator is not set (use SetOperator).");

@@ -10,18 +10,17 @@ from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, kappa, tau7
 # 3 = affine Fung
 # 4 = affine isotropic
 # 5 = both isotropic cases
-material_model = 2
+material_model = 5
 
 ResultDir = af.ResultDir + "Crack/"
 u_y = 3e-2 * L
 phi_yy = -u_y/(L+u_y)
-Fung_increments = 120
-isotropic_increments = 80
-
+Fung_increments = 100
+isotropic_increments = 60
 
 # Needs to be translated to length scales and sigma needs to be +/- evaluated
 # Used to show scaling of material properties to weaken the crack-tip singularity
-factors = [10**(2*i) for i in range(0,3)]
+length_scales = [0.004, 0.04, 0.4]
 
 def RunMicromorphicFung():
     
@@ -74,9 +73,9 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
-    CommandLineInput.extend(["-kappa", str(kappa)])
+    CommandLineInput.extend(["-kappa", str(2.*kappa)])
     CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", str(kappa/4.)])
+    CommandLineInput.extend(["-sigma", str(-kappa/2.)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", "0."])
@@ -92,10 +91,9 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-phi_yy", str(phi_yy)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
 
-    for i in range(0, len(factors)):
+    for i in range(0, len(length_scales)):
         processes = []
-        #CommandLineInput[14] = str(kappa*factors[i])
-        CommandLineInput[32] = str(tau7*factors[i])
+        CommandLineInput[32] = str(kappa*length_scales[i])
 
         for j in range(0, len(h2)):
             CommandLineInput[2] = str(af.MeshDir + "Crack_" + str(j) + ".msh")

@@ -16,7 +16,7 @@ class CustomNewtonSolver : public mfem::NewtonSolver
 
     public:
 
-        CustomNewtonSolver() {prec = new mfem::UMFPackSolver(); oper = nullptr;}
+        CustomNewtonSolver(const bool use_best_UMF_ordering = false);
 
         void SetSolver(mfem::Solver& solver) override {MFEM_ABORT("Setting solver not supported.");}
 
@@ -37,7 +37,6 @@ class CustomNewtonSolver : public mfem::NewtonSolver
         // Applies displacement steps (for non-zero essential boundary conditions) to improve convergence
         // Overload used for the micromorphic cases
         void SolveSteppedTotalLagrangian(const int steps, const mfem::BlockVector& b, mfem::BlockVector& x);
-        
 
         ~CustomNewtonSolver() {delete prec;}
 };
