@@ -1,10 +1,17 @@
 import matplotlib.pyplot as plt 
 import AuxiliaryFunctions as af
 from meshes.SingleInclusionMesh import r_inc
-from problems.SingleInclusion import LengthScales, prcnts
+from problems.SingleInclusion import LengthScales, prcnts, SubResultDirectories
+
+# Micro displacement gradient boundary condition types:
+# 0 = zero-valued micro displacement gradient
+# 1 = approxmate micro displacement gradient based on displacement boundary conditions
+# 2 = use affine displacement gradient to approximate micro displacement gradient
+bc_type = 1
+ParentDirectory = str(af.ResultDir + "SingleInclusion/"  + str(SubResultDirectories[bc_type]))
 
 # Mesh data
-nodes = af.GetVTKArray(af.ResultDir + "SingleInclusion/4/micromorphic_Fung_result_0.vtk", "nodes")
+nodes = af.GetVTKArray(ParentDirectory + "4/micromorphic_Fung_result_0.vtk", "nodes")
 r = af.ConvertNodesToPolarCoordinates(nodes)[:,0]
 
 bounds = [r_inc, 10.*r_inc] # Bounds to fit data to
@@ -15,7 +22,7 @@ affine_Fung_u_r, affine_Fung_C = [], []
 
 for i in range(0,len(prcnts)):
 
-    ResultDir = af.ResultDir + "SingleInclusion/" + str(int(prcnts[i])) + "/"
+    ResultDir = ParentDirectory + str(int(prcnts[i])) + "/"
 
     filename = ResultDir + "affine_Fung_result.vtk"
     affine_Fung_u_r.append(af.GetRadialDisplacements(filename))
@@ -31,12 +38,12 @@ for i in range(0,len(prcnts)):
         micromorphic_Fung_u_r[i].append(af.GetRadialDisplacements(filename))
         micromorphic_Fung_C[i].append(af.GetBestFitExponent(filename, bounds))
 
-micromorphic_isotropic_free_energy  = af.GetCSVFile(af.ResultDir + "SingleInclusion/micromorphic_isotropic_free_energy.csv")
-micromorphic_Fung_free_energy = af.GetCSVFile(af.ResultDir + "SingleInclusion/micromorphic_Fung_free_energy.csv")
-affine_Fung_free_energy = af.GetCSVFile(af.ResultDir + "SingleInclusion/affine_Fung_free_energy.csv")
+micromorphic_isotropic_free_energy  = af.GetCSVFile(ParentDirectory + "micromorphic_isotropic_free_energy.csv")
+micromorphic_Fung_free_energy = af.GetCSVFile(ParentDirectory + "micromorphic_Fung_free_energy.csv")
+affine_Fung_free_energy = af.GetCSVFile(ParentDirectory + "affine_Fung_free_energy.csv")
 
 # Plot of Fung displacement fields for different length scales
-fig1 = plt.figure(figsize=[8,4])
+fig1 = plt.figure(figsize=[8,5])
 if fig1:
 
     p = 0 # corresponds to 4% contraction
@@ -72,11 +79,11 @@ if fig1:
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.1, y_end*1.14, "-1.0", fontsize=20)
 
     plt.legend(fontsize=af.FontSize-2, loc="lower left")
     plt.xscale("log")
-    plt.xlim([1., 10.])
+    plt.xlim([1., 8.])
     plt.xlabel(r"$r/r_{inc}$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
     plt.yscale("log")
@@ -162,7 +169,7 @@ if fig3:
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
 
     plt.legend(fontsize=af.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -200,7 +207,7 @@ if fig4:
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
 
     plt.legend(fontsize=af.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -238,7 +245,7 @@ if fig5:
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
 
     plt.legend(fontsize=af.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -276,7 +283,7 @@ if fig6:
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=af.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=af.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
 
     plt.legend(fontsize=af.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -297,11 +304,11 @@ if fig7:
     plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[0], marker="^", label="4% Contraction",
                 color="royalblue", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[1], marker="s", label="8% Contraction",
-            color="mediumpurple", markersize=af.MarkerSize, linewidth=af.LineWidth)
+                color="mediumpurple", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[2], marker="d", label="12% Contraction",
-            color="firebrick", markersize=af.MarkerSize, linewidth=af.LineWidth)
+                color="firebrick", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[3], marker="o", label="16% Contraction",
-            color="darkorange", markersize=af.MarkerSize, linewidth=af.LineWidth)
+                color="darkorange", markersize=af.MarkerSize, linewidth=af.LineWidth)
     plt.legend(fontsize=af.FontSize-2)
     plt.xlabel(r"Normalized Length Scale $(l/r_{inc})$", fontsize=af.FontSize+2)
     plt.xticks(fontsize=af.FontSize)
@@ -313,17 +320,18 @@ if fig7:
     plt.savefig(af.PlotDir + "FungVsIsotropicExponentComparison.png", dpi=300)
     plt.close(fig7)
 
-fig8 = plt.figure(figsize=[6,5])
+# Comparison of Helmholtz energy as a function of radial contraction
+fig8 = plt.figure(figsize=[7,4])
 if fig8:
     plt.plot(prcnts, micromorphic_Fung_free_energy[:,1], label="Micromorphic Fung",
-            linewidth=af.LineWidth+1, color="rebeccapurple", marker="s", markersize=af.MarkerSize+1)
+                linewidth=af.LineWidth+1, color="rebeccapurple", marker="s", markersize=af.MarkerSize+1)
     plt.plot(prcnts, micromorphic_isotropic_free_energy[:,1], label="Micromorphic Isotropic",
-             linewidth=af.LineWidth, color="firebrick", marker="d", markersize=af.MarkerSize-1)
+                linewidth=af.LineWidth, color="royalblue", marker="d", markersize=af.MarkerSize-1)
     plt.plot(prcnts, affine_Fung_free_energy[:,1], label="Affine Fung",
-             linewidth=af.LineWidth, color="darkorange", marker="^", markersize=af.MarkerSize)
-    plt.legend(fontsize=af.FontSize-2)
+                linewidth=af.LineWidth, color="darkorange", marker="^", markersize=af.MarkerSize)
+    plt.legend(fontsize=af.FontSize-2, loc="lower right")
     plt.xticks(fontsize=af.FontSize)
-    plt.xlabel("Inclusion Contraction Percentage (%)", fontsize=af.FontSize)
+    plt.xlabel("Inclusion Radial Contraction Percentage (%)", fontsize=af.FontSize)
     plt.yticks(fontsize=af.FontSize)
     plt.yscale("log")
     plt.ylabel("Helmholtz Free Energy (J)", fontsize=af.FontSize)
