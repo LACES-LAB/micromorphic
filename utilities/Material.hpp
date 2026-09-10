@@ -13,14 +13,9 @@ enum MaterialDescription
 {
     AffineIsotropic,
     AffineFung,
-    MicromorphicIsotropic,
+    MicromorphicIsotropicEringen,
+    MicromorphicIsotropicMindlin,
     MicromorphicFung
-};
-
-enum IsotropicFormulation
-{
-    Mindlin,
-    Eringen
 };
 
 class Material
@@ -84,10 +79,6 @@ class AffineFungMaterial : public Material
 
 class MicromorphicIsotropicMaterial : public Material
 {       
-    private:
-
-        IsotropicFormulation formulation_;
-
     public:
         
         MicromorphicIsotropicMaterial() {}
@@ -115,8 +106,6 @@ class MicromorphicIsotropicMaterial : public Material
                                 mfem::Coefficient& tau9, mfem::Coefficient& tau10, mfem::Coefficient& tau11);
 
         void CheckPositiveDefinite(mfem::ElementTransformation& Tr, const mfem::IntegrationPoint& ip);
-
-        IsotropicFormulation GetFormulation() {return formulation_;}
 };
 
 class MicromorphicFungMaterial : public Material

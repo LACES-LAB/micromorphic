@@ -728,11 +728,11 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicIsotropicMateri
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
+                if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
                 {
                     f = ComputeMindlinf2D(Tr, int_point, material);
                 } 
-                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
+                else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
                 {
                     f = ComputeEringenf2D(Tr, int_point, material);
                 }
@@ -751,11 +751,11 @@ void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicIsotropicMateri
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
+                if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
                 {
                     f = ComputeMindlinf3D(Tr, int_point, material);
                 } 
-                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
+                else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
                 {
                     f = ComputeEringenf3D(Tr, int_point, material);
                 }
@@ -797,11 +797,11 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMa
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
 
-                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
+                if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
                 {
                     Psi = ComputeMindlinPsi2D(Tr, int_point, material); // Only 3 components computed
                 } 
-                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
+                else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
                 {
                     Psi = ComputeEringenPsi2D(Tr, int_point, material); // Only 3 components computed
                 }
@@ -822,11 +822,11 @@ void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMa
                 const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
                 FE->CalcShape(int_point, N);
                 
-                if (material.GetFormulation() == IsotropicFormulation::Mindlin)
+                if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
                 {
                     Psi = ComputeMindlinPsi3D(Tr, int_point, material); // Only 6 components computed
                 } 
-                else if (material.GetFormulation() == IsotropicFormulation::Eringen)
+                else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
                 {
                     Psi = ComputeEringenPsi3D(Tr, int_point, material); // Only 6 components computed
                 }
@@ -1044,7 +1044,7 @@ void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_u->CalcShape(int_point, N);
 
-            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic)
+            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
             {
                 ip_res = GetIPMicromorphicIsotropicBLMResidual(Tr, int_point, material);
             }
@@ -1063,7 +1063,8 @@ void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpa
     }
 }
 
-mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* Tr, const mfem::IntegrationPoint& int_point,
+mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* Tr, 
+                                                    const mfem::IntegrationPoint& int_point,
                                                     Material& material)
 {
     mfem::Vector ipc(2), ip_BAM_res(4);
@@ -1275,7 +1276,7 @@ void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpa
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_phi->CalcShape(int_point, N);
 
-            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic ||
+            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen ||
                 material.GetMaterialDescription() == MaterialDescription::MicromorphicFung)
             {
                 ip_res = GetIPMicromorphicIsotropicBAMResidual(Tr, int_point, material);

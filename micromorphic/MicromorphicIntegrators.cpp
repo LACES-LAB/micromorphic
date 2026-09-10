@@ -2,13 +2,6 @@
 
 using MILI = MicromorphicIsotropicLinearIntegrator;
 
-MILI::MicromorphicIsotropicLinearIntegrator(MicromorphicIsotropicMaterial& material, Block block)
-{
-    formulation_ = material.GetFormulation();
-    material_ = &material;
-    block_ = block;
-}
-
 void MILI::AssembleMindlinTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
                                                 mfem::DenseMatrix& elmat)
 {
@@ -284,11 +277,11 @@ void MILI::AssembleElementMatrix(const mfem::FiniteElement& el, mfem::ElementTra
 {
     if (block_ == Block::TopLeft)
     {
-        if (formulation_ == IsotropicFormulation::Mindlin) 
+        if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin) 
         { 
             AssembleMindlinTopLeftElementMatrix(el, Tr, elmat);
         }
-        else if (formulation_ == IsotropicFormulation::Eringen)
+        else if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
         {
             AssembleEringenTopLeftElementMatrix(el, Tr, elmat);
         }
@@ -296,11 +289,11 @@ void MILI::AssembleElementMatrix(const mfem::FiniteElement& el, mfem::ElementTra
     }
     else if (block_ == Block::BottomRight)
     {
-        if (formulation_ == IsotropicFormulation::Mindlin)
+        if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
         {
             AssembleMindlinBottomRightElementMatrix(el, Tr, elmat);
         }
-        else if (formulation_ == IsotropicFormulation::Eringen)
+        else if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
         {
             AssembleEringenBottomRightElementMatrix(el, Tr, elmat);
         }
@@ -532,11 +525,11 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
 {
     if(block_ == Block::TopRight)
     {
-        if (formulation_ == IsotropicFormulation::Mindlin)
+        if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
         {
             AssembleMindlinTopRightElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
-        else if (formulation_ == IsotropicFormulation::Eringen)
+        else if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
         {
             AssembleEringenTopRightElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
@@ -544,11 +537,11 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
     }
     else if (block_ == Block::BottomLeft)
     {
-        if (formulation_ == IsotropicFormulation::Mindlin)
+        if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicMindlin)
         {
             AssembleMindlinBottomLeftElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
-        else if (formulation_ == IsotropicFormulation::Eringen)
+        else if (material_->GetMaterialDescription() == MaterialDescription::MicromorphicIsotropicEringen)
         {
             AssembleEringenBottomLeftElementMatrix(trial_fe, test_fe, Tr, elmat);
         }
@@ -559,10 +552,147 @@ void MILI::AssembleElementMatrix2(const mfem::FiniteElement& trial_fe, const mfe
 
 using MII = MicromorphicIsotropicIntegrator;
 
+void MII::ComputeGreenLagrangeStrain()
+{   
+    const int dim = F_.Height();
+    mfem::MultAtB(F_, F_, E_);
+    for (int i=0; i<dim; i++){E_(i,i) -= 1.;}
+    E_ *= 1./2;
+}
+
+template<Formulation form>
+void MII::ComputeRelativeStrain()
+{   
+    if constexpr (form == Formulation::Eringen)
+    {
+        const int dim = F_.Height();
+        mfem::MultAtB(F_, chi_, Eps_);
+        for (int i=0; i<dim; i++) {Eps_(i,i) -= 1.;}
+    }
+    else if constexpr (form == Formulation::Physical)
+    {
+        mfem::MultAtB(F_, F_minus_chi_, Eps_);
+    }
+}
+
+void MII::ComputeDoubleStrain()
+{
+    const int dim = F_.Height();
+    for (int i=0; i<dim; i++)
+    {
+        for (int j=0; j<dim; j++)
+        {
+            for (int k=0; k<dim; k++)
+            {
+                Gamma_(i,j,k) = 0.;
+                for (int p=0; p<dim; p++)
+                {
+                    Gamma_(i,j,k) += F_(p,i)*Gradphi_(p,j,k);
+                }
+            }
+        }
+    }
+}
+
+void MII::ComputeUnsymmetricPK2Stress()
+{
+    const int dim = S_.Height();
+    for (int k=0; k<dim; k++)
+    {
+        for (int m=0; m<dim; m++)
+        {
+            S_(k,m) = 0.;
+            S_(k,m) += 2.*(mu_+sigma_)*E_(k,m);
+            S_(k,m) += kappa_*Eps_(k,m);
+            S_(k,m) += nu_*Eps_(m,k);
+
+            for (int p=0; p<dim; p++)
+            {
+                S_(k,m) += (lambda_+tau_)*E_(p,p)*(k==m);
+                S_(k,m) += eta_*Eps_(p,p)*(k==m);
+            }
+        }
+    }
+}
+
+template<Formulation form>
+void MII::ComputePK2StressDifference()
+{
+    const int dim = S_.Height();
+    if constexpr (form == Formulation::Eringen)
+    {
+        for (int k=0; k<dim; k++)
+        {
+            for (int m=0; m<dim; m++)
+            {
+                S_(k,m) = 0.;
+                S_(k,m) += 2.*sigma_*E_(k,m);
+                S_(k,m) += (nu_-sigma_)*Eps_(k,m);
+                S_(k,m) += (kappa_-sigma_)*Eps_(m,k);
+
+                for (int p=0; p<dim; p++)
+                {
+                    S_(k,m) += tau_*E_(p,p)*(k==m);
+                    S_(k,m) += (eta_-tau_)*Eps_(p,p)*(k==m);
+                }
+            }
+        }
+    }
+    else if constexpr (form == Formulation::Physical)
+    {
+        for (int k=0; k<dim; k++)
+        {
+            for (int m=0; m<dim; m++)
+            {
+                S_(k,m) = 0.;
+                S_(k,m) -= 2.*sigma_*E_(k,m);
+                S_(k,m) += (sigma_-kappa_)*Eps_(k,m);
+                S_(k,m) += (sigma_-nu_)*Eps_(m,k);
+
+                for (int p=0; p<dim; p++)
+                {
+                    S_(k,m) -= tau_*E_(p,p)*(k==m);
+                    S_(k,m) += (tau_-eta_)*Eps_(p,p)*(k==m);
+                }
+            }
+        }
+    }
+}
+
+void MII::ComputeDoubleStress()
+{
+    const int dim = Gamma_.SizeI();
+    for (int m=0; m<dim; m++)
+    {
+        for (int n=0; n<dim; n++)
+        {
+            for (int p=0; p<dim; p++)
+            {
+                M_(m,n,p) = 0.;
+                for (int q=0; q<dim; q++)
+                {
+                    M_(m,n,p) += tau1_*(Gamma_(m,q,q)*(n==p)+Gamma_(q,q,n)*(m==p));
+                    M_(m,n,p) += tau2_*(Gamma_(q,m,q)*(n==p)+Gamma_(q,q,p)*(m==n));
+                    M_(m,n,p) += tau3_*Gamma_(q,q,m)*(n==p);
+                    M_(m,n,p) += tau4_*Gamma_(n,q,q)*(m==p);
+                    M_(m,n,p) += tau5_*(Gamma_(q,n,q)*(m==p)+Gamma_(p,q,q)*(m==n));
+                    M_(m,n,p) += tau6_*Gamma_(q,p,q)*(m==n);
+                }
+                M_(m,n,p) += tau7_*Gamma_(n,p,m);
+                M_(m,n,p) += tau8_*(Gamma_(p,m,n)+Gamma_(m,n,p));
+                M_(m,n,p) += tau9_*Gamma_(n,m,p);
+                M_(m,n,p) += tau10_*Gamma_(p,n,m);
+                M_(m,n,p) += tau11_*Gamma_(m,p,n);
+            }
+        }   
+    }
+}
+
+template<Formulation form>
 void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                                mfem::ElementTransformation& Tr, 
-                                                const mfem::Array<const mfem::Vector*>& elfun,
-                                                mfem::Vector& elresvec)
+                                mfem::ElementTransformation& Tr, 
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                mfem::Vector& elresvec)
 {
     int I; // Aux. index;
     int dof_u = el[0]->GetDof();
@@ -571,10 +701,12 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
-    N_phi_.SetSize(dof_phi);    
-    Gradu_.SetSize(dim);
-    phi_.SetSize(dim);
+    N_phi_.SetSize(dof_phi);
     F_.SetSize(dim);
+    chi_.SetSize(dim);
+    F_minus_chi_.SetSize(dim);
+    E_.SetSize(dim);
+    Eps_.SetSize(dim);
     S_.SetSize(dim);
     tmp1_.SetSize(dim);
     elresvec.SetSize(dof_u*dim);
@@ -591,59 +723,48 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
         mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        lambda_ = material_->GetMatProp("lambda")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        mu_ = material_->GetMatProp("mu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        lambda_ = material_->GetMatProp("lambda")->Eval(Tr,int_point);
+        mu_ = material_->GetMatProp("mu")->Eval(Tr,int_point);
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
 
-        // Compute phi, displacement gradient, and deformation gradient
-        Gradu_ = 0.;
-        phi_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                F_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
-                    Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
+                    F_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
                 }
-                F_(i,j) = Gradu_(i,j) + static_cast<double>(i==j);
+                F_(i,j) += static_cast<double>(i==j);
+
+                chi_(i,j) = 0.;
                 for (int D=0; D<dof_phi; D++)
                 {
-                    phi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
+                    chi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
                 }
+                chi_(i,j) += static_cast<double>(i==j);
             }
         }
 
-        // Compute stress measure S
-        S_ = 0.;
-        for (int k=0; k<dim; k++)
+        ComputeGreenLagrangeStrain();
+        
+        if constexpr (form == Formulation::Eringen) 
         {
-            for (int m=0; m<dim; m++)
-            {
-                S_(k,m) += (mu_+sigma_)*(Gradu_(k,m)+Gradu_(m,k));
-                S_(k,m) += kappa_*(phi_(k,m)+Gradu_(m,k));
-                S_(k,m) += nu_*(phi_(m,k)+Gradu_(k,m));
-
-                for (int p=0; p<dim; p++)
-                {
-                    S_(k,m) += (lambda_+tau_)*Gradu_(p,p)*(k==m);
-                    S_(k,m) += (mu_+sigma_)*Gradu_(p,k)*Gradu_(p,m);
-                    S_(k,m) += kappa_*Gradu_(p,k)*phi_(p,m);
-                    S_(k,m) += nu_*Gradu_(p,m)*phi_(p,k);
-                    S_(k,m) += eta_*(phi_(p,p)+Gradu_(p,p))*(k==m);
-
-                    for (int r=0; r<dim; r++)
-                    {
-                        S_(k,m) += (lambda_+tau_)*(Gradu_(r,p)*Gradu_(r,p)/2.)*(k==m);
-                        S_(k,m) += eta_*phi_(r,p)*Gradu_(r,p)*(k==m);
-                    }
-                }
-            }
+            ComputeRelativeStrain<Formulation::Eringen>();
         }
+        else if constexpr (form == Formulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<Formulation::Physical>();
+        }
+
+        ComputeUnsymmetricPK2Stress();
 
         // Transform S
         mfem::MultABt(S_, F_, tmp1_);
@@ -656,17 +777,18 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
                 I = i*dof_u+B;
                 for (int j=0; j<dim; j++)
                 {
-                    elresvec[I] += dNdx_u_(B,j)*tmp1_(j,i); // Transposed
+                    elresvec[I] += dNdx_u_(B,j)*tmp1_(j,i)*int_point.weight*Tr.Weight(); // Transposed
                 }
             }
         }
     }
 }
 
+template<Formulation form>
 void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                                mfem::ElementTransformation& Tr, 
-                                                const mfem::Array<const mfem::Vector*>& elfun, 
-                                                mfem::Vector& elresvec)
+                                mfem::ElementTransformation& Tr, 
+                                const mfem::Array<const mfem::Vector*>& elfun, 
+                                mfem::Vector& elresvec)
 {
     int I; // Aux. index
     int dof_u = el[0]->GetDof();
@@ -678,11 +800,13 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
     dNdeta_phi_.SetSize(dof_phi, dim);
     dNdx_phi_.SetSize(dof_phi, dim);
     N_phi_.SetSize(dof_phi);
-    phi_.SetSize(dim);
-    Gradphi_.SetSize(dim, dim, dim);
-    Gradu_.SetSize(dim);
     F_.SetSize(dim);
     chi_.SetSize(dim);
+    F_minus_chi_.SetSize(dim);
+    Gradphi_.SetSize(dim, dim, dim);
+    E_.SetSize(dim);
+    Eps_.SetSize(dim);
+    Gamma_.SetSize(dim, dim, dim);
     S_.SetSize(dim);
     M_.SetSize(dim, dim, dim);
     tmp1_.SetSize(dim);
@@ -705,126 +829,74 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
         mfem::Mult(dNdeta_phi_, Tr.InverseJacobian(), dNdx_phi_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
+        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point);
+        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point);
+        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point);
+        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point);
+        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point);
+        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point);
+        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point);
+        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point);
+        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point);
+        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point);
+        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point);
 
-        // Compute the gradients and deformation tensors
-        Gradu_ = 0.;
-        phi_ = 0.;
-        Gradphi_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                 F_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
-                    Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
+                    F_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
                 }
-                F_(i,j) = Gradu_(i,j) + static_cast<double>(i==j);
+                F_(i,j) += static_cast<double>(i==j);
+
+                chi_(i,j) = 0.;
+                for (int k=0; k<dim; k++) {Gradphi_(i,j,k) = 0.;}
                 for (int D=0; D<dof_phi; D++)
                 {
-                    phi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
+                    chi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
                     for (int k=0; k<dim; k++)
                     {
                         Gradphi_(i,j,k) += dNdx_phi_(D,k)*(*elfun[1])[(dim*i+j)*dof_phi+D];
                     }
                 }
-                chi_(i,j) = phi_(i,j) + static_cast<double>(i==j);
-            }
-        }
-                
-        // Compute M
-        M_ = 0.;
-        for (int m=0; m<dim; m++)
-        {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int q=0; q<dim; q++)
-                    {
-                        M_(m,n,p) += tau1_*(Gradphi_(m,q,q)*(n==p)+Gradphi_(q,q,n)*(m==p));
-                        M_(m,n,p) += tau2_*(Gradphi_(q,m,q)*(n==p)+Gradphi_(q,q,p)*(m==n));
-                        M_(m,n,p) += tau3_*Gradphi_(q,q,m)*(n==p);
-                        M_(m,n,p) += tau4_*Gradphi_(n,q,q)*(m==p);
-                        M_(m,n,p) += tau5_*(Gradphi_(q,n,q)*(m==p)+Gradphi_(p,q,q)*(m==n));
-                        M_(m,n,p) += tau6_*Gradphi_(q,p,q)*(m==n);
-                        
-                        // q = r in formulation
-                        M_(m,n,p) += tau7_*Gradu_(q,n)*Gradphi_(q,p,m);
-                        M_(m,n,p) += tau8_*(Gradu_(q,p)*Gradphi_(q,m,n)+Gradu_(q,m)*Gradphi_(q,n,p));
-                        M_(m,n,p) += tau9_*Gradu_(q,n)*Gradphi_(q,m,p);
-                        M_(m,n,p) += tau10_*Gradu_(q,p)*Gradphi_(q,n,m);
-                        M_(m,n,p) += tau11_*Gradu_(q,m)*Gradphi_(q,p,n);
-                        
-                        for (int r=0; r<dim; r++)
-                        {
-                            M_(m,n,p) += tau1_*(Gradu_(r,m)*Gradphi_(r,q,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,n)*(m==p));
-                            M_(m,n,p) += tau2_*(Gradu_(r,q)*Gradphi_(r,m,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,p)*(m==n));
-                            M_(m,n,p) += tau3_*Gradu_(r,q)*Gradphi_(r,q,m)*(n==p);
-                            M_(m,n,p) += tau4_*Gradu_(r,n)*Gradphi_(r,q,q)*(m==p);
-                            M_(m,n,p) += tau5_*(Gradu_(r,q)*Gradphi_(r,n,q)*(m==p)+Gradu_(r,p)*Gradphi_(r,q,q)*(m==n));
-                            M_(m,n,p) += tau6_*Gradu_(r,q)*Gradphi_(r,p,q)*(m==n);
-                        }
-                    }
-                    M_(m,n,p) += tau7_*Gradphi_(n,p,m);
-                    M_(m,n,p) += tau8_*(Gradphi_(p,m,n)+Gradphi_(m,n,p));
-                    M_(m,n,p) += tau9_*Gradphi_(n,m,p);
-                    M_(m,n,p) += tau10_*Gradphi_(p,n,m);
-                    M_(m,n,p) += tau11_*Gradphi_(m,p,n);
-                }
-            }   
-        }
-
-        // Compute SIGMA - S
-        S_ = 0.;
-        for (int q=0; q<dim; q++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                S_(q,m) += sigma_*(Gradu_(q,m)+Gradu_(m,q));
-                S_(q,m) += (nu_-sigma_)*(phi_(q,m)+Gradu_(m,q));
-                S_(q,m) += (kappa_-sigma_)*(phi_(m,q)+Gradu_(q,m));
-
-                for (int p=0; p<dim; p++)
-                {
-                    S_(q,m) += tau_*Gradu_(p,p)*(q==m);
-                    S_(q,m) += sigma_*Gradu_(p,q)*Gradu_(p,m);
-                    S_(q,m) += (eta_-tau_)*(phi_(p,p)+Gradu_(p,p))*(q==m);
-                    S_(q,m) += (nu_-sigma_)*Gradu_(p,q)*phi_(p,m);
-                    S_(q,m) += (kappa_-sigma_)*Gradu_(p,m)*phi_(p,q);
-
-                    for (int r=0; r<dim; r++)
-                    {
-                        S_(q,m) += tau_*(Gradu_(r,p)*Gradu_(r,p)/2.)*(q==m);
-                        S_(q,m) += (eta_-tau_)*phi_(r,p)*Gradu_(r,p)*(q==m);
-                    }
-                }
+                chi_(i,j) += static_cast<double>(i==j);
             }
         }
 
+        ComputeGreenLagrangeStrain();
+
+        if constexpr (form == Formulation::Eringen) 
+        {
+            ComputeRelativeStrain<Formulation::Eringen>();
+            ComputePK2StressDifference<Formulation::Eringen>();
+        }
+        else if constexpr (form == Formulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<Formulation::Physical>();
+            ComputePK2StressDifference<Formulation::Physical>();
+        }
+        
+        ComputeDoubleStrain();
+        ComputeDoubleStress();
+    
         // Tensor multiplications to transform M
-        tmp7_ = 0.;
         for (int k=0; k<dim; k++)
         {
             for (int i=0; i<dim; i++)
             {
                 for (int p=0; p<dim; p++)
                 {
+                    tmp7_(k,i,p) = 0.;
                     for (int n=0; n<dim; n++)
                     {
                         tmp7_(k,i,p) += F_(i,n)*M_(k,n,p);
@@ -832,13 +904,14 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
                 }
             }
         }
-        tmp8_ = 0.;
+
         for (int k=0; k<dim; k++)
         {
             for (int i=0; i<dim; i++)
             {
                 for (int j=0; j<dim; j++)
                 {
+                    tmp8_(k,i,j) = 0.;
                     for (int p=0; p<dim; p++)
                     {
                         tmp8_(k,i,j) += tmp7_(k,i,p)*chi_(j,p);
@@ -861,19 +934,20 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
                     I = (dim*i+j)*dof_phi+B;
                     for (int k=0; k<dim; k++)
                     {
-                        elresvec[I] += dNdx_phi_(B,k)*tmp8_(k,i,j);
+                        elresvec[I] += dNdx_phi_(B,k)*tmp8_(k,i,j)*int_point.weight*Tr.Weight();
                     }
-                    elresvec[I] += N_phi_(B)*tmp2_(j,i);
+                    elresvec[I] += N_phi_(B)*tmp2_(j,i)*int_point.weight*Tr.Weight();
                 }
             }
         }
     }
 }
 
+template<Formulation form>
 void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                mfem::ElementTransformation& Tr,
-                                                const mfem::Array<const mfem::Vector*>& elfun,
-                                                mfem::DenseMatrix& elgradmat)
+                                mfem::ElementTransformation& Tr,
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
     int dof_u = el[0]->GetDof();
@@ -886,6 +960,10 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     Gradu_.SetSize(dim);
     phi_.SetSize(dim);
     F_.SetSize(dim);
+    chi_.SetSize(dim);
+    F_minus_chi_.SetSize(dim);
+    E_.SetSize(dim);
+    Eps_.SetSize(dim);
     S_.SetSize(dim);
     dSdu_.SetSize(dim*dim, dof_u*dim);
     tmp1_.SetSize(dim*dim, dof_u*dim);
@@ -903,89 +981,100 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
         mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        lambda_ = material_->GetMatProp("lambda")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        mu_ = material_->GetMatProp("mu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        lambda_ = material_->GetMatProp("lambda")->Eval(Tr,int_point);
+        mu_ = material_->GetMatProp("mu")->Eval(Tr,int_point);
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
 
-        // Compute phi, displacement gradient, and deformation gradient
-        Gradu_ = 0.;
-        phi_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                Gradu_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
                     Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
                 }
                 F_(i,j) = Gradu_(i,j) + static_cast<double>(i==j);
+                
+                phi_(i,j) = 0.;
                 for (int D=0; D<dof_phi; D++)
                 {
                     phi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
                 }
+                chi_(i,j) = phi_(i,j) + static_cast<double>(i==j);
             }
         }
 
-        // Compute stress measure S and its derivatives dSdu
-        S_ = 0.;
-        dSdu_ = 0.;
+        ComputeGreenLagrangeStrain();
+        if constexpr (form == Formulation::Eringen) 
+        {
+            ComputeRelativeStrain<Formulation::Eringen>();
+        }
+        else if constexpr (form == Formulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<Formulation::Physical>();
+        }
+
+        ComputeUnsymmetricPK2Stress();
+
+        // Compute the derivatives of the unsymmetric PK2 stress
         for (int k=0; k<dim; k++)
         {
             for (int m=0; m<dim; m++)
             {
-                S_(k,m) += (mu_+sigma_)*(Gradu_(k,m)+Gradu_(m,k));
-                S_(k,m) += kappa_*(phi_(k,m)+Gradu_(m,k));
-                S_(k,m) += nu_*(phi_(m,k)+Gradu_(k,m));
-
-                for (int p=0; p<dim; p++)
-                {
-                    S_(k,m) += (lambda_+tau_)*Gradu_(p,p)*(k==m);
-                    S_(k,m) += (mu_+sigma_)*Gradu_(p,k)*Gradu_(p,m);
-                    S_(k,m) += kappa_*Gradu_(p,k)*phi_(p,m);
-                    S_(k,m) += nu_*Gradu_(p,m)*phi_(p,k);
-                    S_(k,m) += eta_*(phi_(p,p)+Gradu_(p,p))*(k==m);
-
-                    for (int r=0; r<dim; r++)
-                    {
-                        S_(k,m) += (lambda_+tau_)*(Gradu_(r,p)*Gradu_(r,p)/2.)*(k==m);
-                        S_(k,m) += eta_*phi_(r,p)*Gradu_(r,p)*(k==m);
-                    }
-                }
-
                 I = k*dim+m;
                 for (int v=0; v<dim; v++)
                 {
                     for (int H=0; H<dof_u; H++)
                     {
                         J = v*dof_u+H;
-                        dSdu_(I,J) += (lambda_+tau_)*dNdx_u_(H,v)*(k==m);
-                        dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,m)*(k==v) + dNdx_u_(H,k)*(m==v));
-                        dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,k)*Gradu_(v,m) + dNdx_u_(H,m)*Gradu_(v,k));
-                        dSdu_(I,J) += eta_*dNdx_u_(H,v)*(k==m);
-                        dSdu_(I,J) += kappa_*(dNdx_u_(H,k)*(m==v) + dNdx_u_(H,k)*phi_(v,m));
-                        dSdu_(I,J) += nu_*(dNdx_u_(H,m)*(k==v) + dNdx_u_(H,m)*phi_(v,k));
+                        dSdu_(I,J) = 0.;
 
-                        for (int p=0; p<dim; p++)
+                        if constexpr (form == Formulation::Eringen) 
                         {
-                            dSdu_(I,J) += (lambda_+tau_)*dNdx_u_(H,p)*Gradu_(v,p)*(k==m);
-                            dSdu_(I,J) += eta_*dNdx_u_(H,p)*phi_(v,p)*(k==m);
+                            dSdu_(I,J) += (lambda_+tau_)*dNdx_u_(H,v)*(k==m);
+                            dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,m)*(k==v) + dNdx_u_(H,k)*(m==v));
+                            dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,k)*Gradu_(v,m) + dNdx_u_(H,m)*Gradu_(v,k));
+                            dSdu_(I,J) += eta_*dNdx_u_(H,v)*(k==m);
+                            dSdu_(I,J) += kappa_*(dNdx_u_(H,k)*(m==v) + dNdx_u_(H,k)*phi_(v,m));
+                            dSdu_(I,J) += nu_*(dNdx_u_(H,m)*(k==v) + dNdx_u_(H,m)*phi_(v,k));
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                dSdu_(I,J) += (lambda_+tau_)*dNdx_u_(H,p)*Gradu_(v,p)*(k==m);
+                                dSdu_(I,J) += eta_*dNdx_u_(H,p)*phi_(v,p)*(k==m);
+                            }
+                        }
+                        else if constexpr (form == Formulation::Physical)
+                        {
+                            dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,k)*F_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += kappa_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += nu_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                dSdu_(I,J) += (lambda_+tau_)*F_(v,p)*dNdx_u_(H,p)*(k==m);
+                                dSdu_(I,J) += eta_*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(k==m);
+                            }
                         }
                     }
                 }
             }
         }
         
-        tmp1_ = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
                 for (int vH=0; vH<(dim*dof_u); vH++)
                 {
+                    tmp1_((j*dim+i),vH) = 0.;
                     for (int m=0; m<dim; m++)
                     {
                         tmp1_((j*dim+i),vH) += dSdu_((j*dim+m),vH)*F_(i,m);
@@ -1007,10 +1096,10 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         for (int j=0; j<dim; j++)
                         {
                             // Note that both tmp1 and S are transposed
-                            elgradmat(I,J) += dNdx_u_(B,j)*tmp1_((j*dim+i),(v*dof_u+H));
+                            elgradmat(I,J) += dNdx_u_(B,j)*tmp1_((j*dim+i),(v*dof_u+H))*int_point.weight*Tr.Weight();
                             for (int m=0; m<dim; m++)
                             {
-                                elgradmat(I,J) += dNdx_u_(B,j)*S_(j,m)*dNdx_u_(H,m)*(i==v);
+                                elgradmat(I,J) += dNdx_u_(B,j)*S_(j,m)*dNdx_u_(H,m)*(i==v)*int_point.weight*Tr.Weight();
                             }
                         }
                     }
@@ -1020,10 +1109,11 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     }
 }
 
+template<Formulation form>
 void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat)
+                                mfem::ElementTransformation& Tr,
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
     int dof_u = el[0]->GetDof();
@@ -1038,7 +1128,7 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
     tmp1_.SetSize(dim*dim, dof_phi*dim*dim);
     dSdphi_.SetSize(dim*dim, dof_phi*dim*dim);
     elgradmat.SetSize(dof_u*dim, dof_phi*dim*dim);
-    
+
     int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
@@ -1051,16 +1141,16 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
         mfem::Mult(dNdeta_u_, Tr.InverseJacobian(), dNdx_u_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
 
-        // Compute phi, displacement gradient, and deformation gradient
-        Gradu_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                Gradu_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
                     Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
@@ -1069,7 +1159,6 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
             }
         }
 
-        dSdphi_ = 0.;
         for (int k=0; k<dim; k++)
         {
             for (int m=0; m<dim; m++)
@@ -1082,9 +1171,20 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                         for (int H=0; H<dof_phi; H++)
                         {
                             J = (v*dim+w)*dof_phi+H;
-                            dSdphi_(I,J) += eta_*N_phi_[H]*((v==w) + Gradu_(v,w))*(k==m);
-                            dSdphi_(I,J) += kappa_*N_phi_[H]*((k==v) + Gradu_(v,k))*(m==w);
-                            dSdphi_(I,J) += nu_*N_phi_[H]*((m==v) + Gradu_(v,m))*(k==w);
+                            dSdphi_(I,J) = 0.;
+
+                            if constexpr (form == Formulation::Eringen)
+                            {
+                                dSdphi_(I,J) += eta_*N_phi_[H]*((v==w) + Gradu_(v,w))*(k==m);
+                                dSdphi_(I,J) += kappa_*N_phi_[H]*((k==v) + Gradu_(v,k))*(m==w);
+                                dSdphi_(I,J) += nu_*N_phi_[H]*((m==v) + Gradu_(v,m))*(k==w);
+                            }
+                            else if constexpr (form == Formulation::Physical)
+                            {
+                                dSdphi_(I,J) -= kappa_*F_(v,k)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) -= nu_*F_(v,m)*N_phi_[H]*(k==w);
+                                dSdphi_(I,J) -= eta_*F_(v,w)*N_phi_[H]*(k==m);
+                            }
                         }
                     }
                 }
@@ -1092,13 +1192,13 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
         }
         
         // Push forward to the deformed configuration
-        tmp1_ = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
                 for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                 {
+                    tmp1_((j*dim+i),vwH) = 0.;
                     for (int m=0; m<dim; m++)
                     {
                         tmp1_((j*dim+i),vwH) += dSdphi_((j*dim+m),vwH)*F_(i,m);
@@ -1116,7 +1216,8 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                 {
                     for (int j=0; j<dim; j++)
                     {
-                        elgradmat(I,vwH) += dNdx_u_(B,j)*tmp1_((j*dim+i),vwH); // Transposed
+                        // Note that tmp1_ is transposed
+                        elgradmat(I,vwH) += dNdx_u_(B,j)*tmp1_((j*dim+i),vwH)*int_point.weight*Tr.Weight();
                     }
                 }
             }
@@ -1124,10 +1225,11 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
     }
 }
 
+template<Formulation form>
 void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                mfem::ElementTransformation& Tr,
-                                                const mfem::Array<const mfem::Vector*>& elfun,
-                                                mfem::DenseMatrix& elgradmat)
+                                mfem::ElementTransformation& Tr,
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
     int dof_u = el[0]->GetDof();
@@ -1144,6 +1246,10 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     Gradu_.SetSize(dim);
     F_.SetSize(dim);
     chi_.SetSize(dim);
+    F_minus_chi_.SetSize(dim);
+    E_.SetSize(dim);
+    Eps_.SetSize(dim);
+    Gamma_.SetSize(dim, dim, dim);
     S_.SetSize(dim);
     M_.SetSize(dim, dim, dim);
     dMdu_.SetSize(dim*dim*dim, dof_u*dim);
@@ -1172,36 +1278,37 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
         mfem::Mult(dNdeta_phi_, Tr.InverseJacobian(), dNdx_phi_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
+        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point);
+        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point);
+        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point);
+        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point);
+        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point);
+        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point);
+        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point);
+        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point);
+        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point);
+        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point);
+        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point);
 
-        // Compute the gradients and deformation tensors
-        Gradu_ = 0.;
-        phi_ = 0.;
-        Gradphi_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                Gradu_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
                     Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
                 }
                 F_(i,j) = Gradu_(i,j) + static_cast<double>(i==j);
+
+                phi_(i,j) = 0.;
+                for (int k=0; k<dim; k++) {Gradphi_(i,j,k) = 0.;}
                 for (int D=0; D<dof_phi; D++)
                 {
                     phi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
@@ -1214,77 +1321,67 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
             }
         }
 
-        // Compute M
-        M_ = 0.;
-        for (int m=0; m<dim; m++)
+        ComputeGreenLagrangeStrain();
+
+        if constexpr (form == Formulation::Eringen) 
         {
-            for (int n=0; n<dim; n++)
-            {
-                for (int p=0; p<dim; p++)
-                {
-                    for (int q=0; q<dim; q++)
-                    {
-                        M_(m,n,p) += tau1_*(Gradphi_(m,q,q)*(n==p)+Gradphi_(q,q,n)*(m==p));
-                        M_(m,n,p) += tau2_*(Gradphi_(q,m,q)*(n==p)+Gradphi_(q,q,p)*(m==n));
-                        M_(m,n,p) += tau3_*Gradphi_(q,q,m)*(n==p);
-                        M_(m,n,p) += tau4_*Gradphi_(n,q,q)*(m==p);
-                        M_(m,n,p) += tau5_*(Gradphi_(q,n,q)*(m==p)+Gradphi_(p,q,q)*(m==n));
-                        M_(m,n,p) += tau6_*Gradphi_(q,p,q)*(m==n);
-                        
-                        // q = r in formulation
-                        M_(m,n,p) += tau7_*Gradu_(q,n)*Gradphi_(q,p,m);
-                        M_(m,n,p) += tau8_*(Gradu_(q,p)*Gradphi_(q,m,n)+Gradu_(q,m)*Gradphi_(q,n,p));
-                        M_(m,n,p) += tau9_*Gradu_(q,n)*Gradphi_(q,m,p);
-                        M_(m,n,p) += tau10_*Gradu_(q,p)*Gradphi_(q,n,m);
-                        M_(m,n,p) += tau11_*Gradu_(q,m)*Gradphi_(q,p,n);
-                        
-                        for (int r=0; r<dim; r++)
-                        {
-                            M_(m,n,p) += tau1_*(Gradu_(r,m)*Gradphi_(r,q,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,n)*(m==p));
-                            M_(m,n,p) += tau2_*(Gradu_(r,q)*Gradphi_(r,m,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,p)*(m==n));
-                            M_(m,n,p) += tau3_*Gradu_(r,q)*Gradphi_(r,q,m)*(n==p);
-                            M_(m,n,p) += tau4_*Gradu_(r,n)*Gradphi_(r,q,q)*(m==p);
-                            M_(m,n,p) += tau5_*(Gradu_(r,q)*Gradphi_(r,n,q)*(m==p)+Gradu_(r,p)*Gradphi_(r,q,q)*(m==n));
-                            M_(m,n,p) += tau6_*Gradu_(r,q)*Gradphi_(r,p,q)*(m==n);
-                        }
-                    }
-                    M_(m,n,p) += tau7_*Gradphi_(n,p,m);
-                    M_(m,n,p) += tau8_*(Gradphi_(p,m,n)+Gradphi_(m,n,p));
-                    M_(m,n,p) += tau9_*Gradphi_(n,m,p);
-                    M_(m,n,p) += tau10_*Gradphi_(p,n,m);
-                    M_(m,n,p) += tau11_*Gradphi_(m,p,n);
-                }
-            }   
+            ComputeRelativeStrain<Formulation::Eringen>();
+            ComputePK2StressDifference<Formulation::Eringen>();
+        }
+        else if constexpr (form == Formulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<Formulation::Physical>();
+            ComputePK2StressDifference<Formulation::Physical>();
         }
 
-        // Compute SIGMA - S
-        S_ = 0.;
+        ComputeDoubleStrain();
+        ComputeDoubleStress();
+
         for (int q=0; q<dim; q++)
         {
             for (int m=0; m<dim; m++)
             {
-                S_(q,m) += sigma_*(Gradu_(q,m)+Gradu_(m,q));
-                S_(q,m) += (nu_-sigma_)*(phi_(q,m)+Gradu_(m,q));
-                S_(q,m) += (kappa_-sigma_)*(phi_(m,q)+Gradu_(q,m));
-
-                for (int p=0; p<dim; p++)
+                I = q*dim+m;
+                for (int v=0; v<dim; v++)
                 {
-                    S_(q,m) += tau_*Gradu_(p,p)*(q==m);
-                    S_(q,m) += sigma_*Gradu_(p,q)*Gradu_(p,m);
-                    S_(q,m) += (eta_-tau_)*(phi_(p,p)+Gradu_(p,p))*(q==m);
-                    S_(q,m) += (nu_-sigma_)*Gradu_(p,q)*phi_(p,m);
-                    S_(q,m) += (kappa_-sigma_)*Gradu_(p,m)*phi_(p,q);
-
-                    for (int r=0; r<dim; r++)
+                    for (int H=0; H<dof_u; H++)
                     {
-                        S_(q,m) += tau_*(Gradu_(r,p)*Gradu_(r,p)/2.)*(q==m);
-                        S_(q,m) += (eta_-tau_)*phi_(r,p)*Gradu_(r,p)*(q==m);
+                        J = v*dof_u+H;
+                        dSdu_(I,J) = 0.;
+
+                        if constexpr (form == Formulation::Eringen)
+                        {
+                            dSdu_(I,J) += tau_*dNdx_u_(H,v)*(q==m);
+                            dSdu_(I,J) += sigma_*(dNdx_u_(H,m)*(q==v) + dNdx_u_(H,q)*(m==v));
+                            dSdu_(I,J) += sigma_*(dNdx_u_(H,q)*Gradu_(v,m) + Gradu_(v,q)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (eta_-tau_)*dNdx_u_(H,v)*(q==m);
+                            dSdu_(I,J) += (nu_-sigma_)*(dNdx_u_(H,q)*(m==v) + dNdx_u_(H,q)*phi_(v,m));
+                            dSdu_(I,J) += (kappa_-sigma_)*(dNdx_u_(H,m)*(q==v) + dNdx_u_(H,m)*phi_(v,q));
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                dSdu_(I,J) += tau_*dNdx_u_(H,p)*Gradu_(v,p)*(q==m);
+                                dSdu_(I,J) += (eta_-tau_)*dNdx_u_(H,p)*phi_(v,p)*(q==m);
+                            }
+                        }
+                        else if constexpr (form == Formulation::Physical)
+                        {
+                            dSdu_(I,J) -= sigma_*(dNdx_u_(H,q)*F_(v,m) + F_(v,q)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (sigma_-kappa_)*(dNdx_u_(H,q)*F_minus_chi_(v,m) + F_(v,q)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (sigma_-nu_)*(dNdx_u_(H,m)*F_minus_chi_(v,q) + F_(v,m)*dNdx_u_(H,q));
+
+                            for (int p=0; p<dim; p++)
+                            {
+                                dSdu_(I,J) -= tau_*F_(v,p)*dNdx_u_(H,p)*(q==m);
+                                dSdu_(I,J) += (tau_-eta_)*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(q==m);
+                            }
+                        }
                     }
                 }
             }
         }
 
-        dMdu_ = 0.;
         for (int m=0; m<dim; m++)
         {
             for (int n=0; n<dim; n++)
@@ -1297,6 +1394,8 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         for (int H=0; H<dof_u; H++)
                         {
                             J = v*dof_u+H;
+                            dMdu_(I,J) = 0.;
+
                             for (int q=0; q<dim; q++)
                             {
                                 dMdu_(I,J) += tau1_*dNdx_u_(H,m)*Gradphi_(v,q,q)*(n==p);
@@ -1309,6 +1408,7 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                 dMdu_(I,J) += tau5_*dNdx_u_(H,p)*Gradphi_(v,q,q)*(m==n);
                                 dMdu_(I,J) += tau6_*dNdx_u_(H,q)*Gradphi_(v,p,q)*(m==n);
                             }
+                            
                             dMdu_(I,J) += tau7_*dNdx_u_(H,n)*Gradphi_(v,p,m);
                             dMdu_(I,J) += tau8_*dNdx_u_(H,p)*Gradphi_(v,m,n);
                             dMdu_(I,J) += tau8_*dNdx_u_(H,m)*Gradphi_(v,n,p);
@@ -1321,41 +1421,13 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
             }
         }
 
-        dSdu_ = 0.;
-        for (int q=0; q<dim; q++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                I = q*dim+m;
-                for (int v=0; v<dim; v++)
-                {
-                    for (int H=0; H<dof_u; H++)
-                    {
-                        J = v*dof_u+H;
-                        dSdu_(I,J) += tau_*dNdx_u_(H,v)*(q==m);
-                        dSdu_(I,J) += sigma_*(dNdx_u_(H,m)*(q==v) + dNdx_u_(H,q)*(m==v));
-                        dSdu_(I,J) += sigma_*(dNdx_u_(H,q)*Gradu_(v,m) + Gradu_(v,q)*dNdx_u_(H,m));
-                        dSdu_(I,J) += (eta_-tau_)*dNdx_u_(H,v)*(q==m);
-                        dSdu_(I,J) += (nu_-sigma_)*(dNdx_u_(H,q)*(m==v) + dNdx_u_(H,q)*phi_(v,m));
-                        dSdu_(I,J) += (kappa_-sigma_)*(dNdx_u_(H,m)*(q==v) + dNdx_u_(H,m)*phi_(v,q));
-
-                        for (int p=0; p<dim; p++)
-                        {
-                            dSdu_(I,J) += tau_*dNdx_u_(H,p)*Gradu_(v,p)*(q==m);
-                            dSdu_(I,J) += (eta_-tau_)*dNdx_u_(H,p)*phi_(v,p)*(q==m);
-                        }
-                    }
-                }
-            }
-        }
-
-        tmp7_ = 0.;
         for (int j=0; j<dim; j++)
         {
             for(int m=0; m<dim; m++)
             {
                 for (int n=0; n<dim; n++)
                 {
+                    tmp7_(m,n,j) = 0.;
                     for (int p=0; p<dim; p++)
                     {
                         tmp7_(m,n,j) += M_(m,n,p)*chi_(j,p);
@@ -1364,13 +1436,13 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
             }
         }
 
-        tmp8_ = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int m=0; m<dim; m++)
             {
                 for (int j=0; j<dim; j++)
                 {
+                    tmp8_(m,i,j) = 0.;
                     for (int n=0; n<dim; n++)
                     {
                         tmp8_(m,i,j) += F_(i,n)*tmp7_(m,n,j);
@@ -1379,24 +1451,25 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
             }
         }
 
-        tmp1_ = 0.;
         for (int k=0; k<dim; k++)
         {
             for (int i=0; i<dim; i++)
             {
                 for (int p=0; p<dim; p++)
                 {
+                    I = dim*dim*k+dim*i+p;
                     for (int vH=0; vH<(dim*dof_u); vH++)
                     {
+                        tmp1_(I,vH) = 0.;
                         for (int n=0; n<dim; n++)
                         {
-                            tmp1_((dim*dim*k+dim*i+p),vH) += F_(i,n)*dMdu_((dim*dim*k+dim*n+p),vH);
+                            tmp1_(I,vH) += F_(i,n)*dMdu_((dim*dim*k+dim*n+p),vH);
                         }
                     }
                 }
             }
         }
-        tmp2_ = 0.;
+
         for (int k=0; k<dim; k++)
         {
             for (int i=0; i<dim; i++)
@@ -1405,9 +1478,11 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                 {
                     for (int vH=0; vH<(dim*dof_u); vH++)
                     {
+                        I = dim*dim*k+dim*i+j;
+                        tmp2_(I,vH) = 0.;
                         for (int p=0; p<dim; p++)
                         {
-                            tmp2_((dim*dim*k+dim*i+j),vH) += tmp1_((dim*dim*k+dim*i+p),vH)*chi_(j,p);
+                            tmp2_(I,vH) += tmp1_((dim*dim*k+dim*i+p),vH)*chi_(j,p);
                         }
                     }
                 }
@@ -1416,30 +1491,33 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
 
         mfem::MultABt(S_, F_, tmp3_);
 
-        tmp4_ = 0.;
         for (int j=0; j<dim; j++)
         {
             for (int m=0; m<dim; m++)
             {
                 for (int vH=0; vH<(dim*dof_u); vH++)
                 {
+                    I = j*dim+m;
+                    tmp4_(I,vH) = 0.;
                     for (int q=0; q<dim; q++)
                     {
-                        tmp4_((j*dim+m),vH) += F_(j,q)*dSdu_((q*dim+m),vH);
+                        tmp4_(I,vH) += F_(j,q)*dSdu_((q*dim+m),vH);
                     }
                 }
             }
         }
-        tmp5_ = 0.;
+
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
                 for (int vH=0; vH<(dim*dof_u); vH++)
                 {
+                    I = j*dim+i;
+                    tmp5_(I,vH) = 0.;
                     for (int m=0; m<dim; m++)
                     {
-                        tmp5_((j*dim+i),vH) += tmp4_((j*dim+m),vH)*F_(i,m);
+                        tmp5_(I,vH) += tmp4_((j*dim+m),vH)*F_(i,m);
                     }
                 }
             }
@@ -1463,13 +1541,13 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                             {
                                 for (int m=0; m<dim; m++)
                                 {
-                                    elgradmat(I,J) += dNdx_phi_(B,k)*(k==v)*dNdx_u_(H,m)*tmp8_(m,i,j);
+                                    elgradmat(I,J) += dNdx_phi_(B,k)*(k==v)*dNdx_u_(H,m)*tmp8_(m,i,j)*int_point.weight*Tr.Weight();
                                 }
-                                elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),(v*dof_u+H));
-                                elgradmat(I,J) += N_phi_(B)*dNdx_u_(H,k)*(j==v)*tmp3_(k,i);
-                                elgradmat(I,J) += N_phi_(B)*tmp6_(j,k)*dNdx_u_(H,k)*(i==v);
+                                elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),(v*dof_u+H))*int_point.weight*Tr.Weight();
+                                elgradmat(I,J) += N_phi_(B)*dNdx_u_(H,k)*(j==v)*tmp3_(k,i)*int_point.weight*Tr.Weight();
+                                elgradmat(I,J) += N_phi_(B)*tmp6_(j,k)*dNdx_u_(H,k)*(i==v)*int_point.weight*Tr.Weight();
                             }
-                            elgradmat(I,J) += N_phi_(B)*tmp5_((j*dim+i),(v*dof_u+H));
+                            elgradmat(I,J) += N_phi_(B)*tmp5_((j*dim+i),(v*dof_u+H))*int_point.weight*Tr.Weight();
                         }
                     }
                 }
@@ -1478,10 +1556,11 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     }
 }
 
+template<Formulation form>
 void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
-                                                    mfem::ElementTransformation& Tr,
-                                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                                    mfem::DenseMatrix& elgradmat)
+                                        mfem::ElementTransformation& Tr,
+                                        const mfem::Array<const mfem::Vector*>& elfun,
+                                        mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
     int dof_u = el[0]->GetDof();
@@ -1498,6 +1577,7 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
     Gradu_.SetSize(dim);
     F_.SetSize(dim);
     chi_.SetSize(dim);
+    Gamma_.SetSize(dim, dim, dim);
     S_.SetSize(dim);
     M_.SetSize(dim, dim, dim);
     dMdphi_.SetSize(dim*dim*dim, dof_phi*dim*dim);
@@ -1523,36 +1603,37 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
         mfem::Mult(dNdeta_phi_, Tr.InverseJacobian(), dNdx_phi_);
         el[1]->CalcShape(int_point, N_phi_);
 
-        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
-        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point) * int_point.weight * Tr.Weight();
+        eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
+        nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
+        kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
+        tau1_ = material_->GetMatProp("tau1")->Eval(Tr,int_point);
+        tau2_ = material_->GetMatProp("tau2")->Eval(Tr,int_point);
+        tau3_ = material_->GetMatProp("tau3")->Eval(Tr,int_point);
+        tau4_ = material_->GetMatProp("tau4")->Eval(Tr,int_point);
+        tau5_ = material_->GetMatProp("tau5")->Eval(Tr,int_point);
+        tau6_ = material_->GetMatProp("tau6")->Eval(Tr,int_point);
+        tau7_ = material_->GetMatProp("tau7")->Eval(Tr,int_point);
+        tau8_ = material_->GetMatProp("tau8")->Eval(Tr,int_point);
+        tau9_ = material_->GetMatProp("tau9")->Eval(Tr,int_point);
+        tau10_ = material_->GetMatProp("tau10")->Eval(Tr,int_point);
+        tau11_ = material_->GetMatProp("tau11")->Eval(Tr,int_point);
 
-        // Compute the gradients and deformation tensors
-        Gradu_ = 0.;
-        phi_ = 0.;
-        Gradphi_ = 0.;
+        // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
+                Gradu_(i,j) = 0.;
                 for (int C=0; C<dof_u; C++)
                 {
                     Gradu_(i,j) += dNdx_u_(C,j)*(*elfun[0])[i*dof_u+C];
                 }
                 F_(i,j) = Gradu_(i,j) + static_cast<double>(i==j);
+
+                phi_(i,j) = 0.;
+                for (int k=0; k<dim; k++) {Gradphi_(i,j,k) = 0.;}
                 for (int D=0; D<dof_phi; D++)
                 {
                     phi_(i,j) += N_phi_(D)*(*elfun[1])[(dim*i+j)*dof_phi+D];
@@ -1565,50 +1646,42 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
             }
         }
 
-        // Compute M
-        M_ = 0.;
-        for (int m=0; m<dim; m++)
+        // Compute double stress and strain
+        ComputeDoubleStrain();
+        ComputeDoubleStress();
+
+        for (int q=0; q<dim; q++)
         {
-            for (int n=0; n<dim; n++)
+            for (int m=0; m<dim; m++)
             {
-                for (int p=0; p<dim; p++)
+                I = q*dim+m;
+                for (int v=0; v<dim; v++)
                 {
-                    for (int q=0; q<dim; q++)
+                    for (int w=0; w<dim; w++)
                     {
-                        M_(m,n,p) += tau1_*(Gradphi_(m,q,q)*(n==p)+Gradphi_(q,q,n)*(m==p));
-                        M_(m,n,p) += tau2_*(Gradphi_(q,m,q)*(n==p)+Gradphi_(q,q,p)*(m==n));
-                        M_(m,n,p) += tau3_*Gradphi_(q,q,m)*(n==p);
-                        M_(m,n,p) += tau4_*Gradphi_(n,q,q)*(m==p);
-                        M_(m,n,p) += tau5_*(Gradphi_(q,n,q)*(m==p)+Gradphi_(p,q,q)*(m==n));
-                        M_(m,n,p) += tau6_*Gradphi_(q,p,q)*(m==n);
-                        
-                        // q = r in formulation
-                        M_(m,n,p) += tau7_*Gradu_(q,n)*Gradphi_(q,p,m);
-                        M_(m,n,p) += tau8_*(Gradu_(q,p)*Gradphi_(q,m,n)+Gradu_(q,m)*Gradphi_(q,n,p));
-                        M_(m,n,p) += tau9_*Gradu_(q,n)*Gradphi_(q,m,p);
-                        M_(m,n,p) += tau10_*Gradu_(q,p)*Gradphi_(q,n,m);
-                        M_(m,n,p) += tau11_*Gradu_(q,m)*Gradphi_(q,p,n);
-                        
-                        for (int r=0; r<dim; r++)
+                        for (int H=0; H<dof_phi; H++)
                         {
-                            M_(m,n,p) += tau1_*(Gradu_(r,m)*Gradphi_(r,q,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,n)*(m==p));
-                            M_(m,n,p) += tau2_*(Gradu_(r,q)*Gradphi_(r,m,q)*(n==p)+Gradu_(r,q)*Gradphi_(r,q,p)*(m==n));
-                            M_(m,n,p) += tau3_*Gradu_(r,q)*Gradphi_(r,q,m)*(n==p);
-                            M_(m,n,p) += tau4_*Gradu_(r,n)*Gradphi_(r,q,q)*(m==p);
-                            M_(m,n,p) += tau5_*(Gradu_(r,q)*Gradphi_(r,n,q)*(m==p)+Gradu_(r,p)*Gradphi_(r,q,q)*(m==n));
-                            M_(m,n,p) += tau6_*Gradu_(r,q)*Gradphi_(r,p,q)*(m==n);
+                            J = (v*dim+w)*dof_phi+H;
+                            dSdphi_(I,J) = 0.;
+
+                            if constexpr (form == Formulation::Eringen)
+                            {
+                                dSdphi_(I,J) += (eta_-tau_)*N_phi_[H]*((v==w) + Gradu_(v,w))*(q==m);
+                                dSdphi_(I,J) += (nu_-sigma_)*N_phi_[H]*((q==v) + Gradu_(v,q))*(m==w);
+                                dSdphi_(I,J) += (kappa_-sigma_)*N_phi_[H]*((m==v) + Gradu_(v,m))*(q==w);
+                            }
+                            else if constexpr (form == Formulation::Physical)
+                            {
+                                dSdphi_(I,J) -= (sigma_-kappa_)*F_(v,q)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) -= (sigma_-nu_)*F_(v,m)*N_phi_[H]*(q==w);
+                                dSdphi_(I,J) -= (tau_-eta_)*F_(v,w)*N_phi_[H]*(q==m);
+                            }
                         }
                     }
-                    M_(m,n,p) += tau7_*Gradphi_(n,p,m);
-                    M_(m,n,p) += tau8_*(Gradphi_(p,m,n)+Gradphi_(m,n,p));
-                    M_(m,n,p) += tau9_*Gradphi_(n,m,p);
-                    M_(m,n,p) += tau10_*Gradphi_(p,n,m);
-                    M_(m,n,p) += tau11_*Gradphi_(m,p,n);
                 }
-            }   
+            }
         }
 
-        dMdphi_ = 0.;
         for (int m=0; m<dim; m++)
         {
             for (int n=0; n<dim; n++)
@@ -1623,7 +1696,7 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                             for (int H=0; H<dof_phi; H++)
                             {
                                 J = (v*dim+w)*dof_phi+H;
-                                dMdphi_(I,J) += tau1_*dNdx_phi_(H,w)*(m==v)*(n==p);
+                                dMdphi_(I,J) = tau1_*dNdx_phi_(H,w)*(m==v)*(n==p);
                                 dMdphi_(I,J) += tau1_*Gradu_(v,m)*dNdx_phi_(H,w)*(n==p);
                                 dMdphi_(I,J) += tau1_*dNdx_phi_(H,n)*(v==w)*(m==p);
                                 dMdphi_(I,J) += tau1_*Gradu_(v,w)*dNdx_phi_(H,n)*(m==p);
@@ -1664,29 +1737,6 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
             }
         }
 
-        dSdphi_ = 0.;
-        for (int q=0; q<dim; q++)
-        {
-            for (int m=0; m<dim; m++)
-            {
-                I = q*dim+m;
-                for (int v=0; v<dim; v++)
-                {
-                    for (int w=0; w<dim; w++)
-                    {
-                        for (int H=0; H<dof_phi; H++)
-                        {
-                            J = (v*dim+w)*dof_phi+H;
-                            dSdphi_(I,J) += (eta_-tau_)*N_phi_[H]*((v==w) + Gradu_(v,w))*(q==m);
-                            dSdphi_(I,J) += (nu_-sigma_)*N_phi_[H]*((q==v) + Gradu_(v,q))*(m==w);
-                            dSdphi_(I,J) += (kappa_-sigma_)*N_phi_[H]*((m==v) + Gradu_(v,m))*(q==w);
-                        }
-                    }
-                }
-            }
-        }
-
-        tmp1_ = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int k=0; k<dim; k++)
@@ -1695,15 +1745,17 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                 {
                     for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                     {
+                        I = dim*dim*k+dim*i+p;
+                        tmp1_(I,vwH) = 0.;
                         for (int n=0; n<dim; n++)
                         {
-                            tmp1_((dim*dim*k+dim*i+p),vwH) += F_(i,n)*dMdphi_((dim*dim*k+dim*n+p),vwH);
+                            tmp1_(I,vwH) += F_(i,n)*dMdphi_((dim*dim*k+dim*n+p),vwH);
                         }
                     }
                 }
             }
         }
-        tmp2_ = 0.;
+
         for (int j=0; j<dim; j++)
         {
             for (int k=0; k<dim; k++)
@@ -1712,22 +1764,24 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                 { 
                     for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                     {
+                        I = dim*dim*k+dim*i+j;
+                        tmp2_(I,vwH) = 0.;
                         for (int p=0; p<dim; p++)
                         {
-                            tmp2_((dim*dim*k+dim*i+j),vwH) += tmp1_((dim*dim*k+dim*i+p),vwH)*chi_(j,p);
+                            tmp2_(I,vwH) += tmp1_((dim*dim*k+dim*i+p),vwH)*chi_(j,p);
                         }
                     }
                 }
             }
         }
 
-        tmp7_ = 0.;
         for (int i=0; i<dim; i++)
         {
             for (int k=0; k<dim; k++)
             {
                 for (int p=0; p<dim; p++)
                 {
+                    tmp7_(k,i,p) = 0.;
                     for (int n=0; n<dim; n++)
                     {
                         tmp7_(k,i,p) += F_(i,n)*M_(k,n,p);
@@ -1736,30 +1790,33 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
             }
         }
 
-        tmp3_ = 0.;
         for (int j=0; j<dim; j++)
         {
             for (int m=0; m<dim; m++)
             {
                 for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                 {
+                    I = j*dim+m;
+                    tmp3_(I,vwH) = 0.;
                     for (int q=0; q<dim; q++)
                     {
-                       tmp3_((j*dim+m),vwH) += F_(j,q)*dSdphi_((dim*q+m),vwH);
+                       tmp3_(I,vwH) += F_(j,q)*dSdphi_((dim*q+m),vwH);
                     }
                 }
             }
         }
-        tmp4_ = 0.;
+
         for (int i=0; i<dim; i++)
         {
             for (int j=0; j<dim; j++)
             {
                 for (int vwH=0; vwH<(dim*dim*dof_phi); vwH++)
                 {
+                    I = j*dim+i;
+                    tmp4_(I,vwH) = 0.;
                     for (int m=0; m<dim; m++)
                     {  
-                        tmp4_((j*dim+i),vwH) += tmp3_((dim*j+m),vwH)*F_(i,m); 
+                        tmp4_(I,vwH) += tmp3_((dim*j+m),vwH)*F_(i,m); 
                     }
                 }   
             }
@@ -1781,10 +1838,10 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                                 J = (dim*v+w)*dof_phi+H;
                                 for (int k=0; k<dim; k++)
                                 {
-                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),((dim*v+w)*dof_phi+H));   
-                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp7_(k,i,w)*N_phi_[H]*(j==v);
+                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),((dim*v+w)*dof_phi+H))*int_point.weight*Tr.Weight();
+                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp7_(k,i,w)*N_phi_[H]*(j==v)*int_point.weight*Tr.Weight();
                                 }
-                                elgradmat(I,J) += N_phi_[B]*tmp4_((j*dim+i),((dim*v+w)*dof_phi+H));
+                                elgradmat(I,J) += N_phi_[B]*tmp4_((j*dim+i),((dim*v+w)*dof_phi+H))*int_point.weight*Tr.Weight();
                             }
                         }
                     }
@@ -1795,23 +1852,49 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
 }
 
 void MII::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el, 
-                                    mfem::ElementTransformation& Tr, 
-                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                    const mfem::Array<mfem::Vector*>& elvec)
+                                mfem::ElementTransformation& Tr, 
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                const mfem::Array<mfem::Vector*>& elvec)
 {
-    ComputeBLMResidual(el, Tr, elfun, *elvec[0]);
-    ComputeBAMResidual(el, Tr, elfun, *elvec[1]);
+    switch (formulation_)
+    {
+        case Formulation::Eringen:
+            ComputeBLMResidual<Formulation::Eringen>(el, Tr, elfun, *elvec[0]);
+            ComputeBAMResidual<Formulation::Eringen>(el, Tr, elfun, *elvec[1]);
+            break;
+        case Formulation::Physical:
+            ComputeBLMResidual<Formulation::Physical>(el, Tr, elfun, *elvec[0]);
+            ComputeBAMResidual<Formulation::Physical>(el, Tr, elfun, *elvec[1]);
+            break;
+        default:
+            MFEM_ABORT("Formulation for MicromorphicIsotropicIntegrator invalid.");
+            break;
+    }
 }
 
 void MII::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
-                                    mfem::ElementTransformation& Tr,
-                                    const mfem::Array<const mfem::Vector*>& elfun,
-                                    const mfem::Array2D<mfem::DenseMatrix*>& elmats)
+                                mfem::ElementTransformation& Tr,
+                                const mfem::Array<const mfem::Vector*>& elfun,
+                                const mfem::Array2D<mfem::DenseMatrix*>& elmats)
 {
-    ComputeBLMuGradient(el, Tr, elfun, *elmats(0,0));
-    ComputeBLMphiGradient(el, Tr, elfun, *elmats(0,1));
-    ComputeBAMuGradient(el, Tr, elfun, *elmats(1,0));
-    ComputeBAMphiGradient(el, Tr, elfun, *elmats(1,1));
+    switch (formulation_)
+    {
+        case Formulation::Eringen:
+            ComputeBLMuGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(0,0));
+            ComputeBLMphiGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(0,1));
+            ComputeBAMuGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(1,0));
+            ComputeBAMphiGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(1,1));
+            break;
+        case Formulation::Physical:
+            ComputeBLMuGradient<Formulation::Physical>(el, Tr, elfun, *elmats(0,0));
+            ComputeBLMphiGradient<Formulation::Physical>(el, Tr, elfun, *elmats(0,1));
+            ComputeBAMuGradient<Formulation::Physical>(el, Tr, elfun, *elmats(1,0));
+            ComputeBAMphiGradient<Formulation::Physical>(el, Tr, elfun, *elmats(1,1));
+            break;
+        default:
+            MFEM_ABORT("Formulation for MicromorphicIsotropicIntegrator invalid.");
+            break;
+    }
 }
 
 using MFI = MicromorphicFungIntegrator;
@@ -2350,7 +2433,7 @@ void MFI::AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& e
     if (dim == 2) {ComputeFungBLMResidual<2>(el, Tr, elfun, *elvec[0]);}
     else if (dim == 3) {ComputeFungBLMResidual<3>(el, Tr, elfun, *elvec[0]);}
     else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
-    ComputeBAMResidual(el, Tr, elfun, *elvec[1]);
+    ComputeBAMResidual<Formulation::Eringen>(el, Tr, elfun, *elvec[1]);
 }
 
 void MFI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
@@ -2362,9 +2445,9 @@ void MFI::AssembleElementGrad(const mfem::Array<const mfem::FiniteElement*>& el,
     if (dim == 2) {ComputeFungBLMuGradient<2>(el, Tr, elfun, *elmats(0,0));}
     else if (dim == 3) {ComputeFungBLMuGradient<3>(el, Tr, elfun, *elmats(0,0));}
     else {MFEM_ABORT("Invalid dimension (dim = " + std::to_string(dim) + ") encountered.");}
-    ComputeBLMphiGradient(el, Tr, elfun, *elmats(0,1));
-    ComputeBAMuGradient(el, Tr, elfun, *elmats(1,0));
-    ComputeBAMphiGradient(el, Tr, elfun, *elmats(1,1));
+    ComputeBLMphiGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(0,1));
+    ComputeBAMuGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(1,0));
+    ComputeBAMphiGradient<Formulation::Eringen>(el, Tr, elfun, *elmats(1,1));
 }
 
 using MPK1TI = MicromorphicPK1TractionIntegrator;

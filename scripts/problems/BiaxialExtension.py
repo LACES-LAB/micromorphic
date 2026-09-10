@@ -11,7 +11,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both isotropic cases
 # 6 = both Fung cases
-material_model = 0
+material_model = 2
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient (same as approximate from displacement)
@@ -121,7 +121,7 @@ def RunMicromorphicIsotropic():
     af.RemoveFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
 
     processes = []
-    for i in range(0, len(T)):
+    for i in range(0,8): # Above T[7] does not converge
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
         CommandLineInput[8] = str(ResultDir + "affine_isotropic_disp_grad_" + str(i) + ".csv")
         CommandLineInput[46] = str(T[i])

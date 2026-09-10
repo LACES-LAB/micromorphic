@@ -99,10 +99,10 @@ int main(int argc, char** argv)
     switch (bc_type)
     {
         case 0:
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 3));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 0));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 3));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 0));
             break;
         case 1: 
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
@@ -125,7 +125,7 @@ int main(int argc, char** argv)
     tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_mag, 0));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Physical));
     B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     B.SetTractionBoundaryConditions(tr_bcs);
