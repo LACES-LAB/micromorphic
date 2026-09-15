@@ -132,7 +132,7 @@ int main(int argc, char** argv)
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     if (bc_type == 1)

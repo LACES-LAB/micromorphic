@@ -2,8 +2,10 @@ import AuxiliaryFunctions as af
 import matplotlib.pyplot as plt
 from meshes.CrackMesh import h2
 from problems.Crack import ResultDir, length_scales
+from pathlib import Path
 
 affine_Fung_stress, micromorphic_Fung_stress = [], []
+
 affine_isotropic_stress, micromorphic_isotropic_stress = [], [[] for _ in range(0,len(length_scales))]
 
 affine_Fung_exists = af.CheckExistence("affine_Fung_result_0.vtk")
@@ -26,6 +28,9 @@ for i in range(0, len(h2)):
 
         filename = ResultDir + "micromorphic_isotropic_result_" + str(j*len(h2)+i) + ".vtk"
         micromorphic_isotropic_stress[j].append(max(af.GetVTKArray(filename, "sigma3")))
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1 and affine_Fung_exists and micromorphic_Fung_exists:

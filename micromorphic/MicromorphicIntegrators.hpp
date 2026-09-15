@@ -8,12 +8,6 @@
 #include <memory>
 #include <cmath>
 
-// Block of the matrix where the integrator has been assigned
-enum Block {TopLeft, TopRight, BottomLeft, BottomRight};
-
-// Determines how the relative strain is constructed
-enum Formulation {Eringen, Physical};
-
 class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrator
 {
     private:
@@ -23,7 +17,10 @@ class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrato
         
         // Block of the matrix 
         Block block_;
- 
+
+        // Formulation used
+        LinearFormulation form_;
+
         // Auxiliary matrices and vectors for shape functions
         mfem::DenseMatrix dNdeta_, dNdx_;
         mfem::Vector N_;
@@ -53,46 +50,25 @@ class MicromorphicIsotropicLinearIntegrator : public mfem::BilinearFormIntegrato
         double tau1_, tau2_, tau3_, tau4_, tau5_, tau6_; // Eringen only
         double tau7_, tau8_, tau9_, tau10_, tau11_; // Eringen only
 
-        void AssembleMindlinTopLeftElementMatrix(const mfem::FiniteElement& el, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
+        template<LinearFormulation form>
+        void AssembleTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                            mfem::DenseMatrix& elmat);
 
-        void AssembleEringenTopLeftElementMatrix(const mfem::FiniteElement& el, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
+        template<LinearFormulation form>
+        void AssembleBottomRightElementMatrix(const mfem::FiniteElement& el, mfem::ElementTransformation& Tr, 
+                                                mfem::DenseMatrix& elmat);
 
-        void AssembleMindlinBottomRightElementMatrix(const mfem::FiniteElement& el, 
-                                                        mfem::ElementTransformation& Tr, 
-                                                        mfem::DenseMatrix& elmat);
-        
-        void AssembleEringenBottomRightElementMatrix(const mfem::FiniteElement& el, 
-                                                        mfem::ElementTransformation& Tr, 
-                                                        mfem::DenseMatrix& elmat);
-        
-        void AssembleMindlinTopRightElementMatrix(const mfem::FiniteElement& trial_fe, 
-                                                    const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
+        template<LinearFormulation form>
+        void AssembleTopRightElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                            mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
 
-        void AssembleEringenTopRightElementMatrix(const mfem::FiniteElement& trial_fe, 
-                                                    const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
-        
-        void AssembleMindlinBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, 
-                                                    const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
-        
-        void AssembleEringenBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, 
-                                                    const mfem::FiniteElement& test_fe, 
-                                                    mfem::ElementTransformation& Tr, 
-                                                    mfem::DenseMatrix& elmat);
-
+        template<LinearFormulation form>
+        void AssembleBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, const mfem::FiniteElement& test_fe, 
+                                                mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat);
     public:
 
-        MicromorphicIsotropicLinearIntegrator(MicromorphicIsotropicMaterial& material, Block block) 
-            : material_(&material), block_(block) {}
+        MicromorphicIsotropicLinearIntegrator(MicromorphicIsotropicMaterial& material, LinearFormulation form,  
+                                                Block block) : material_(&material), form_(form), block_(block) {}
 
         // Assemble the micromorphic element matrix for a given BilinearForm
         void AssembleElementMatrix(const mfem::FiniteElement& el,mfem::ElementTransformation& Tr, 
@@ -123,11 +99,11 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         Material* material_;
 
         // Determines what relative strain to use
-        Formulation formulation_;
+        NonlinearFormulation formulation_;
 
         // Matrices, vectors, and tensors used to compute the element matrices
-        mfem::DenseMatrix E_, Eps_, F_minus_chi_;
-        mfem::DenseMatrix Gradu_, phi_, F_, chi_, S_, dSdu_, dSdphi_, dMdu_, dMdphi_;
+        mfem::DenseMatrix Gradu_, phi_, F_, chi_, F_minus_chi_, E_, Eps_, S_;
+        mfem::DenseMatrix  dSdu_, dSdphi_, dMdu_, dMdphi_;
         mfem::DenseMatrix dNdeta_u_, dNdx_u_, dNdeta_phi_, dNdx_phi_;
         mfem::DenseMatrix tmp1_, tmp2_, tmp3_, tmp4_, tmp5_, tmp6_;
         mfem::Vector N_phi_;
@@ -146,7 +122,7 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         // Computes the relative strain
         // Uses the current values in F_ and chi_
         // The result is stored in Eps_ (does not set the size)
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeRelativeStrain();
 
         // Computes the double strain
@@ -157,12 +133,12 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         // Computes the unsymmetric PK2 stress (used in balance of linear momentum)
         // Uses the current values stored in E_ and Eps_
         // The result is stored in S_ (does not set the size)
-        void ComputeUnsymmetricPK2Stress();
+        virtual void ComputeUnsymmetricPK2Stress();
 
         // Computes the difference between symmetric and unsymmetric PK2 stress tensors
         // Uses the current values stored in E_ and Eps_
         // The result is stored in S_
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputePK2StressDifference();
 
         // Computes the double stress tensor
@@ -170,37 +146,37 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         // The result is stored in M_
         void ComputeDoubleStress();
 
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                 mfem::ElementTransformation& Tr, 
                                 const mfem::Array<const mfem::Vector*>& elfun,
                                 mfem::Vector& elresvec);
 
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                 mfem::ElementTransformation& Tr, 
                                 const mfem::Array<const mfem::Vector*>& elfun, 
                                 mfem::Vector& elresvec);
         
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     mfem::DenseMatrix& elgradmat);
 
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     mfem::DenseMatrix& elgradmat);
 
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
                                     mfem::DenseMatrix& elgradmat);
 
-        template<Formulation form>
+        template<NonlinearFormulation form>
         void ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                     mfem::ElementTransformation& Tr,
                                     const mfem::Array<const mfem::Vector*>& elfun,
@@ -209,7 +185,7 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
     public:
 
         // Requires an IsotropicMicromorphicMaterial with Eringen material parameters
-        MicromorphicIsotropicIntegrator(Material& material, Formulation form) 
+        MicromorphicIsotropicIntegrator(Material& material, NonlinearFormulation form) 
             : material_(&material), formulation_(form) {}
 
         // Assemble the total lagrangian element residual vectors
@@ -229,7 +205,7 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
 {
     private:
 
-        mfem::DenseMatrix E_, A_, dLambdadE_;
+        mfem::DenseMatrix A_, dLambdadE_;
         
         double Lambda_; // Energy exponent
         
@@ -241,16 +217,16 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
         template<int dim>
         int MapVoigt(const int i, const int j);
 
-        // Computes the Green-Langrange strain
-        // Uses current values stored in Gradu_
-        // The result is stored in E_ (does not set the size)
-        void ComputeE();
-
         // Gets the energy exponent Lambda = E_kl A_klmn E_mn
         // Uses the current values in E_ in computation
         // Result is stored in Lambda_
         template<int dim>
         void ComputeLambda();
+
+        // Computes the unsymmetric PK2 stress for the Fung model
+        // Uses the current values stored in E_ and Eps_
+        // The result is stored in S_ (does not set the size)
+        void ComputeUnsymmetricPK2Stress() override;
 
         // Computes d Lambda / d E_kl
         // Uses the current values in E_ in computation
@@ -264,13 +240,13 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
         template<int dim>
         void ComputeA();
 
-        template<int dim>
+        template<NonlinearFormulation form, int dim>
         void ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el, 
                                         mfem::ElementTransformation& Tr, 
                                         const mfem::Array<const mfem::Vector*>& elfun,
                                         mfem::Vector& elresvec);
 
-        template<int dim>
+        template<NonlinearFormulation form, int dim>
         void ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                         mfem::ElementTransformation& Tr,
                                         const mfem::Array<const mfem::Vector*>& elfun,
@@ -278,8 +254,8 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
 
     public:
 
-        MicromorphicFungIntegrator(Material& material) 
-            : MicromorphicIsotropicIntegrator(material, Formulation::Eringen) {}
+        MicromorphicFungIntegrator(Material& material, NonlinearFormulation form) 
+            : MicromorphicIsotropicIntegrator(material, form) {}
         
         // Assemble the total lagrangian element residual vectors
         void AssembleElementVector(const mfem::Array<const mfem::FiniteElement*>& el,

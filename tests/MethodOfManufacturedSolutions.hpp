@@ -43,9 +43,11 @@ void ComputeExactDisplacements(mfem::GridFunction& u_exact);
 void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact);
 
 // Manufacture the right-hand-side f_i vector with the expression to obtain the manufactured solution fields
+template<LinearFormulation form, int dim>
 void Manufacturef(mfem::FiniteElementSpace* u_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b);
 
 // Manufacture the right-hand-side M_ij vector with the expression to obtain the manufactured solution fields
+template<LinearFormulation form, int dim>
 void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b);
 
 // Compute the micromorphic BLM residual in the undeformed configuration for the 2-D manufactured solution

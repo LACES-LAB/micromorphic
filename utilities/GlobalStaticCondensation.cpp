@@ -30,9 +30,9 @@ void GlobalStaticCondensation::AddBoundaryConditionVDofs(const mfem::Array<int>&
         MFEM_ABORT("AddBlockOffsets() must be called before attempting to add VDofs to a non-zero block.");
     }
 
-    for (int ii=0; ii<VDofs.Size(); ii++)
+    for (int i=0; i<VDofs.Size(); i++)
     {
-        bc_marker_list_[VDofs[ii]+BlockOffsets_[block]] = 1;
+        bc_marker_list_[VDofs[i]+BlockOffsets_[block]] = 1;
     }
 }
 
@@ -45,9 +45,9 @@ void GlobalStaticCondensation::CondenseGlobalLinearSystem()
 
     // Determine the BC count (shift of a given index)
     bc_count_[0] = bc_marker_list_[0];
-    for(int ii=1; ii<bc_marker_list_.Size(); ii++)
+    for(int i=1; i<bc_marker_list_.Size(); i++)
     {
-        bc_count_[ii] = bc_count_[ii-1] + bc_marker_list_[ii];
+        bc_count_[i] = bc_count_[i-1] + bc_marker_list_[i];
     }
 
     int cond_size = bc_marker_list_.Size() - bc_marker_list_.Sum();
@@ -58,13 +58,13 @@ void GlobalStaticCondensation::CondenseGlobalLinearSystem()
 
     // Determine the number of non-zero entries after eliminating BCs
     int nnz = 0;
-    for (int ii=0; ii<A_->Height(); ii++)
+    for (int i=0; i<A_->Height(); i++)
     {
-        if (bc_marker_list_[ii] == 0)
+        if (bc_marker_list_[i] == 0)
         {
-            for (int jj=I[ii]; jj<I[ii+1]; jj++) 
+            for (int j=I[i]; j<I[i+1]; j++) 
             {
-                if (bc_marker_list_[J[jj]] == 0)
+                if (bc_marker_list_[J[j]] == 0)
                 {
                     nnz++;
                 }
@@ -85,24 +85,24 @@ void GlobalStaticCondensation::CondenseGlobalLinearSystem()
     int I_val = 0;
     I_cond[0] = 0;
 
-    for (int ii=0; ii<A_->Height(); ii++)
+    for (int i=0; i<A_->Height(); i++)
     {
-        if (bc_marker_list_[ii] == 0)
+        if (bc_marker_list_[i] == 0)
         {
-            for (int jj=I[ii]; jj<I[ii+1]; jj++) 
+            for (int j=I[i]; j<I[i+1]; j++) 
             {
-                if (bc_marker_list_[J[jj]] == 0)
+                if (bc_marker_list_[J[j]] == 0)
                 {
-                    J_cond[I_val] = J[jj] - bc_count_[J[jj]]; // Populate condensed J
-                    data_cond[I_val] = data[jj]; // Populate condensed data
+                    J_cond[I_val] = J[j] - bc_count_[J[j]]; // Populate condensed J
+                    data_cond[I_val] = data[j]; // Populate condensed data
                     I_val++;
                 }
-                else if (bc_marker_list_[J[jj]] == 1)
+                else if (bc_marker_list_[J[j]] == 1)
                 {
-                    b_cond_[cond_row] -= data[jj] * (*x_)[J[jj]]; // Subtract essential BCs
+                    b_cond_[cond_row] -= data[j] * (*x_)[J[j]]; // Subtract essential BCs
                 }
             }
-            b_cond_[cond_row] += (*b_)[ii]; // Add existing rhs terms
+            b_cond_[cond_row] += (*b_)[i]; // Add existing rhs terms
             I_cond[cond_row+1] = I_val; // Populate condensed I array
             cond_row++;
         }
@@ -127,13 +127,13 @@ void GlobalStaticCondensation::RegularizeCondensedMatrix(double perturbation)
     const int *J = A_cond_.GetJ();
     mfem::real_t *data = A_cond_.GetData();
 
-    for (int ii=0; ii<A_cond_.Height(); ii++)
+    for (int i=0; i<A_cond_.Height(); i++)
     {
-        for (int jj=I[ii]; jj<I[ii+1]; jj++)
+        for (int j=I[i]; j<I[i+1]; j++)
         {
-            if (ii == J[jj]) 
+            if (i == J[j]) 
             {
-                data[jj] += perturbation;
+                data[j] += perturbation;
                 break;
             }
         }
@@ -142,13 +142,13 @@ void GlobalStaticCondensation::RegularizeCondensedMatrix(double perturbation)
 
 void GlobalStaticCondensation::RecoverGlobalSolution()
 {
-    int jj = 0;
-    for (int ii=0; ii<x_->Size(); ii++)
+    int j = 0;
+    for (int i=0; i<x_->Size(); i++)
     {
-        if (bc_marker_list_[ii] == 0)
+        if (bc_marker_list_[i] == 0)
         {
-            (*x_)[ii] = x_cond_[jj];
-            jj++;
+            (*x_)[i] = x_cond_[j];
+            j++;
         }
     }
 }
@@ -175,13 +175,13 @@ void GlobalStaticCondensation::CondenseConstraintSystem()
 
     // Determine the number of non-zero entries after eliminating BCs
     int nnz = 0;
-    for (int ii=0; ii<n_rows; ii++)
+    for (int i=0; i<n_rows; i++)
     {
-        if (bc_marker_list_[ii] == 0)
+        if (bc_marker_list_[i] == 0)
         {
-            for (int jj=I[ii]; jj<I[ii+1]; jj++) 
+            for (int j=I[i]; j<I[i+1]; j++) 
             {
-                if (bc_marker_list_[J[jj]] == 0)
+                if (bc_marker_list_[J[j]] == 0)
                 {
                     nnz++;
                 }
@@ -197,24 +197,24 @@ void GlobalStaticCondensation::CondenseConstraintSystem()
     int I_val = 0;
     I_cond[0] = 0;
 
-    for (int ii=0; ii<n_rows; ii++)
+    for (int i=0; i<n_rows; i++)
     {
-        if (bc_marker_list_[ii] == 0)
+        if (bc_marker_list_[i] == 0)
         {
-            for (int jj=I[ii]; jj<I[ii+1]; jj++) 
+            for (int j=I[i]; j<I[i+1]; j++) 
             {
-                if (bc_marker_list_[J[jj]] == 0)
+                if (bc_marker_list_[J[j]] == 0)
                 {
-                    J_cond[I_val] = J[jj] - bc_count_[J[jj]]; // Populate condensed J
-                    data_cond[I_val] = data[jj]; // Populate condensed data
+                    J_cond[I_val] = J[j] - bc_count_[J[j]]; // Populate condensed J
+                    data_cond[I_val] = data[j]; // Populate condensed data
                     I_val++;
                 }
-                else if (bc_marker_list_[J[jj]] == 1)
+                else if (bc_marker_list_[J[j]] == 1)
                 {
-                    r_cond_[cond_row] -= data[jj] * (*x_)[J[jj]]; // Subtract essential BCs
+                    r_cond_[cond_row] -= data[j] * (*x_)[J[j]]; // Subtract essential BCs
                 }
             }
-            r_cond_[cond_row] += (*r_)[ii]; // Add existing rhs terms
+            r_cond_[cond_row] += (*r_)[i]; // Add existing rhs terms
             I_cond[cond_row+1] = I_val; // Populate condensed I array
             cond_row++;
         }

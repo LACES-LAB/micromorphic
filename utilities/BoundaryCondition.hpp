@@ -6,18 +6,11 @@
 #include <string>
 #include <fstream>
 #include <iostream>
+#include "Enums.hpp"
 
 // This file contains a unifying, simplified, boundary condition representation
 
 typedef std::function<void(const mfem::Vector&, double, mfem::Vector&)> BCFunction;
-
-enum BCType
-{
-    Constant,
-    Function,
-    Point,
-    Grid
-};
 
 class BC
 {
@@ -152,6 +145,6 @@ void ReadH1DisplacementGradient(const std::string& grad_u_result_file, mfem::Gri
 
 // For a given displacement gradient c omputes the micro displacement gradient that will 
 // minimize the Helmholtz free energy function
-void CalcMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi);
+void CalcEringenMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi);
 
 #endif 

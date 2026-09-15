@@ -1,9 +1,13 @@
 import AuxiliaryFunctions as af
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 NE = af.GetCSVFile(af.ResultDir + "MoMS/Fung_MoMS_NE.csv")
 h = [1./ne for ne in NE]
 error = af.GetCSVFile(af.ResultDir + "MoMS/Fung_MoMS_error_convergence.csv")
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 fig1 = plt.figure(figsize=[8,4])
 if fig1:

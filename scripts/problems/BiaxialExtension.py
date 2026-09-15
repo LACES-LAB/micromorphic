@@ -11,12 +11,12 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both isotropic cases
 # 6 = both Fung cases
-material_model = 2
+material_model = 0
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient (same as approximate from displacement)
 # 1 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 0
+bc_type = 1
 
 assert (bc_type == 0 or bc_type == 1)
 SubResultDirectories = ["zero_phi/", "numerical_phi/"]
@@ -32,7 +32,8 @@ A4 = 136.93
 A5 = 18.88
 A6 = 31.44
 
-kappa = a*(A1+A2+A4/2.)/6. # Equivalent to shear modulus
+kappa = 0.5*(a*(A1+A2+A4/2.)/6.) # Equivalent to shear modulus
+nu = 0.9*kappa
 ls = 0.001 # 1 mm length scale
 tau7 = kappa*ls**2
 
@@ -56,7 +57,7 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-A5",str(A5)])
     CommandLineInput.extend(["-A6", str(A6)])
     CommandLineInput.extend(["-eta", "0."])
-    CommandLineInput.extend(["-nu", "0."])
+    CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
     CommandLineInput.extend(["-sigma", "0."])
@@ -99,7 +100,7 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(kappa)])
     CommandLineInput.extend(["-eta", "0."])
-    CommandLineInput.extend(["-nu", "0."])
+    CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
     CommandLineInput.extend(["-sigma", "0."])
@@ -121,7 +122,7 @@ def RunMicromorphicIsotropic():
     af.RemoveFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
 
     processes = []
-    for i in range(0,8): # Above T[7] does not converge
+    for i in range(0,len(T)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
         CommandLineInput[8] = str(ResultDir + "affine_isotropic_disp_grad_" + str(i) + ".csv")
         CommandLineInput[46] = str(T[i])

@@ -2,6 +2,7 @@ import AuxiliaryFunctions as af
 from problems.UniaxialExtension import ResultDir, E_xx, kappa
 import matplotlib.pyplot as plt
 from numpy import gradient, sqrt, log, argsort
+from pathlib import Path
  
 # Fm = Fung micromorphic, Fa = Fung affine
 
@@ -53,6 +54,9 @@ if affine_exists:
 
     Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
     Fa_free_energy_indices = argsort(Fa_free_energy_data[:,0])
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,4])

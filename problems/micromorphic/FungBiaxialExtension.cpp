@@ -103,26 +103,58 @@ int main(int argc, char** argv)
 
     std::unique_ptr<mfem::GridFunction> Grad_u, phi_bc;
 
-    switch (bc_type)
+    NonlinearFormulation form = NonlinearFormulation::Physical;
+
+    switch (form)
     {
-        case 0:
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
+        case NonlinearFormulation::Eringen:
+            switch (bc_type)
+            {
+                case 0:
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
+                    break;
+                case 1: 
+                    Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
+                    phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+                    ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
+                    CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *phi_bc));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *phi_bc));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *phi_bc));
+                    break;
+                default:
+                    MFEM_ABORT("unkown boundary condition type");
+            }
             break;
-        case 1: 
-            Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
-            ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcMinHelmholtzPhi(*Grad_u, *phi_bc);
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *phi_bc));
+        
+        case NonlinearFormulation::Physical:
+            switch (bc_type)
+            {
+                case 0:
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
+                    break;
+                case 1: 
+                    Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
+                    ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *Grad_u));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *Grad_u));
+                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *Grad_u));
+                    break;
+                default:
+                    MFEM_ABORT("unkown boundary condition type");
+            }
             break;
+        
         default:
-            MFEM_ABORT("unkown boundary condition type");
+            break;
     }
 
     std::vector<std::unique_ptr<TractionBC>> tr_bcs;
@@ -132,7 +164,7 @@ int main(int argc, char** argv)
     tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_mag, 0));
     
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, form));
     B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     B.SetTractionBoundaryConditions(tr_bcs);

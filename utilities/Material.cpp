@@ -156,7 +156,7 @@ void MIM::SetMindlinProps(double lambda, double mu, double b1, double b2, double
                             double g2, double A1, double A2, double A3, double A4, double A5, 
                             double A8, double A10, double A11, double A13, double A14, double A15)
 {
-    mat_des_ = MaterialDescription::MicromorphicIsotropicMindlin;
+    mat_des_ = MaterialDescription::MicromorphicIsotropic;
     owns_coeffs_ = true;
 
     coeffs_.emplace_back(std::make_unique<mfem::ConstantCoefficient>(lambda));
@@ -205,7 +205,7 @@ void MIM::SetMindlinProps(mfem::Coefficient& lambda, mfem::Coefficient& mu, mfem
                             mfem::Coefficient& A8, mfem::Coefficient& A10, mfem::Coefficient& A11, 
                             mfem::Coefficient& A13, mfem::Coefficient& A14, mfem::Coefficient& A15)
 {
-    mat_des_ = MaterialDescription::MicromorphicIsotropicMindlin;
+    mat_des_ = MaterialDescription::MicromorphicIsotropic;
     owns_coeffs_ = false;
 
     params_.insert({"lambda", &lambda});
@@ -232,7 +232,7 @@ void MIM::SetEringenProps(double lambda, double mu, double eta, double nu, doubl
                             double sigma, double tau1, double tau2, double tau3, double tau4, double tau5, 
                             double tau6, double tau7, double tau8, double tau9, double tau10, double tau11)
 {
-    mat_des_ = MaterialDescription::MicromorphicIsotropicEringen;
+    mat_des_ = MaterialDescription::MicromorphicIsotropic;
     owns_coeffs_ = true;
 
     coeffs_.emplace_back(std::make_unique<mfem::ConstantCoefficient>(lambda));
@@ -281,7 +281,7 @@ void MIM::SetEringenProps(mfem::Coefficient& lambda, mfem::Coefficient& mu, mfem
                             mfem::Coefficient& tau6, mfem::Coefficient& tau7, mfem::Coefficient& tau8, 
                             mfem::Coefficient& tau9, mfem::Coefficient& tau10, mfem::Coefficient& tau11)
 {
-    mat_des_ = MaterialDescription::MicromorphicIsotropicEringen;
+    mat_des_ = MaterialDescription::MicromorphicIsotropic;
 
     params_.insert({"lambda", &lambda});
     params_.insert({"mu", &mu});
@@ -319,7 +319,7 @@ void MIM::CheckPositiveDefinite(mfem::ElementTransformation& Tr, const mfem::Int
 
     mfem::DenseMatrix T(3,3); // Matrix for some inequalities 
 
-    if (mat_des_ == MaterialDescription::MicromorphicIsotropicMindlin)
+    if (mat_des_ == MaterialDescription::MicromorphicIsotropic)
     {
         double b1 = params_["b1"]->Eval(Tr, ip);  
         double b2 = params_["b2"]->Eval(Tr, ip);  
@@ -374,7 +374,7 @@ void MIM::CheckPositiveDefinite(mfem::ElementTransformation& Tr, const mfem::Int
         T(2,1) = A1 + A4 + 3.*A5 + A11 + A14;
         T(2,2) = A2 + A5 + 3.*A8 + A10 + A15;
     }
-    else if (mat_des_ == MaterialDescription::MicromorphicIsotropicEringen)
+    else if (mat_des_ == MaterialDescription::MicromorphicIsotropic)
     {
         double eta = params_["eta"]->Eval(Tr, ip);
         double nu =  params_["nu"]->Eval(Tr, ip);

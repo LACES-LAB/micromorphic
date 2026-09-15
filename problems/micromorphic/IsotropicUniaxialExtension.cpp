@@ -101,7 +101,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, phi_mag, 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     auto cns = CustomNewtonSolver();

@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import AuxiliaryFunctions as af
 from problems.SizeEffects import mu, u_eq, T_eq, SizeRatios, ResultDir
+from pathlib import Path
 
 E = 2.*mu
 
@@ -20,6 +21,9 @@ for i in range(0, len(SizeRatios)):
     FileName = str(ResultDir + "micromorphic_isotropic_result_" + str(i+len(SizeRatios)) + ".vtk")
     u_avg = af.GetEdgeBoundaryIntegral(nodes, af.GetVTKArray(FileName, "u")[:,0], 2)
     Reuss_bound_data.append((abs(T_eq)/(abs(u_avg) + (u_avg**2)/2.))/(2.*E))
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 fig1 = plt.figure() # Convergence of Voigt and Reuss bounds
 if fig1:

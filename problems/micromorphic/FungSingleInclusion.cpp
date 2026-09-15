@@ -141,7 +141,7 @@ int main(int argc, char** argv)
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
             phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
             ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcMinHelmholtzPhi(*Grad_u, *phi_bc);
+            CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
             ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
             break;
         default:
@@ -149,7 +149,7 @@ int main(int argc, char** argv)
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, NonlinearFormulation::Physical));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();

@@ -3,6 +3,7 @@ from problems.BiaxialExtension import ResultDir, T
 import matplotlib.pyplot as plt
 from numpy import argsort, zeros, logspace, log10, linspace
 from numpy.polynomial import Polynomial
+from pathlib import Path
 
 # Fm = Fung micromorphic
 # Fa = Fung affine
@@ -81,6 +82,9 @@ if Sun_Sacks_data_exists:
     coefficients = lin_approx.convert().coef
     approx_E11 = linspace(0.04, 0.14, 10)
     approx_E22 = lin_approx(approx_E11)
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,5])

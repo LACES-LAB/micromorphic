@@ -6,5 +6,6 @@
 #include "CustomNewtonSolver.hpp"
 #include "GlobalStaticCondensation.hpp"
 #include "Material.hpp"
+#include "Enums.hpp"
 
 #endif

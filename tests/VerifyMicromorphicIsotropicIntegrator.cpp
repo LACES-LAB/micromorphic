@@ -86,7 +86,7 @@ TEST_CASE("Micromorphic Isotropic 2-D Quadrilateral Nonlinear MoMS Solve")
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -177,7 +177,7 @@ TEST_CASE("Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")
     rhs[1] = &mms_residual.GetBlock(1);
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.SetEssentialBC(ess_bdr, rhs);
 
     auto cns = CustomNewtonSolver();
@@ -245,7 +245,7 @@ TEST_CASE("Micromorphic Isotropic Eringen 2-D Gradient Matrix Finite-Difference 
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -342,7 +342,7 @@ TEST_CASE("Micromorphic Isotropic Eringen 3-D Gradient Matrix Finite-Difference 
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -438,7 +438,7 @@ TEST_CASE("Micromorphic Isotropic Physical 2-D Gradient Matrix Finite-Difference
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Physical));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Physical));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences
@@ -535,7 +535,7 @@ TEST_CASE("Micromorphic Isotropic Physical 3-D Gradient Matrix Finite-Difference
     y2.SyncFromBlocks();
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, Formulation::Physical));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Physical));
     B.Mult(x, y1); // y1 is the residual for the solution vector
 
     // Approximate gradient using finite differences

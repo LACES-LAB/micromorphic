@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import AuxiliaryFunctions as af
 from meshes.SingleInclusionMesh import r_inc
 from problems.SingleInclusion import LengthScales, prcnts, SubResultDirectories
+from pathlib import Path
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient
@@ -41,6 +42,9 @@ for i in range(0,len(prcnts)):
 micromorphic_isotropic_free_energy  = af.GetCSVFile(ParentDirectory + "micromorphic_isotropic_free_energy.csv")
 micromorphic_Fung_free_energy = af.GetCSVFile(ParentDirectory + "micromorphic_Fung_free_energy.csv")
 affine_Fung_free_energy = af.GetCSVFile(ParentDirectory + "affine_Fung_free_energy.csv")
+
+PlotPath = Path(af.PlotDir)
+PlotPath.mkdir(parents=True, exist_ok=True)
 
 # Plot of Fung displacement fields for different length scales
 fig1 = plt.figure(figsize=[8,5])

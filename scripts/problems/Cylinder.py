@@ -13,7 +13,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both isotropic cases
 # 6 = both Fung cases
-material_model = 0
+material_model = 1
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient

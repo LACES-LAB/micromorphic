@@ -171,7 +171,7 @@ void ReadH1DisplacementGradient(const std::string& grad_u_result_file, mfem::Gri
     }
 }
 
-void CalcMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi)
+void CalcEringenMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi)
 {
     MFEM_VERIFY(grad_u.Size() == phi.Size(), "GridFunctions must be the same size");
 

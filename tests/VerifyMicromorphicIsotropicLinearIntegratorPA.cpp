@@ -8,7 +8,7 @@
 
 // NOTE: partial assembly is currently implemented for Mindlin's formulation ONLY
 
-TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
+TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2-D")
 {
     mfem::Device device("cpu");
 
@@ -33,7 +33,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
     b1 = 0.;
     {
         auto a1 = mfem::BilinearForm(&u_space);
-        a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+        a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::TopLeft)); 
         a1.Assemble();
         a1.Finalize();
         a1.Mult(u, b1);
@@ -44,7 +45,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
     b1_PA = 0.;
     {
         auto a1_PA = mfem::BilinearForm(&u_space);
-        a1_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+        a1_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,
+                                    LinearFormulation::Mindlin, Block::TopLeft)); 
         a1_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a1_PA.Assemble();
         a1_PA.Mult(u, b1_PA);
@@ -53,7 +55,7 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 2D")
     REQUIRE_THAT(ComputeTotalError(b1, b1_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2D")
+TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2-D")
 {
     mfem::Device device("cpu");
 
@@ -82,7 +84,7 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2D")
     b2 = 0.;
     {
         auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-        a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
+        a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,  LinearFormulation::Mindlin, Block::TopRight)); 
         a2.Assemble();
         a2.Finalize();
         a2.Mult(phi, b2);
@@ -93,7 +95,8 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2D")
     b2_PA = 0.;
     {
         auto a2_PA = mfem::MixedBilinearForm(&phi_space, &u_space);
-        a2_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight));
+        a2_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::TopRight));
         a2_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a2_PA.Assemble();
         a2_PA.Mult(phi, b2_PA);
@@ -102,7 +105,7 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 2D")
     REQUIRE_THAT(ComputeTotalError(b2, b2_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2D")
+TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2-D")
 {
     mfem::Device device("cpu");
 
@@ -131,7 +134,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2D")
     b3 = 0.;
     {
         auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-        a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
+        a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,  
+                                LinearFormulation::Mindlin, Block::BottomLeft)); 
         a3.Assemble();
         a3.Finalize();
         a3.Mult(u, b3);
@@ -142,7 +146,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2D")
     b3_PA = 0.;
     {
         auto a3_PA = mfem::MixedBilinearForm(&u_space, &phi_space);
-        a3_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft));
+        a3_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,  
+                                    LinearFormulation::Mindlin, Block::BottomLeft));
         a3_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a3_PA.Assemble();
         a3_PA.Mult(u, b3_PA);
@@ -151,7 +156,7 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 2D")
     REQUIRE_THAT(ComputeTotalError(b3, b3_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2D")
+TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2-D")
 {
     mfem::Device device("cpu");
 
@@ -176,7 +181,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2D")
     b4 = 0.;
     {
         auto a4 = mfem::BilinearForm(&phi_space);
-        a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+        a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,  
+                                LinearFormulation::Mindlin, Block::BottomRight));
         a4.Assemble();
         a4.Finalize();
         a4.Mult(phi, b4);
@@ -187,7 +193,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2D")
     b4_PA = 0.;
     {
         auto a4_PA = mfem::BilinearForm(&phi_space);
-        a4_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+        a4_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,
+                                    LinearFormulation::Mindlin, Block::BottomRight));
         a4_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a4_PA.Assemble();
         a4_PA.Mult(phi, b4_PA);
@@ -196,7 +203,7 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 2D")
     REQUIRE_THAT(ComputeTotalError(b4, b4_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3D")
+TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3-D")
 {
     mfem::Device device("cpu");
 
@@ -221,7 +228,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3D")
     b1 = 0.;
     {
         auto a1 = mfem::BilinearForm(&u_space);
-        a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+        a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::TopLeft)); 
         a1.Assemble();
         a1.Finalize();
         a1.Mult(u, b1);
@@ -232,7 +240,8 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3D")
     b1_PA = 0.;
     {
         auto a1_PA = mfem::BilinearForm(&u_space);
-        a1_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+        a1_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::TopLeft)); 
         a1_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a1_PA.Assemble();
         a1_PA.Mult(u, b1_PA);
@@ -241,7 +250,7 @@ TEST_CASE("Top Left Micromorphic Partial Assembly Mult 3D")
     REQUIRE_THAT(ComputeTotalError(b1, b1_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3D")
+TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3-D")
 {
     mfem::Device device("cpu");
 
@@ -270,7 +279,8 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3D")
     b2 = 0.;
     {
         auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-        a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
+        a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                LinearFormulation::Mindlin, Block::TopRight)); 
         a2.Assemble();
         a2.Finalize();
         a2.Mult(phi, b2);
@@ -281,7 +291,8 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3D")
     b2_PA = 0.;
     {
         auto a2_PA = mfem::MixedBilinearForm(&phi_space, &u_space);
-        a2_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight));
+        a2_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::TopRight));
         a2_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a2_PA.Assemble();
         a2_PA.Mult(phi, b2_PA);
@@ -289,7 +300,7 @@ TEST_CASE("Top Right Micromorphic Partial Assembly Mult 3D")
 
     REQUIRE_THAT(ComputeTotalError(b2, b2_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
-TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3D")
+TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3-D")
 {
     mfem::Device device("cpu");
 
@@ -318,7 +329,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3D")
     b3 = 0.;
     {
         auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-        a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
+        a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                LinearFormulation::Mindlin, Block::BottomLeft)); 
         a3.Assemble();
         a3.Finalize();
         a3.Mult(u, b3);
@@ -329,7 +341,8 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3D")
     b3_PA = 0.;
     {
         auto a3_PA = mfem::MixedBilinearForm(&u_space, &phi_space);
-        a3_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft));
+        a3_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::BottomLeft));
         a3_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a3_PA.Assemble();
         a3_PA.Mult(u, b3_PA);
@@ -338,7 +351,7 @@ TEST_CASE("Bottom Left Micromorphic Partial Assembly Mult 3D")
     REQUIRE_THAT(ComputeTotalError(b3, b3_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3D")
+TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3-D")
 {
     mfem::Device device("cpu");
 
@@ -363,7 +376,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3D")
     b4 = 0.;
     {
         auto a4 = mfem::BilinearForm(&phi_space);
-        a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+        a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                LinearFormulation::Mindlin, Block::BottomRight));
         a4.Assemble();
         a4.Finalize();
         a4.Mult(phi, b4);
@@ -374,7 +388,8 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3D")
     b4_PA = 0.;
     {
         auto a4_PA = mfem::BilinearForm(&phi_space);
-        a4_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+        a4_PA.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                                    LinearFormulation::Mindlin, Block::BottomRight));
         a4_PA.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
         a4_PA.Assemble();
         a4_PA.Mult(phi, b4_PA);
@@ -383,7 +398,7 @@ TEST_CASE("Bottom Right Micromorphic Partial Assembly Mult 3D")
     REQUIRE_THAT(ComputeTotalError(b4, b4_PA), Catch::Matchers::WithinAbs(0., 1e-8));
 }
 
-TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
+TEST_CASE("2-D Quadrilateral Micromorphic Partial Assembly Solve")
 {
     mfem::Device device("cpu");
 
@@ -430,8 +445,8 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
     mfem::Array<int> GlobalBCDOFs(uBCDOFs.Size() + phiBCDOFs.Size());
     int offset = uBCDOFs.Size();
     int u_size = u_space.GetVSize();
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {GlobalBCDOFs[ii] = uBCDOFs[ii];}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {GlobalBCDOFs[ii + offset] = u_size + phiBCDOFs[ii];}
+    for (int i=0; i<uBCDOFs.Size(); i++) {GlobalBCDOFs[i] = uBCDOFs[i];}
+    for (int i=0; i<phiBCDOFs.Size(); i++) {GlobalBCDOFs[i + offset] = u_size + phiBCDOFs[i];}
 
     auto u_exact = mfem::GridFunction(&u_space);
     ComputeExactDisplacements(u_exact);
@@ -443,30 +458,34 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
     SetBoundaryConditionValues(phi_exact, phiBCDOFs, x.GetBlock(1));
     x.SyncFromBlocks();
 
-    for (int ii=0; ii<block_offsets[2]; ii++) {negative_x[ii] = -x[ii];}
+    for (int i=0; i<block_offsets[2]; i++) {negative_x[i] = -x[i];}
     negative_x.SyncFromBlocks();
 
-    Manufacturef(&u_space, material, b.GetBlock(0));
-    ManufacturePsi(&phi_space, material, b.GetBlock(1));
+    Manufacturef<LinearFormulation::Mindlin, 2>(&u_space, material, b.GetBlock(0));
+    ManufacturePsi<LinearFormulation::Mindlin, 2>(&phi_space, material, b.GetBlock(1));
     b.SyncFromBlocks();
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,
+                            LinearFormulation::Mindlin, Block::TopLeft)); 
     a1.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a1.Assemble();
     
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,
+                            LinearFormulation::Mindlin, Block::TopRight)); 
     a2.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a2.Assemble();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                            LinearFormulation::Mindlin, Block::BottomLeft)); 
     a3.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a3.Assemble();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                            LinearFormulation::Mindlin, Block::BottomRight));
     a4.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a4.Assemble();
 
@@ -480,8 +499,8 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
     b.SyncToBlocks();
 
     // Essential boundary conditions have to be reset
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {b.GetBlock(0)[uBCDOFs[ii]] = x.GetBlock(0)[uBCDOFs[ii]];}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {b.GetBlock(1)[phiBCDOFs[ii]] = x.GetBlock(1)[phiBCDOFs[ii]];}
+    for (int i=0; i<uBCDOFs.Size(); i++) {b.GetBlock(0)[uBCDOFs[i]] = x.GetBlock(0)[uBCDOFs[i]];}
+    for (int i=0; i<phiBCDOFs.Size(); i++) {b.GetBlock(1)[phiBCDOFs[i]] = x.GetBlock(1)[phiBCDOFs[i]];}
     b.SyncFromBlocks();
 
     mfem::ConstrainedOperator a1_constrained(&a1, uBCDOFs);
@@ -501,8 +520,8 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
 
     a1.AssembleDiagonal(a1_diag);
     a4.AssembleDiagonal(a4_diag);
-    for (int ii=0; ii<a1_diag.Size(); ii++) {GlobalDiag[ii] = a1_diag[ii];}
-    for (int ii=0; ii<a4_diag.Size(); ii++) {GlobalDiag[ii+block_offsets[1]] = a4_diag[ii];}
+    for (int i=0; i<a1_diag.Size(); i++) {GlobalDiag[i] = a1_diag[i];}
+    for (int i=0; i<a4_diag.Size(); i++) {GlobalDiag[i+block_offsets[1]] = a4_diag[i];}
 
     auto preconditioner = mfem::OperatorJacobiSmoother(GlobalDiag, GlobalBCDOFs, 1.0);
     auto solver = mfem::GMRESSolver();
@@ -520,7 +539,7 @@ TEST_CASE("2D Quadrilateral Micromorphic Partial Assembly Solve")
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
-TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
+TEST_CASE("3-D Hexehedral Micromorphic Partial Assembly Solve")
 {
     mfem::Device device("cpu");
 
@@ -567,8 +586,8 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
 
     mfem::Array<int> GlobalBCDOFs(uBCDOFs.Size() + phiBCDOFs.Size());
     int offset = uBCDOFs.Size();
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {GlobalBCDOFs[ii] = uBCDOFs[ii];}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {GlobalBCDOFs[ii + offset] = block_offsets[1] + phiBCDOFs[ii];}
+    for (int i=0; i<uBCDOFs.Size(); i++) {GlobalBCDOFs[i] = uBCDOFs[i];}
+    for (int i=0; i<phiBCDOFs.Size(); i++) {GlobalBCDOFs[i + offset] = block_offsets[1] + phiBCDOFs[i];}
 
     auto u_exact = mfem::GridFunction(&u_space);
     ComputeExactDisplacements(u_exact);
@@ -580,30 +599,34 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
     SetBoundaryConditionValues(phi_exact, phiBCDOFs, x.GetBlock(1));
     x.SyncFromBlocks();
 
-    for (int ii=0; ii<block_offsets[2]; ii++) {negative_x[ii] = -x[ii];}
+    for (int i=0; i<block_offsets[2]; i++) {negative_x[i] = -x[i];}
     negative_x.SyncToBlocks();
 
-    Manufacturef(&u_space, material, b.GetBlock(0));
-    ManufacturePsi(&phi_space, material, b.GetBlock(1));
+    Manufacturef<LinearFormulation::Mindlin, 3>(&u_space, material, b.GetBlock(0));
+    ManufacturePsi<LinearFormulation::Mindlin, 3>(&phi_space, material, b.GetBlock(1));
     b.SyncFromBlocks();
 
     auto a1 = mfem::BilinearForm(&u_space);
-    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopLeft)); 
+    a1.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material,
+                            LinearFormulation::Mindlin, Block::TopLeft)); 
     a1.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a1.Assemble();
 
     auto a2 = mfem::MixedBilinearForm(&phi_space, &u_space); 
-    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::TopRight)); 
+    a2.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                            LinearFormulation::Mindlin, Block::TopRight)); 
     a2.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a2.Assemble();
 
     auto a3 = mfem::MixedBilinearForm(&u_space, &phi_space);
-    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomLeft)); 
+    a3.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                            LinearFormulation::Mindlin, Block::BottomLeft)); 
     a3.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a3.Assemble();
 
     auto a4 = mfem::BilinearForm(&phi_space);
-    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, Block::BottomRight));
+    a4.AddDomainIntegrator(new MicromorphicIsotropicLinearIntegrator(material, 
+                            LinearFormulation::Mindlin, Block::BottomRight));
     a4.SetAssemblyLevel(mfem::AssemblyLevel::PARTIAL);
     a4.Assemble();
 
@@ -617,8 +640,8 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
     b.SyncToBlocks();
 
     // Essential boundary conditions have to be reset
-    for (int ii=0; ii<uBCDOFs.Size(); ii++) {b.GetBlock(0)[uBCDOFs[ii]] = x.GetBlock(0)[uBCDOFs[ii]];}
-    for (int ii=0; ii<phiBCDOFs.Size(); ii++) {b.GetBlock(1)[phiBCDOFs[ii]] = x.GetBlock(1)[phiBCDOFs[ii]];}
+    for (int i=0; i<uBCDOFs.Size(); i++) {b.GetBlock(0)[uBCDOFs[i]] = x.GetBlock(0)[uBCDOFs[i]];}
+    for (int i=0; i<phiBCDOFs.Size(); i++) {b.GetBlock(1)[phiBCDOFs[i]] = x.GetBlock(1)[phiBCDOFs[i]];}
     b.SyncFromBlocks();
 
     mfem::ConstrainedOperator a1_constrained(&a1, uBCDOFs);
@@ -638,8 +661,8 @@ TEST_CASE("3D Hexehedral Micromorphic Partial Assembly Solve")
 
     a1.AssembleDiagonal(a1_diag);
     a4.AssembleDiagonal(a4_diag);
-    for (int ii=0; ii<a1_diag.Size(); ii++) {GlobalDiag[ii] = a1_diag[ii];}
-    for (int ii=0; ii<a4_diag.Size(); ii++) {GlobalDiag[ii+block_offsets[1]] = a4_diag[ii];}
+    for (int i=0; i<a1_diag.Size(); i++) {GlobalDiag[i] = a1_diag[i];}
+    for (int i=0; i<a4_diag.Size(); i++) {GlobalDiag[i+block_offsets[1]] = a4_diag[i];}
 
     auto preconditioner = mfem::OperatorJacobiSmoother(GlobalDiag, GlobalBCDOFs, 1.0);
     auto solver = mfem::GMRESSolver();

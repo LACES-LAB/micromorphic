@@ -6,17 +6,9 @@
 #include <iostream>
 #include <array>
 #include <numeric>
+#include "Enums.hpp"
 
 // Material is a wrapper for material properties
-
-enum MaterialDescription
-{
-    AffineIsotropic,
-    AffineFung,
-    MicromorphicIsotropicEringen,
-    MicromorphicIsotropicMindlin,
-    MicromorphicFung
-};
 
 class Material
 {
