@@ -238,7 +238,7 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     auto sigma_ = mfem::GridFunction(&dg_tensor_space);
-    CalcMicromorphicFungUnsymCauchyStress<3>(u, phi, material, sigma_);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy, 3>(u, phi, material, sigma_);
 
     auto vm_stress = mfem::GridFunction(&dg_scalar_space);
     CalcVonMisesStress(sigma_, vm_stress);

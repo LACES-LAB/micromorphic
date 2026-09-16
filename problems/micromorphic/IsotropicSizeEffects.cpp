@@ -160,7 +160,7 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction sigma_(&dg_2_space);
-    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
+    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy>(u, phi, material, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);

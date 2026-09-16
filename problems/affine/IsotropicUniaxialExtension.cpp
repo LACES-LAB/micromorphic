@@ -34,8 +34,6 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    auto start = std::chrono::system_clock::now();
-
     mfem::Mesh mesh = mfem::Mesh(mesh_file, 1, 1);
     int dim = mesh.Dimension();
 
@@ -66,9 +64,6 @@ int main(int argc, char** argv)
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, f, u);
 
-    auto end = std::chrono::system_clock::now();
-    std::chrono::duration<double> elapsed = end - start;
-
     auto dg_ec = mfem::DG_FECollection(0, dim, mfem::BasisType::GaussLegendre);
     auto dg_tensor_space = mfem::FiniteElementSpace(&mesh, &dg_ec, dim*dim);
 
@@ -76,13 +71,13 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     auto S = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineIsotropicPK2Stress(u, material, S);
+    CalcAffineIsotropicStress<StressConfiguration::PK2>(u, material, S);
 
     auto P = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineIsotropicPK1Stress(u, material, P);
+    CalcAffineIsotropicStress<StressConfiguration::PK1>(u, material, P);
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineIsotropicCauchyStress(u, material, sigma);
+    CalcAffineIsotropicStress<StressConfiguration::Cauchy>(u, material, sigma);
     
     double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
 

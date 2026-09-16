@@ -125,7 +125,7 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
                         
     auto sigma_ = mfem::GridFunction(&dg_tensor_space);
-    CalcMicromorphicFungUnsymCauchyStress<2>(u, phi, material, sigma_);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);

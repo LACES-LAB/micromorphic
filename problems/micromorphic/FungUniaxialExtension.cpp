@@ -58,8 +58,6 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    auto start = std::chrono::system_clock::now();
-
     mfem::Mesh mesh = mfem::Mesh(mesh_file, 1, 1);
     int dim = mesh.Dimension();
 
@@ -119,9 +117,6 @@ int main(int argc, char** argv)
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, b, x);
 
-    auto end = std::chrono::system_clock::now();
-    std::chrono::duration<double> elapsed = end - start;
-
     mfem::GridFunction u, phi;
     u.MakeRef(&u_space, x.GetBlock(0), 0);
     phi.MakeRef(&phi_space, x.GetBlock(1), 0);
@@ -132,16 +127,16 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_space_2);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction sigma_(&dg_space_2);
-    CalcMicromorphicFungUnsymCauchyStress<2>(u, phi, material, sigma_);
+    mfem::GridFunction S(&dg_space_2);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::PK2, 2>(u, phi, material, S);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcMicromorphicFungUnsymPK1Stress<2>(u, phi, material, P);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::PK1, 2>(u, phi, material, P);
 
-    mfem::GridFunction S(&dg_space_2);
-    CalcMicromorphicFungUnsymPK2Stress<2>(u, phi, material, S);
+    mfem::GridFunction sigma_(&dg_space_2);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
 
-    double free_energy = GetMicromorphicFungHelmholtzEnergy<2>(u, phi, material);
+    double free_energy = GetMicromorphicFungHelmholtzEnergy<NonlinearFormulation::Eringen, 2>(u, phi, material);
 
     std::ofstream file(VTK_result_file);
     file.precision(16);

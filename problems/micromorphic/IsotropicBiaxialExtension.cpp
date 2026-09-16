@@ -95,59 +95,27 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<DisplacementBC>(mfem::Vector({L, 0.}), 0., 1));
 
     std::unique_ptr<mfem::GridFunction> Grad_u, phi_bc;
-
-    NonlinearFormulation form = NonlinearFormulation::Physical;
-
-    switch (form)
+    
+    switch (bc_type)
     {
-        case NonlinearFormulation::Eringen:
-            switch (bc_type)
-            {
-                case 0:
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
-                    break;
-                case 1: 
-                    Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-                    phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
-                    ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-                    CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *phi_bc));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *phi_bc));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *phi_bc));
-                    break;
-                default:
-                    MFEM_ABORT("unkown boundary condition type");
-            }
+        case 0:
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0.));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0.));
             break;
-        
-        case NonlinearFormulation::Physical:
-            switch (bc_type)
-            {
-                case 0:
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0., 3));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, 0., 0));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0., 3));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 0));
-                    break;
-                case 1: 
-                    Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-                    ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *Grad_u));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *Grad_u));
-                    ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *Grad_u));
-                    break;
-                default:
-                    MFEM_ABORT("unkown boundary condition type");
-            }
-            break; 
-        
+        case 1: 
+            Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
+            //phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
+            //CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *Grad_u));
+            break;
         default:
-            break;
+            MFEM_ABORT("unkown boundary condition type");
     }
 
     std::vector<std::unique_ptr<TractionBC>> tr_bcs;
@@ -157,7 +125,7 @@ int main(int argc, char** argv)
     tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_mag, 0));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, form));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Physical));
     B.AddBoundaryIntegrator(new MicromorphicPK1TractionIntegrator());
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     B.SetTractionBoundaryConditions(tr_bcs);
@@ -180,14 +148,14 @@ int main(int argc, char** argv)
     mfem::GridFunction E(&dg_space_2);
     CalcGreenLagrangeStrain(u, E);
 
-    mfem::GridFunction sigma_(&dg_space_2);
-    CalcMicromorphicIsotropicUnsymCauchyStress(u, phi, material, sigma_);
+    mfem::GridFunction S(&dg_space_2);
+    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK2>(u, phi, material, S);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcMicromorphicIsotropicUnsymPK1Stress(u, phi, material, P);
+    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK1>(u, phi, material, P);
 
-    mfem::GridFunction S(&dg_space_2);
-    CalcMicromorphicIsotropicUnsymPK2Stress(u, phi, material, S);
+    mfem::GridFunction sigma_(&dg_space_2);
+    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy>(u, phi, material, sigma_);
 
     std::ofstream file(field_result_file);
     file.precision(16);
@@ -202,7 +170,7 @@ int main(int argc, char** argv)
 
     if (!free_energy_result_file.empty())
     {
-        double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
+        double free_energy = GetMicromorphicIsotropicHelmholtzEnergy<NonlinearFormulation::Physical>(u, phi, material);
 
         if (std::filesystem::exists(free_energy_result_file))
         {

@@ -106,7 +106,7 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineIsotropicCauchyStress(u, material, sigma);
+    CalcAffineIsotropicStress<StressConfiguration::Cauchy>(u, material, sigma);
 
     auto vm_stress = mfem::GridFunction(&dg_scalar_space);
     CalcVonMisesStress(sigma, vm_stress);

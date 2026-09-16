@@ -187,10 +187,10 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcMicromorphicRelativeStrain(u, phi, Eps);
+    CalcMicromorphicNonlinearRelativeStrain<NonlinearFormulation::Eringen>(u, phi, Eps);
 
     mfem::GridFunction sigma_(&dg_space);
-    CalcMicromorphicFungUnsymCauchyStress<2>(u, phi, material, sigma_);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
 
     std::ofstream file(ResultFile);
     file.precision(16);

@@ -18,4 +18,7 @@ enum class BCType {Constant, Function, Point, Grid};
 // Determines what material parameters are entered into the std::unordered_map
 enum class MaterialDescription {AffineIsotropic, AffineFung, MicromorphicIsotropic, MicromorphicFung};
 
+// Used to perscribe the configuration of the stress recovered
+enum class StressConfiguration {PK2, PK1, Cauchy};
+
 #endif

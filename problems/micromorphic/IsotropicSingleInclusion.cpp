@@ -128,21 +128,25 @@ int main(int argc, char** argv)
             ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
             break;
         case 1: 
+
+            // NEEDS TO BE FIXED
             ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc));
+
+            
             break;
         case 2:
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            //phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
             ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
+            //CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
             break;
         default:
             MFEM_ABORT("unkown boundary condition type");
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Physical));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();
@@ -171,7 +175,7 @@ int main(int argc, char** argv)
 
     if (!free_energy_result_file.empty())
     {
-        double free_energy = GetMicromorphicIsotropicHelmholtzEnergy(u, phi, material);
+        double free_energy = GetMicromorphicIsotropicHelmholtzEnergy<NonlinearFormulation::Physical>(u, phi, material);
 
         if (std::filesystem::exists(free_energy_result_file))
         {

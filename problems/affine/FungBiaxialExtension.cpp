@@ -88,13 +88,13 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     auto S = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineFungPK2Stress<2>(u, material, S);
+    CalcAffineFungStress<StressConfiguration::PK2, 2>(u, material, S);
 
     auto P = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineFungPK1Stress<2>(u, material, P);
+    CalcAffineFungStress<StressConfiguration::PK1, 2>(u, material, P);
                         
     auto sigma = mfem::GridFunction(&dg_tensor_space);
-    CalcAffineFungCauchyStress<2>(u, material, sigma);
+    CalcAffineFungStress<StressConfiguration::Cauchy, 2>(u, material, sigma);
 
     std::ofstream file(field_result_file);
     file.precision(16);

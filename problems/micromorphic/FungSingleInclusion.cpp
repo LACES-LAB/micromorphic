@@ -135,14 +135,17 @@ int main(int argc, char** argv)
             ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, 0.));
             break;
         case 1: 
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc));
+
+            // NEEDS TO BE FIXED
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, phi_inc)); 
+
             break;
         case 2:
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            //phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
             ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
+            //CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
             break;
         default:
             MFEM_ABORT("unkown boundary condition type");
@@ -178,7 +181,7 @@ int main(int argc, char** argv)
 
     if (!free_energy_result_file.empty())
     {
-        double free_energy = GetMicromorphicFungHelmholtzEnergy<2>(u, phi, material);
+        double free_energy = GetMicromorphicFungHelmholtzEnergy<NonlinearFormulation::Physical, 2>(u, phi, material);
 
         if (std::filesystem::exists(free_energy_result_file))
         {

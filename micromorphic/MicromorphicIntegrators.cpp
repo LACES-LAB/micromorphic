@@ -1823,7 +1823,6 @@ int MFI::MapVoigt(const int i, const int j)
     }
 }
 
-// Explicit instantiations of 2-D and 3-D cases
 template int MFI::MapVoigt<2>(const int i, const int j);
 template int MFI::MapVoigt<3>(const int i, const int j);
 
@@ -1865,7 +1864,6 @@ void MFI::ComputeLambda()
     }
 }
 
-// Explicit instantiations of 2-D and 3-D cases 
 template void MFI::ComputeLambda<2>();
 template void MFI::ComputeLambda<3>();
 
@@ -1915,7 +1913,6 @@ void MFI::ComputedLambdadE()
     }
 }
 
-// Explicit instantiations of 2-D and 3-D cases 
 template void MFI::ComputedLambdadE<2>();
 template void MFI::ComputedLambdadE<3>();
 
@@ -1957,7 +1954,6 @@ void MFI::ComputeA()
     }
 }
 
-// Explicit instantiations of 2-D and 3-D cases
 template void MFI::ComputeA<2>();
 template void MFI::ComputeA<3>();
 
@@ -2094,7 +2090,6 @@ void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& 
     }
 }
 
-// Explicit instantiation of 2-D / 3-D and formulation combinations
 template void MFI::ComputeFungBLMResidual<NonlinearFormulation::Eringen, 2>(const mfem::Array<const mfem::FiniteElement*>& el, 
                                                                     mfem::ElementTransformation& Tr, 
                                                                     const mfem::Array<const mfem::Vector*>& elfun,
@@ -2340,7 +2335,6 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
     }
 }
 
-// Explicit instantiation of 2-D / 3-D and formulation combinations
 template void MFI::ComputeFungBLMuGradient<NonlinearFormulation::Eringen, 2>(const mfem::Array<const mfem::FiniteElement*>& el,
                                                                                 mfem::ElementTransformation& Tr,
                                                                                 const mfem::Array<const mfem::Vector*>& elfun,
