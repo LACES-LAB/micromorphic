@@ -25,7 +25,7 @@ TEST_CASE("Affine Isotropic 2-D Quadrilateral Nonlinear MoMS Solve")
     ComputeExactDisplacements(u_exact);
 
     auto mms_residual = mfem::GridFunction(&u_space);
-    ManufactureAffineBLMResidual(u_space, material, mms_residual);
+    ManufactureAffineBLMResidual<MaterialDescription::AffineIsotropic>(u_space, material, mms_residual);
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);
@@ -76,7 +76,7 @@ TEST_CASE("Affine Isotropic 2-D Triangle Nonlinear MoMS Solve")
     ComputeExactDisplacements(u_exact);
 
     auto mms_residual = mfem::GridFunction(&u_space);
-    ManufactureAffineBLMResidual(u_space, material, mms_residual);
+    ManufactureAffineBLMResidual<MaterialDescription::AffineIsotropic>(u_space, material, mms_residual);
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);

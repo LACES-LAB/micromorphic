@@ -51,12 +51,15 @@ template<LinearFormulation form, int dim>
 void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b);
 
 // Compute the micromorphic BLM residual in the undeformed configuration for the 2-D manufactured solution
+template<NonlinearFormulation form, MaterialDescription descr>
 void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
                                         Material& material, mfem::Vector& BLM_residual);
 
 // Compute the micromorphic BAM residual in the undeformed configuration for the 2-D manufactured solution
+template<NonlinearFormulation form>
 void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
                                         Material& material, mfem::Vector& BAM_residual);
 
 // Compute the affine BLM residual in the undeformed configuration for the 2-D manufactured solution
+template<MaterialDescription descr>
 void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, Material& material, mfem::Vector& BLM_residual);

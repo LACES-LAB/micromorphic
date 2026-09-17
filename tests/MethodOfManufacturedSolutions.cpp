@@ -29,8 +29,8 @@ double ComputeTotalError(const mfem::Vector& solved, const mfem::Vector& exact)
 
 void ComputeExactDisplacements(mfem::GridFunction& u_exact)
 {
-    int NE = u_exact.FESpace()->GetNE();
-    int dim = u_exact.FESpace()->GetMesh()->SpaceDimension();
+    const int NE = u_exact.FESpace()->GetNE();
+    const int dim = u_exact.FESpace()->GetMesh()->SpaceDimension();
     mfem::Array<int> u_vdofs;
     mfem::DenseMatrix coords;
 
@@ -73,8 +73,8 @@ void ComputeExactDisplacements(mfem::GridFunction& u_exact)
 
 void ComputeExactMicroDisplacementGradients(mfem::GridFunction& phi_exact)
 {
-    int NE = phi_exact.FESpace()->GetNE();
-    int dim = phi_exact.FESpace()->GetMesh()->SpaceDimension();
+    const int NE = phi_exact.FESpace()->GetNE();
+    const int dim = phi_exact.FESpace()->GetMesh()->SpaceDimension();
     mfem::Array<int> phi_vdofs;
     mfem::DenseMatrix coords;
 
@@ -787,7 +787,7 @@ template void Manufacturef<LinearFormulation::Eringen, 3>(mfem::FiniteElementSpa
 template<LinearFormulation form, int dim>
 void ManufacturePsi(mfem::FiniteElementSpace* phi_space, MicromorphicIsotropicMaterial& material, mfem::Vector& b)
 {
-    int NE = phi_space->GetNE();
+    const int NE = phi_space->GetNE();
     mfem::Vector N, Psi(dim*(dim+1)/2);
     mfem::Array<int> phi_vdofs;
     double weight;
@@ -874,6 +874,7 @@ template void ManufacturePsi<LinearFormulation::Eringen, 3>(mfem::FiniteElementS
                                                             MicromorphicIsotropicMaterial& material,
                                                             mfem::Vector& b);
 
+template<NonlinearFormulation form>
 mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* Tr, 
                                                     const mfem::IntegrationPoint& int_point, 
                                                     Material& material)
@@ -897,29 +898,58 @@ mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* 
     ip_BLM_res[0] = 3.*x*(lambda + tau)*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
                         + 6.*std::pow(y,2) + 2.);
     ip_BLM_res[0] += 6.*x*(mu + sigma)*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 2.);
-    ip_BLM_res[0] += 2.*eta*x*(27.*std::pow(x,4) + 30.*std::pow(x,2) + 9.*std::pow(y,4) 
-                        + 12.*std::pow(y,2) + 4.);
-    ip_BLM_res[0] += 2.*kappa*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) 
-                        + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y +
-                        4.*x + 6.*std::pow(y,3) + y);
-    ip_BLM_res[0] += 2.*nu*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) +
-                        6.*std::pow(x,2)*y + 4.*x + y);
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BLM_res[0] += 2.*eta*x*(27.*std::pow(x,4) + 30.*std::pow(x,2) + 9.*std::pow(y,4) 
+                            + 12.*std::pow(y,2) + 4.);
+        ip_BLM_res[0] += 2.*kappa*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) 
+                            + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y +
+                            4.*x + 6.*std::pow(y,3) + y);
+        ip_BLM_res[0] += 2.*nu*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) +
+                            6.*std::pow(x,2)*y + 4.*x + y);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BLM_res[0] += 4.*eta*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
+        ip_BLM_res[0] += -2.*kappa*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
+                                    + 3.*std::pow(x, 2)*y - 2.*x + 6.*std::pow(y, 3) + y);
+        ip_BLM_res[0] += 2.*nu*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
+    }
 
     // R_y component 
     ip_BLM_res[1] = 3.*y*(lambda + tau)*(9.*std::pow(x,4) + 6.*std::pow(x,2) + 27.*std::pow(y,4) 
                         + 18.*std::pow(y,2) + 2.);
     ip_BLM_res[1] += 6.*y*(mu + sigma)*(27.*std::pow(y,4) + 18.*std::pow(y,2) + 2.);
-    ip_BLM_res[1] += 2.*eta*y*(9.*std::pow(x,4) + 12.*std::pow(x,2) + 27.*std::pow(y,4) 
-                        + 30.*std::pow(y,2) + 4.);
-    ip_BLM_res[1] += 2.*kappa*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) + 
-                        9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x +27.*std::pow(y,5)
-                        + 30.*std::pow(y,3) + 4.*y);
-    ip_BLM_res[1] += 2.*nu*(9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 27.*std::pow(y,5) 
-                        + 30.*std::pow(y,3) + 4.*y);
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BLM_res[1] += 2.*eta*y*(9.*std::pow(x,4) + 12.*std::pow(x,2) + 27.*std::pow(y,4) 
+                            + 30.*std::pow(y,2) + 4.);
+        ip_BLM_res[1] += 2.*kappa*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) + 
+                            9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x +27.*std::pow(y,5)
+                            + 30.*std::pow(y,3) + 4.*y);
+        ip_BLM_res[1] += 2.*nu*(9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 27.*std::pow(y,5) 
+                            + 30.*std::pow(y,3) + 4.*y);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BLM_res[1] += 4.*eta*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
+        ip_BLM_res[1] += -2.*kappa*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
+                                    + 3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+        ip_BLM_res[1] += -2.*nu*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+    }
 
     return std::move(ip_BLM_res);
 }
 
+template mfem::Vector GetIPMicromorphicIsotropicBLMResidual<NonlinearFormulation::Eringen>(mfem::ElementTransformation* Tr, 
+                                                            const mfem::IntegrationPoint& int_point, Material& material);
+    
+template mfem::Vector GetIPMicromorphicIsotropicBLMResidual<NonlinearFormulation::Physical>(mfem::ElementTransformation* Tr, 
+                                                            const mfem::IntegrationPoint& int_point, Material& material);
+
+template<NonlinearFormulation form>
 mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr, 
                                                 const mfem::IntegrationPoint& int_point, 
                                                 Material& material)
@@ -983,13 +1013,24 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
     ip_BLM_res[0] += 3.*x*tau*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 9.*std::pow(y,4) 
                         + 6.*std::pow(y,2) + 2.);
     ip_BLM_res[0] += 6.*x*sigma*(27.*std::pow(x,4) + 18.*std::pow(x,2) + 2.);
-    ip_BLM_res[0] += 2.*eta*x*(27.*std::pow(x,4) + 30.*std::pow(x,2) + 9.*std::pow(y,4) 
-                        + 12.*std::pow(y,2) + 4.);
-    ip_BLM_res[0] += 2.*kappa*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) 
-                        + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y +
-                        4.*x + 6.*std::pow(y,3) + y);
-    ip_BLM_res[0] += 2.*nu*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) +
-                        6.*std::pow(x,2)*y + 4.*x + y);
+    
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BLM_res[0] += 2.*eta*x*(27.*std::pow(x,4) + 30.*std::pow(x,2) + 9.*std::pow(y,4) 
+                            + 12.*std::pow(y,2) + 4.);
+        ip_BLM_res[0] += 2.*kappa*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) 
+                            + 18.*std::pow(x,2)*std::pow(y,3) + 6.*std::pow(x,2)*y +
+                            4.*x + 6.*std::pow(y,3) + y);
+        ip_BLM_res[0] += 2.*nu*(27.*std::pow(x,5) + 9.*std::pow(x,4)*y + 30.*std::pow(x,3) +
+                            6.*std::pow(x,2)*y + 4.*x + y);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BLM_res[0] += 4.*eta*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
+        ip_BLM_res[0] += -2.*kappa*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
+                                    + 3.*std::pow(x, 2)*y - 2.*x + 6.*std::pow(y, 3) + y);
+        ip_BLM_res[0] += 2.*nu*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
+    }
 
     // R_y component 
     ip_BLM_res[1] = A1*A5 * ( 729.*std::pow(x,11)*std::pow(y,2) + 243.*std::pow(x,11) 
@@ -1030,26 +1071,45 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
                         + 81.*A3*std::pow(x,4)*std::pow(y,4)/2. + 27.*A3*std::pow(x,4)*std::pow(y,2) 
                         + 27.*A3*std::pow(x,2)*std::pow(y,4) + 18.*A3*std::pow(x,2)*std::pow(y,2) );
     ip_BLM_res[1] += 3.*y*tau*(9.*std::pow(x,4) + 6.*std::pow(x,2) + 27.*std::pow(y,4) 
-                        + 18.*std::pow(y,2) + 2.);
+                    + 18.*std::pow(y,2) + 2.);
     ip_BLM_res[1] += 6.*y*sigma*(27.*std::pow(y,4) + 18.*std::pow(y,2) + 2.);
-    ip_BLM_res[1] += 2.*eta*y*(9.*std::pow(x,4) + 12.*std::pow(x,2) + 27.*std::pow(y,4) 
-                        + 30.*std::pow(y,2) + 4.);
-    ip_BLM_res[1] += 2.*kappa*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) + 
-                        9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x +27.*std::pow(y,5)
-                        + 30.*std::pow(y,3) + 4.*y);
-    ip_BLM_res[1] += 2.*nu*(9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 27.*std::pow(y,5) 
-                        + 30.*std::pow(y,3) + 4.*y);
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BLM_res[1] += 2.*eta*y*(9.*std::pow(x,4) + 12.*std::pow(x,2) + 27.*std::pow(y,4) 
+                            + 30.*std::pow(y,2) + 4.);
+        ip_BLM_res[1] += 2.*kappa*(18.*std::pow(x,3)*std::pow(y,2) + 6.*std::pow(x,3) + 
+                            9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x +27.*std::pow(y,5)
+                            + 30.*std::pow(y,3) + 4.*y);
+        ip_BLM_res[1] += 2.*nu*(9.*x*std::pow(y,4) + 6.*x*std::pow(y,2) + x + 27.*std::pow(y,5) 
+                            + 30.*std::pow(y,3) + 4.*y);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BLM_res[1] += 4.*eta*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
+        ip_BLM_res[1] += -2.*kappa*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
+                                    + 3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+        ip_BLM_res[1] += -2.*nu*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+    }
 
     return std::move(ip_BLM_res);
 }
 
+template mfem::Vector GetIPMicromorphicFungBLMResidual<NonlinearFormulation::Eringen>(mfem::ElementTransformation* Tr, 
+                                                        const mfem::IntegrationPoint& int_point, Material& material);
+                                                        
+template mfem::Vector GetIPMicromorphicFungBLMResidual<NonlinearFormulation::Physical>(mfem::ElementTransformation* Tr, 
+                                                        const mfem::IntegrationPoint& int_point, Material& material);
+
+template<NonlinearFormulation form, MaterialDescription descr>
 void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
                                         Material& material, mfem::Vector& BLM_residual)
 {
-    int NE = fespaces[0]->GetNE();
-    int dim = fespaces[0]->GetMesh()->SpaceDimension();
+    const int NE = fespaces[0]->GetNE();
+    const int dim = fespaces[0]->GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim);
     mfem::Array<int> u_vdofs;
+    double weight;
 
     for(int el=0; el<NE; el++)
     {
@@ -1069,26 +1129,58 @@ void ManufactureMicromorphicBLMResidual(const mfem::Array<mfem::FiniteElementSpa
         {
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_u->CalcShape(int_point, N);
+            Tr->SetIntPoint(&int_point);
+            weight = int_point.weight*Tr->Weight();
 
-            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic)
+            if constexpr (descr == MaterialDescription::MicromorphicIsotropic)
             {
-                ip_res = GetIPMicromorphicIsotropicBLMResidual(Tr, int_point, material);
+                if constexpr (form == NonlinearFormulation::Eringen)
+                {
+                    ip_res = GetIPMicromorphicIsotropicBLMResidual<NonlinearFormulation::Eringen>(Tr, int_point, material);
+                }
+                else if constexpr (form == NonlinearFormulation::Physical)
+                {
+                    ip_res = GetIPMicromorphicIsotropicBLMResidual<NonlinearFormulation::Physical>(Tr, int_point, material);
+                }
             }
-            else if (material.GetMaterialDescription() == MaterialDescription::MicromorphicFung)
+            else if constexpr (descr == MaterialDescription::MicromorphicFung)
             {
-                ip_res = GetIPMicromorphicFungBLMResidual(Tr, int_point, material);
+                if constexpr (form == NonlinearFormulation::Eringen)
+                {
+                    ip_res = GetIPMicromorphicFungBLMResidual<NonlinearFormulation::Eringen>(Tr, int_point, material);
+                }
+                else if constexpr (form == NonlinearFormulation::Physical)
+                {
+                    ip_res = GetIPMicromorphicFungBLMResidual<NonlinearFormulation::Physical>(Tr, int_point, material);
+                }
             }
-            else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
 
             for (int i=0; i<dof; i++)
             {
-                BLM_residual[u_vdofs[i]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[0];
-                BLM_residual[u_vdofs[i+dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[1];
+                BLM_residual[u_vdofs[i]] -= N[i]*ip_res[0]*weight;
+                BLM_residual[u_vdofs[i+dof]] -= N[i]*ip_res[1]*weight;
             }
         }
     }
 }
 
+template void ManufactureMicromorphicBLMResidual<NonlinearFormulation::Eringen, MaterialDescription::MicromorphicIsotropic>
+                                                (const mfem::Array<mfem::FiniteElementSpace*> fespaces, Material& material, 
+                                                mfem::Vector& BLM_residual);
+
+template void ManufactureMicromorphicBLMResidual<NonlinearFormulation::Physical, MaterialDescription::MicromorphicIsotropic>
+                                                (const mfem::Array<mfem::FiniteElementSpace*> fespaces, Material& material, 
+                                                mfem::Vector& BLM_residual);
+
+template void ManufactureMicromorphicBLMResidual<NonlinearFormulation::Eringen, MaterialDescription::MicromorphicFung>
+                                                (const mfem::Array<mfem::FiniteElementSpace*> fespaces, Material& material, 
+                                                mfem::Vector& BLM_residual);
+
+template void ManufactureMicromorphicBLMResidual<NonlinearFormulation::Physical, MaterialDescription::MicromorphicFung>
+                                                (const mfem::Array<mfem::FiniteElementSpace*> fespaces, Material& material, 
+                                                mfem::Vector& BLM_residual);
+
+template<NonlinearFormulation form>
 mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* Tr, 
                                                     const mfem::IntegrationPoint& int_point,
                                                     Material& material)
@@ -1149,13 +1241,27 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
                         + 18.*std::pow(y,4) + 4.*std::pow(y,2) + 1.);
     ip_BAM_res[0] += 2.*tau11*(3.*std::pow(x,2) + 1.)*(42.*std::pow(x,4) + 6.*std::pow(x,3)*y
                         + 15.*std::pow(x,2)*std::pow(y,2) + 21.*std::pow(x,2) + 6.*x*y + std::pow(y,2) + 1.);
-    ip_BAM_res[0] -= 3.*tau*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,4) + 2.*std::pow(x,2) 
-                        + 3.*std::pow(y,4) + 2.*std::pow(y,2)) / 2.;
-    ip_BAM_res[0] -= 3.*sigma*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 2.);
-    ip_BAM_res[0] -= (eta-tau)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,4) + 4.*std::pow(x,2) 
-                        + 3.*std::pow(y,4) + 4.*std::pow(y,2));
-    ip_BAM_res[0] -= (nu-sigma)*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 4.);
-    ip_BAM_res[0] -= (kappa-sigma)*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 4.);
+    
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BAM_res[0] -= 3.*tau*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,4) + 2.*std::pow(x,2) 
+                            + 3.*std::pow(y,4) + 2.*std::pow(y,2)) / 2.;
+        ip_BAM_res[0] -= 3.*sigma*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 2.);
+        ip_BAM_res[0] -= (eta-tau)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,4) + 4.*std::pow(x,2) 
+                            + 3.*std::pow(y,4) + 4.*std::pow(y,2));
+        ip_BAM_res[0] -= (nu-sigma)*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 4.);
+        ip_BAM_res[0] -= (kappa-sigma)*std::pow(x,2)*std::pow(3.*std::pow(x,2) + 1., 2)*(3.*std::pow(x,2) + 4.);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BAM_res[0] += 3.*tau*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 4) 
+                                + 2.*std::pow(x, 2) + 3.*std::pow(y, 4) + 2.*std::pow(y, 2))/2.;
+        ip_BAM_res[0] += 3.*sigma*std::pow(x, 2)*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 2) + 2.);
+        ip_BAM_res[0] += 2.*(eta - tau)*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 4) 
+                                            + std::pow(x, 2) + 3.*std::pow(y, 4) + std::pow(y, 2));
+        ip_BAM_res[0] += 2.*std::pow(x, 2)*(kappa - sigma)*std::pow(3.*std::pow(x, 2) + 1., 3);
+        ip_BAM_res[0] += 2.*std::pow(x, 2)*(nu - sigma)*std::pow(3.*std::pow(x, 2) + 1., 3);
+    }
 
     // R_xy component
     ip_BAM_res[1] = 2.*tau1*(3.*std::pow(x,2) + 1.)*(42.*std::pow(x,4) + 30.*std::pow(x,3)*y 
@@ -1191,10 +1297,21 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
     ip_BAM_res[1] += 2.*tau11*(3.*std::pow(x,2) + 1.)*(21.*std::pow(x,4) + 6.*std::pow(x,3)*y 
                     + 30.*std::pow(x,2)*std::pow(y,2) + 18.*std::pow(x,2) + 12.*x*std::pow(y,3)+ 2.*x*y 
                     + 2.*std::pow(y,2) + 1.);
-    ip_BAM_res[1] -= (nu-sigma)*(std::pow(x,2) + std::pow(y,2))*(3.*std::pow(x,2) + 1.) 
-                       *std::pow((3.*std::pow(y,2) + 1.), 2); // Transposed
-    ip_BAM_res[1] -= (kappa-sigma)*(std::pow(x,2) + std::pow(y,2))*std::pow((3.*std::pow(x,2) + 1.), 2) 
-                       *(3.*std::pow(y,2) + 1.); // Transposed
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BAM_res[1] -= (nu-sigma)*(std::pow(x,2) + std::pow(y,2))*(3.*std::pow(x,2) + 1.) 
+                        *std::pow((3.*std::pow(y,2) + 1.), 2);
+        ip_BAM_res[1] -= (kappa-sigma)*(std::pow(x,2) + std::pow(y,2))*std::pow((3.*std::pow(x,2) + 1.), 2) 
+                        *(3.*std::pow(y,2) + 1.);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BAM_res[1] += -(kappa - sigma)*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
+                                        *std::pow(3.*std::pow(y, 2) + 1., 2);
+        ip_BAM_res[1] += -(nu - sigma)*(std::pow(x, 2) + std::pow(y, 2))*std::pow(3.*std::pow(x, 2) + 1., 2)
+                                        *(3.*std::pow(y, 2) + 1.);
+    }
 
     // R_yx component 
     ip_BAM_res[2] = 2.*tau1*(3.*std::pow(y,2) + 1.)*(15.*std::pow(x,4) + 24.*std::pow(x,3)*y 
@@ -1228,10 +1345,21 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
                         + 15.*std::pow(y,2) + 2.);
     ip_BAM_res[2] += 2.*tau11*(3.*std::pow(y,2) + 1.)*(12.*std::pow(x,3)*y + 30.*std::pow(x,2)*std::pow(y,2)
                         + 2.*std::pow(x,2) + 6.*x*std::pow(y,3) + 2.*x*y + 21.*std::pow(y,4) + 18.*std::pow(y,2) + 1.);
-    ip_BAM_res[2] -= (nu-sigma)*(std::pow(x,2) + std::pow(y,2))*std::pow((3.*std::pow(x,2) + 1.), 2) 
-                       *(3.*std::pow(y,2) + 1.); // Transposed
-    ip_BAM_res[2] -= (kappa-sigma)*(std::pow(x,2) + std::pow(y,2))*(3.*std::pow(x,2) + 1.) 
-                       *std::pow((3.*std::pow(y,2) + 1.), 2); // Transposed
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BAM_res[2] -= (nu-sigma)*(std::pow(x,2) + std::pow(y,2))*std::pow((3.*std::pow(x,2) + 1.), 2) 
+                        *(3.*std::pow(y,2) + 1.);
+        ip_BAM_res[2] -= (kappa-sigma)*(std::pow(x,2) + std::pow(y,2))*(3.*std::pow(x,2) + 1.) 
+                        *std::pow((3.*std::pow(y,2) + 1.), 2);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BAM_res[2] += -(kappa - sigma)*(std::pow(x, 2) + std::pow(y, 2))
+                            *std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(y, 2) + 1.);
+        ip_BAM_res[2] += -(nu - sigma)*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
+                            *std::pow(3.*std::pow(y, 2) + 1., 2);
+    }
 
     // R_yy component
     ip_BAM_res[3] = 2.*tau1*(3.*std::pow(y,2) + 1.)*(9.*std::pow(x,2)*std::pow(y,2) + 9.*std::pow(x,2) 
@@ -1264,24 +1392,46 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
                         + 25.*std::pow(y,2) + 1.);
     ip_BAM_res[3] += 2.*tau11*(3.*std::pow(y,2) + 1.)*(15.*std::pow(x,2)*std::pow(y,2) + std::pow(x,2)
                         + 6.*x*std::pow(y,3) + 6.*x*y + 42.*std::pow(y,4) + 21.*std::pow(y,2) + 1.);
-    ip_BAM_res[3] -= 3.*tau*std::pow(3.*std::pow(y,2) + 1., 2) *(3.*std::pow(x,4) + 2.*std::pow(x,2) 
+
+    if constexpr (form == NonlinearFormulation::Eringen)
+    {
+        ip_BAM_res[3] -= 3.*tau*std::pow(3.*std::pow(y,2) + 1., 2) *(3.*std::pow(x,4) + 2.*std::pow(x,2) 
                         + 3.*std::pow(y,4) + 2.*std::pow(y,2)) / 2.;
-    ip_BAM_res[3] -= 3.*sigma*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 2.);
-    ip_BAM_res[3] -= (eta-tau)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(x,4) + 4.*std::pow(x,2) 
-                        + 3.*std::pow(y,4) + 4.*std::pow(y,2));
-    ip_BAM_res[3] -= (nu-sigma)*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 4.);
-    ip_BAM_res[3] -= (kappa-sigma)*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 4.);
+        ip_BAM_res[3] -= 3.*sigma*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 2.);
+        ip_BAM_res[3] -= (eta-tau)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(x,4) + 4.*std::pow(x,2) 
+                            + 3.*std::pow(y,4) + 4.*std::pow(y,2));
+        ip_BAM_res[3] -= (nu-sigma)*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 4.);
+        ip_BAM_res[3] -= (kappa-sigma)*std::pow(y,2)*std::pow(3.*std::pow(y,2) + 1., 2)*(3.*std::pow(y,2) + 4.);
+    }
+    else if constexpr (form == NonlinearFormulation::Physical)
+    {
+        ip_BAM_res[3] += 3.*tau*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(x, 4) 
+                                + 2.*std::pow(x, 2) + 3.*std::pow(y, 4) + 2.*std::pow(y, 2))/2.;
+        ip_BAM_res[3] += 3.*sigma*std::pow(y, 2)*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(y, 2) + 2.);
+        ip_BAM_res[3] += 2.*(eta - tau)*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(x, 4) 
+                                        + std::pow(x, 2) + 3.*std::pow(y, 4) + std::pow(y, 2));
+        ip_BAM_res[3] += 2.*std::pow(y, 2)*(kappa - sigma)*std::pow(3.*std::pow(y, 2) + 1., 3);
+        ip_BAM_res[3] += 2.*std::pow(y, 2)*(nu - sigma)*std::pow(3.*std::pow(y, 2) + 1., 3);
+    }
 
     return std::move(ip_BAM_res);
 }
 
+template mfem::Vector GetIPMicromorphicIsotropicBAMResidual<NonlinearFormulation::Eringen>(mfem::ElementTransformation* Tr, 
+                                                            const mfem::IntegrationPoint& int_point, Material& material);
+
+template mfem::Vector GetIPMicromorphicIsotropicBAMResidual<NonlinearFormulation::Physical>(mfem::ElementTransformation* Tr, 
+                                                            const mfem::IntegrationPoint& int_point, Material& material);
+
+template<NonlinearFormulation form>
 void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
                                         Material& material, mfem::Vector& BAM_residual)
 {
-    int NE = fespaces[1]->GetNE();
-    int dim = fespaces[1]->GetMesh()->SpaceDimension();
+    const int NE = fespaces[1]->GetNE();
+    const int dim = fespaces[1]->GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim*dim);
     mfem::Array<int> phi_vdofs;
+    double weight;
 
     for(int el=0; el<NE; el++)
     {
@@ -1301,24 +1451,34 @@ void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpa
         {
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             el_phi->CalcShape(int_point, N);
+            Tr->SetIntPoint(&int_point);
+            weight = int_point.weight*Tr->Weight();
 
-            if (material.GetMaterialDescription() == MaterialDescription::MicromorphicIsotropic ||
-                material.GetMaterialDescription() == MaterialDescription::MicromorphicFung)
+            if constexpr (form == NonlinearFormulation::Eringen)
             {
-                ip_res = GetIPMicromorphicIsotropicBAMResidual(Tr, int_point, material);
+                ip_res = GetIPMicromorphicIsotropicBAMResidual<NonlinearFormulation::Eringen>(Tr, int_point, material);
             }
-            else {MFEM_ABORT("Invalid material description used in finite deformation MoMS.");}
+            else if constexpr (form == NonlinearFormulation::Physical)
+            {
+                ip_res = GetIPMicromorphicIsotropicBAMResidual<NonlinearFormulation::Physical>(Tr, int_point, material);
+            }
 
             for (int i=0; i<dof; i++)
             {
-                BAM_residual[phi_vdofs[i]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[0];
-                BAM_residual[phi_vdofs[i+dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[1];
-                BAM_residual[phi_vdofs[i+2*dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[2];
-                BAM_residual[phi_vdofs[i+3*dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[3];
+                BAM_residual[phi_vdofs[i]] -= N[i]*ip_res[0]*weight;
+                BAM_residual[phi_vdofs[i+dof]] -= N[i]*ip_res[1]*weight;
+                BAM_residual[phi_vdofs[i+2*dof]] -= N[i]*ip_res[2]*weight;
+                BAM_residual[phi_vdofs[i+3*dof]] -= N[i]*ip_res[3]*weight;
             }
         }
     }
 }
+
+template void ManufactureMicromorphicBAMResidual<NonlinearFormulation::Eringen>(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                    Material& material, mfem::Vector& BAM_residual);
+        
+template void ManufactureMicromorphicBAMResidual<NonlinearFormulation::Physical>(const mfem::Array<mfem::FiniteElementSpace*> fespaces, 
+                                                    Material& material, mfem::Vector& BAM_residual);
 
 mfem::Vector GetIPAffineIsotropicBLMResidual(mfem::ElementTransformation* Tr, 
                                                 const mfem::IntegrationPoint& int_point, 
@@ -1445,14 +1605,16 @@ mfem::Vector GetIPAffineFungBLMResidual(mfem::ElementTransformation* Tr,
     return std::move(ip_BLM_res);
 }
 
+template<MaterialDescription descr>
 void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, Material& material, mfem::Vector& BLM_residual)
 {
     BLM_residual = 0.;
 
-    int NE = fespace.GetNE();
-    int dim = fespace.GetMesh()->SpaceDimension();
+    const int NE = fespace.GetNE();
+    const int dim = fespace.GetMesh()->SpaceDimension();
     mfem::Vector N, ip_res(dim);
     mfem::Array<int> vdofs;
+    double weight;
 
     for(int el=0; el<NE; el++)
     {
@@ -1470,22 +1632,29 @@ void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, Material& m
         {
             const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
             FE->CalcShape(int_point, N);
+            Tr->SetIntPoint(&int_point);
+            weight = int_point.weight*Tr->Weight();
 
-            if (material.GetMaterialDescription() == MaterialDescription::AffineIsotropic)
+            if constexpr (descr == MaterialDescription::AffineIsotropic)
             {
                 ip_res= GetIPAffineIsotropicBLMResidual(Tr, int_point, material);
             }
-            else if (material.GetMaterialDescription() == MaterialDescription::AffineFung)
+            else if constexpr (descr == MaterialDescription::AffineFung)
             {
                 ip_res = GetIPAffineFungBLMResidual(Tr, int_point, material);
             }
-            else {MFEM_ABORT("Unrecognized material description.");}
 
             for (int i=0; i<dof; i++)
             {
-                BLM_residual[vdofs[i]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[0];
-                BLM_residual[vdofs[i+dof]] -= int_point.weight*Tr->Weight()*N[i]*ip_res[1];
+                BLM_residual[vdofs[i]] -= N[i]*ip_res[0]*weight;
+                BLM_residual[vdofs[i+dof]] -= N[i]*ip_res[1]*weight;
             }
         }
     }    
 }
+
+template void ManufactureAffineBLMResidual<MaterialDescription::AffineIsotropic>(mfem::FiniteElementSpace& fespace, 
+                                            Material& material, mfem::Vector& BLM_residual);
+
+template void ManufactureAffineBLMResidual<MaterialDescription::AffineFung>(mfem::FiniteElementSpace& fespace, 
+                                            Material& material, mfem::Vector& BLM_residual);
