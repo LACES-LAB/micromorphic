@@ -158,20 +158,12 @@ int main(int argc, char** argv)
     mfem::GridFunction S(&dg_space_2);
     CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK2, 2>(u, phi, material, S);
 
-    mfem::GridFunction P(&dg_space_2);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK1, 2>(u, phi, material, P);
-
-    mfem::GridFunction sigma_(&dg_space_2);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
-
     std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
     phi.SaveVTK(file, "phi", 0);
     E.SaveVTK(file, "E", 0);
-    sigma_.SaveVTK(file, "sigma", 0);
-    P.SaveVTK(file, "P", 0);
     S.SaveVTK(file, "S", 0);
     file.close();
 

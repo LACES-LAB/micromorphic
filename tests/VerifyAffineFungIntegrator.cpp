@@ -29,7 +29,7 @@ TEST_CASE("Affine Fung 2-D Quadrilateral Nonlinear MoMS Solve")
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);
-    std::uniform_real_distribution<> dist(0.99, 1.01); // Random solution 1% off
+    std::uniform_real_distribution<> dist(0.95, 1.05); // Random solution 5% off
     
     auto x = mfem::GridFunction(&u_space);
     for (int i=0; i<u_exact.Size(); i++) {x[i] = u_exact[i]*dist(gen);}
@@ -80,7 +80,7 @@ TEST_CASE("Affine Fung 2-D Triangle Nonlinear MoMS Solve")
 
     // Create the initial guess based on the perturbed exact solution
     std::mt19937 gen(2025);
-    std::uniform_real_distribution<> dist(0.99, 1.01); // Random solution 1% off
+    std::uniform_real_distribution<> dist(0.95, 1.05); // Random solution 5% off
     
     auto x = mfem::GridFunction(&u_space);
     for (int i=0; i<u_exact.Size(); i++) {x[i] = u_exact[i]*dist(gen);}
@@ -289,7 +289,7 @@ TEST_CASE("Affine Fung MoMS Convergence")
 
         // Create the initial guess based on the perturbed exact solution
         std::mt19937 gen(2025);
-        std::uniform_real_distribution<> dist(0.99, 1.01); // Random solution 1% off
+        std::uniform_real_distribution<> dist(0.98, 1.02); // Random solution 2% off
         
         auto x = mfem::GridFunction(&u_space);
         for (int i=0; i<u_exact.Size(); i++) {x[i] = u_exact[i]*dist(gen);}

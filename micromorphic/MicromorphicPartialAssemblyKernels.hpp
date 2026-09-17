@@ -41,10 +41,10 @@ void MicromorphicTopLeftAddMultPA(const int nDofs, const mfem::FiniteElementSpac
     {
         MFEM_FOREACH_THREAD(p, x, numPoints)
         {
-            auto invJ = mfem::internal::inv(mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
-            const mfem::real_t weight = ipWeights_dev[p] / mfem::internal::det(invJ); // Note 1/det(invJ) = det(J))
+            auto invJ = mfem::future::inv(mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
+            const mfem::real_t weight = ipWeights_dev[p] / mfem::future::det(invJ); // Note 1/det(invJ) = det(J))
 
-            mfem::internal::tensor<mfem::real_t, d, d> grad_u;
+            mfem::future::tensor<mfem::real_t, d, d> grad_u;
             for (int i=0; i<d; i++)
             {
                 for (int j=0; j<d; j++)
@@ -132,10 +132,10 @@ void MicromorphicTopRightAddMultPA(const int nDofs, const mfem::FiniteElementSpa
     {
         MFEM_FOREACH_THREAD(p, x, numPoints)
         {
-            auto invJ = mfem::internal::inv(mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
-            const mfem::real_t weight = ipWeights_dev[p] / mfem::internal::det(invJ); // Note 1/det(invJ) = det(J))
+            auto invJ = mfem::future::inv(mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
+            const mfem::real_t weight = ipWeights_dev[p] / mfem::future::det(invJ); // Note 1/det(invJ) = det(J))
 
-            mfem::internal::tensor<mfem::real_t, d, d> phi;
+            mfem::future::tensor<mfem::real_t, d, d> phi;
             for (int i=0; i<d; i++)
             {
                 for (int j=0; j<d; j++)
@@ -223,10 +223,10 @@ void MicromorphicBottomLeftAddMultPA(const int nDofs, const mfem::FiniteElementS
     {
         MFEM_FOREACH_THREAD(p, x, numPoints)
         {
-            auto invJ = mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);});
-            const mfem::real_t weight = ipWeights_dev[p] * mfem::internal::det(invJ);
+            auto invJ = mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);});
+            const mfem::real_t weight = ipWeights_dev[p] * mfem::future::det(invJ);
             
-            mfem::internal::tensor<mfem::real_t, d, d> grad_u;
+            mfem::future::tensor<mfem::real_t, d, d> grad_u;
             for (int i=0; i<d; i++)
             {
                 for (int j=0; j<d; j++)
@@ -323,10 +323,10 @@ void MicromorphicBottomRightAddMultPA(const int nDofs, const mfem::FiniteElement
     {
         MFEM_FOREACH_THREAD(p, x, numPoints)
         {
-            auto invJ = mfem::internal::inv(mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
-            const mfem::real_t weight = ipWeights_dev[p] / mfem::internal::det(invJ);
+            auto invJ = mfem::future::inv(mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p,i,j,e);}));
+            const mfem::real_t weight = ipWeights_dev[p] / mfem::future::det(invJ);
 
-            mfem::internal::tensor<mfem::real_t, d*d, d> grad_phi;
+            mfem::future::tensor<mfem::real_t, d*d, d> grad_phi;
             for (int i=0; i<d; i++)
             {
                 for (int j=0; j<d; j++)
@@ -338,7 +338,7 @@ void MicromorphicBottomRightAddMultPA(const int nDofs, const mfem::FiniteElement
                 }
             }
 
-            mfem::internal::tensor<mfem::real_t, d> div1, div2, div3;
+            mfem::future::tensor<mfem::real_t, d> div1, div2, div3;
             for (int i=0; i<d; i++)
             {
                 div1(i) = 0.;
@@ -389,7 +389,7 @@ void MicromorphicBottomRightAddMultPA(const int nDofs, const mfem::FiniteElement
                 }
             }
 
-            mfem::internal::tensor<mfem::real_t, d, d> phi;
+            mfem::future::tensor<mfem::real_t, d, d> phi;
             for (int i=0; i<d; i++)
             {
                 for (int j=0; j<d; j++)
@@ -470,8 +470,8 @@ void MicromorphicTopLeftAssembleDiagonalPA(const int nDofs, const mfem::Coeffici
     {
         MFEM_FOREACH_THREAD(p, x,numPoints)
         {
-            auto invJ = mfem::internal::inv(mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p, i, j, e);}));
-            const mfem::real_t weight = ipWeights_dev[p] / mfem::internal::det(invJ);
+            auto invJ = mfem::future::inv(mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p, i, j, e);}));
+            const mfem::real_t weight = ipWeights_dev[p] / mfem::future::det(invJ);
 
             for (int v=0; v<d; v++)
             {
@@ -563,8 +563,8 @@ void MicromorphicBottomRightAssembleDiagonalPA(const int nDofs, const mfem::Coef
     {
         MFEM_FOREACH_THREAD(p, x, numPoints)
         {
-            auto invJ = mfem::internal::inv(mfem::internal::make_tensor<d, d>([&](int i, int j) {return J_dev(p, i, j, e);}));
-            const mfem::real_t weight = ipWeights_dev[p] / mfem::internal::det(invJ);
+            auto invJ = mfem::future::inv(mfem::future::make_tensor<d, d>([&](int i, int j) {return J_dev(p, i, j, e);}));
+            const mfem::real_t weight = ipWeights_dev[p] / mfem::future::det(invJ);
 
             for (int v=0; v<d; v++)
             {

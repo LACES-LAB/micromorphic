@@ -23,7 +23,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Build
-      run: bash /home/runner/work/micromorphic/micromorphic/ActionsInstall.sh
+      run: bash /home/runner/work/micromorphic/micromorphic/actions_install.sh
 
     - name: TestCode
       run: |
