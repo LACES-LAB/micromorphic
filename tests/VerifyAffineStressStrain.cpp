@@ -3,7 +3,7 @@
 #include <catch2/matchers/catch_matchers.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "affine.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 
 TEST_CASE("Displacement Gradient (affine)")
 {

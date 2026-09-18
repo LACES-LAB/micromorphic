@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "affine.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 #include <random>
 #include <cmath>
 #include <string>

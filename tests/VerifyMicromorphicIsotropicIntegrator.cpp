@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 #include <random>
 #include <cmath>
 #include <string>
@@ -100,6 +100,32 @@ TEST_CASE("Eringen Micromorphic Isotropic 2-D Quadrilateral Nonlinear MoMS Solve
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
+
+    #ifdef OUTPUT_MICROMORPHIC_MOMS_ERROR
+
+        mfem::GridFunction u, phi;
+        u.MakeRef(&u_space, x.GetBlock(0), 0);
+        phi.MakeRef(&phi_space, x.GetBlock(1), 0);
+
+        auto u_error = mfem::GridFunction(&u_space);
+        for (int i=0; i<u.Size(); i++) {u_error[i] = std::abs(u_exact[i] - u[i]);}
+
+        auto phi_error = mfem::GridFunction(&phi_space);
+        for (int i=0; i<phi.Size(); i++) {phi_error[i] = std::abs(phi_exact[i] - phi[i]);}
+        
+        auto Forbenius_phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, 1);
+        auto Forbenius_phi_error = mfem::GridFunction(&Forbenius_phi_space);
+        CalcForbeniusNorm(phi_error, Forbenius_phi_error);
+
+        std::ofstream file("../../results/MoMS/Eringen_isotropic_field_error.vtk");
+        file.precision(16);
+        mesh.PrintVTK(file, 0);
+        u_error.SaveVTK(file, "u_error", 0);
+        phi_error.SaveVTK(file, "phi_error", 0);
+        Forbenius_phi_error.SaveVTK(file, "Forbenius_phi_error", 0);
+        file.close();
+
+    #endif
 }
 
 TEST_CASE("Eringen Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")
@@ -670,6 +696,32 @@ TEST_CASE("Physical Micromorphic Isotropic 2-D Quadrilateral Nonlinear MoMS Solv
 
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(0), u_exact), Catch::Matchers::WithinAbs(0., 1e-10));
     REQUIRE_THAT(ComputeTotalError(x.GetBlock(1), phi_exact), Catch::Matchers::WithinAbs(0., 1e-10));
+
+    #ifdef OUTPUT_MICROMORPHIC_MOMS_ERROR
+
+        mfem::GridFunction u, phi;
+        u.MakeRef(&u_space, x.GetBlock(0), 0);
+        phi.MakeRef(&phi_space, x.GetBlock(1), 0);
+
+        auto u_error = mfem::GridFunction(&u_space);
+        for (int i=0; i<u.Size(); i++) {u_error[i] = std::abs(u_exact[i] - u[i]);}
+
+        auto phi_error = mfem::GridFunction(&phi_space);
+        for (int i=0; i<phi.Size(); i++) {phi_error[i] = std::abs(phi_exact[i] - phi[i]);}
+        
+        auto Forbenius_phi_space = mfem::FiniteElementSpace(&mesh, &phi_ec, 1);
+        auto Forbenius_phi_error = mfem::GridFunction(&Forbenius_phi_space);
+        CalcForbeniusNorm(phi_error, Forbenius_phi_error);
+
+        std::ofstream file("../../results/MoMS/physical_isotropic_field_error.vtk");
+        file.precision(16);
+        mesh.PrintVTK(file, 0);
+        u_error.SaveVTK(file, "u_error", 0);
+        phi_error.SaveVTK(file, "phi_error", 0);
+        Forbenius_phi_error.SaveVTK(file, "Forbenius_phi_error", 0);
+        file.close();
+
+    #endif
 }
 
 TEST_CASE("Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")

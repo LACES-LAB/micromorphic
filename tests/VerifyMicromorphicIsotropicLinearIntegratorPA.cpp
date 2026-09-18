@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 
 // NOTE: partial assembly is currently implemented for Mindlin's formulation ONLY
 

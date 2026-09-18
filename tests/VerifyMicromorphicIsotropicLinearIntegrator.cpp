@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 
 TEST_CASE("Mindlin's Isotropic Micromorphic Linear Elasticity 2-D Quadrilateral Global Assembly Solve")
 {

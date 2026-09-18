@@ -1,3 +1,6 @@
+#ifndef METHOD_OF_MANUFACTURED_SOLUTIONS_HPP
+#define METHOD_OF_MANUFACTURED_SOLTUIONS_HPP
+
 #include "mfem.hpp"
 #include "utilities.hpp"
 #include <cmath>
@@ -63,3 +66,5 @@ void ManufactureMicromorphicBAMResidual(const mfem::Array<mfem::FiniteElementSpa
 // Compute the affine BLM residual in the undeformed configuration for the 2-D manufactured solution
 template<MaterialDescription descr>
 void ManufactureAffineBLMResidual(mfem::FiniteElementSpace& fespace, Material& material, mfem::Vector& BLM_residual);
+
+#endif

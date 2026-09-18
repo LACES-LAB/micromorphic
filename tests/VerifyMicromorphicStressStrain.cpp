@@ -4,7 +4,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "micromorphic.hpp"
 #include "MethodOfManufacturedSolutions.hpp"
-#include "TestMaterialProperties.hpp"
+#include "TestParameters.hpp"
 #include <string>
 #include <fstream>
 #define _USE_MATH_DEFINES

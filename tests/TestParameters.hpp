@@ -1,7 +1,26 @@
-#ifndef TESTMATERIALPROPERTIES_HPP
-#define TESTMATERIALPROPERTIES_HPP
+#ifndef TEST_PARAMETERS_HPP
+#define TEST_PARAMETERS_HPP
 
 #include "mfem.hpp"
+#include <filesystem>
+#include <iostream>
+#include <string>
+#include <system_error>
+
+// If uncommented will output error files to results for some micromorphic cases
+//#define OUTPUT_MICROMORPHIC_MOMS_ERROR
+
+#ifdef OUTPUT_MICROMORPHIC_MOMS_ERROR
+
+    static const std::filesystem::path dir("../../results/MoMS");
+    static const bool create_dir = [] {
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        if (ec) { std::cerr << "MoMS directory could not be created: " << ec.message() << '\n';}
+        return !ec;
+    }(); // Trailing () runs lambda and creates directory
+
+#endif
 
 // Isotropic material properties for both formulations below are positive definite
 
