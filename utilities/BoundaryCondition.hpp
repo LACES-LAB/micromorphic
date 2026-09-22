@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 #include "Enums.hpp"
+#include "Material.hpp"
 
 // This file contains a unifying, simplified, boundary condition representation
 
@@ -92,7 +93,8 @@ class MicroDisplacementGradientBC : public EssentialBC
         // Construct an essential boundary condition for a point at location coords
         MicroDisplacementGradientBC(const mfem::Vector& coords, const double val, const int comp = -1);
 
-        // Applies the values in GridFunction phi to the boundary attribute bdr_attr as an essential boundary condition
+        // Applies the values in GridFunction phi to the boundary attribute 
+        // bdr_attr as an essential boundary condition
         MicroDisplacementGradientBC(const int bdr_attr, const mfem::GridFunction& phi);
 };
 
@@ -143,8 +145,12 @@ void SaveH1DisplacementGradient(const mfem::GridFunction& grad_u, const std::str
 // Reads and populates grad_u with the H1 displacement gradient data stored in grad_u_result_file
 void ReadH1DisplacementGradient(const std::string& grad_u_result_file, mfem::GridFunction& grad_u);
 
-// For a given displacement gradient c omputes the micro displacement gradient that will 
-// minimize the Helmholtz free energy function
+// For a given displacement gradient computes the micro displacement gradient that will 
+// minimize the Helmholtz free energy function (kappa must be nonzero, nu must be zero)
 void CalcEringenMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi);
+
+// For a given Helmholtz free energy
+void CalcPhysicalMinHelmholtzPhi(const Material& material, const mfem::GridFunction& grad_u, 
+                                    mfem::GridFunction& phi);
 
 #endif 

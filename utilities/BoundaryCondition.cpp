@@ -205,3 +205,39 @@ void CalcEringenMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunc
         }
     }
 }
+
+void CalcPhysicalMinHelmholtzPhi(const Material& material, const mfem::GridFunction& grad_u, 
+                                    mfem::GridFunction& phi)
+{
+    auto kappa = dynamic_cast<mfem::ConstantCoefficient*>(material.GetMatProp("kappa"));
+    auto nu = dynamic_cast<mfem::ConstantCoefficient*>(material.GetMatProp("nu"));
+
+    const double ratio = kappa->constant / (nu->constant + kappa->constant);
+    const double transpose_ratio = nu->constant / (nu->constant + kappa->constant);
+    
+    MFEM_VERIFY(grad_u.Size() == phi.Size(), "GridFunctions must be the same size");
+
+    const int dim = grad_u.FESpace()->GetMesh()->SpaceDimension();
+    const int num_nodes = grad_u.Size()/(dim*dim);
+
+    mfem::DenseMatrix gu(dim);
+
+    for (int node=0; node<num_nodes; node++)
+    {
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                gu(i,j) = grad_u[node+num_nodes*(i*dim+j)];
+            }
+        }
+
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                phi[node+num_nodes*(i*dim+j)] = ratio*gu(i,j) + transpose_ratio*gu(j,i);
+            }
+        }
+    }
+}
