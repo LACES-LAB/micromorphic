@@ -1,15 +1,8 @@
 import matplotlib.pyplot as plt 
 import AuxiliaryFunctions as af
 from meshes.SingleInclusionMesh import r_inc
-from problems.SingleInclusion import LengthScales, prcnts, SubResultDirectories
+from problems.SingleInclusion import LengthScales, prcnts, ParentDirectory
 from pathlib import Path
-
-# Micro displacement gradient boundary condition types:
-# 0 = zero-valued micro displacement gradient
-# 1 = approxmate micro displacement gradient based on displacement boundary conditions
-# 2 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 1
-ParentDirectory = str(af.ResultDir + "SingleInclusion/"  + str(SubResultDirectories[bc_type]))
 
 # Mesh data
 nodes = af.GetVTKArray(ParentDirectory + "4/micromorphic_Fung_result_0.vtk", "nodes")
@@ -52,13 +45,13 @@ if fig1:
 
     p = 0 # corresponds to 4% contraction
 
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][0]/r_inc, label=r"$l = 0.01 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][0]/r_inc, label=r"$l = 0.5 r_{inc}$",
                 s=af.MarkerSize, color="firebrick")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][5]/r_inc, label=r"$l = 0.32 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][1]/r_inc, label=r"$l = r_{inc}$",
                 s=af.MarkerSize, color="darkorange")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][6]/r_inc, label=r"$l = 0.64 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][3]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=af.MarkerSize, color="forestgreen")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][8]/r_inc, label=r"$l = 2.56 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][5]/r_inc, label=r"$l = 3 r_{inc}$",
                 s=af.MarkerSize, color="royalblue")
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], label="Elasticity", 
              color="black", linewidth=af.LineWidth-1, linestyle="dashed")
@@ -100,17 +93,17 @@ if fig1:
 
 # Plot of isotropic displacement fields for different length scales
 fig2 = plt.figure(figsize=[8,4])
-if not fig2:
+if fig2:
 
     p = 0 # corresponds to 4% contraction
 
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][0]/r_inc, label=r"$l = 0.01 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][0]/r_inc, label=r"$l = 0.5 r_{inc}$",
                 s=af.MarkerSize, color="royalblue")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][5]/r_inc, label=r"$l = 0.32 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][5]/r_inc, label=r"$l = r_{inc}$",
                 s=af.MarkerSize, color="mediumpurple")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][6]/r_inc, label=r"$l = 0.64 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][6]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=af.MarkerSize, color="firebrick")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][8]/r_inc, label=r"$l = 2.56 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][8]/r_inc, label=r"$l = 3 r_{inc}$",
                 s=af.MarkerSize, color="darkorange")
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
              linewidth=2, linestyle="dashed", label="Elasticity")
@@ -302,7 +295,7 @@ if fig6:
     plt.savefig(af.PlotDir + "AffineMicromorphicFungComparison" + str(int(prcnts[p])) + ".png", dpi=300)
     plt.close(fig6)
 
-# Comparison of Fung micromorphic and isotropic micromorphic exponents
+# Comparison of Fung micromorphic exponents
 fig7 = plt.figure(figsize=[8,5])
 if fig7:
     plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[0], marker="^", label="4% Contraction",

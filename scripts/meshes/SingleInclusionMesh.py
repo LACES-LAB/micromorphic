@@ -3,7 +3,7 @@ from AuxiliaryFunctions import MeshDir
 
 r_inc = 0.001
 FarFieldRadius = 1e3 * r_inc
-MeshSizes = [r_inc/20., FarFieldRadius/30.]
+MeshSizes = [r_inc/15., FarFieldRadius/45.]
 MeshFile = MeshDir + "SingleInclusionFarField.msh"
 
 def main():

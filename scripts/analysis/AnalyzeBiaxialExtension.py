@@ -35,10 +35,6 @@ for i in range(0, len(T)):
         Fa_strains[0].append(af.GetAverageFieldValue(filename, "E0"))
         Fa_strains[1].append(af.GetAverageFieldValue(filename, "E3"))
 
-# For phi boundary condition computation
-#print([float(f"{float(strain):.4f}") for strain in Fa_strains[0]])
-#print([float(f"{float(strain):.4f}") for strain in Fa_strains[1]])
-
 # Free energy data
 im_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
 im_free_energy_data = im_free_energy_data[argsort(im_free_energy_data[:,0]), 1]
@@ -123,7 +119,6 @@ if fig2:
                 marker="s", markersize=af.MarkerSize+1, color="rebeccapurple")
     plt.plot([t/1e3 for t in T], im_free_energy_data, label="Micromorphic Isotropic", linewidth=af.LineWidth, 
                 marker="d", markersize=af.MarkerSize, color="royalblue")
-
     if affine_exists:
         plt.plot([t/1e3 for t in T], Fa_free_energy_data, label="Affine Fung", linewidth=af.LineWidth-1, 
                  marker="^", markersize=af.MarkerSize-2, color="darkorange")
