@@ -43,19 +43,28 @@ void phi_bottom(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
     phi.SetSize(9);
 
-    double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+    phi[0] = std::cos(-theta) - 1.;
+    phi[1] = -std::sin(-theta);
+    phi[2] = 0.;
+    phi[3] = std::sin(-theta);
+    phi[4] = (std::cos(psi) - 1.) + (std::cos(-theta) - 1.);
+    phi[5] = 0.;
+    phi[6] = 0.;
+    phi[7] = -std::sin(psi);
+    phi[8] = 0.;
 
-    phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
-    phi[0] -= std::pow(std::sin(theta), 2) / denominator;
-    phi[1] = -(std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
-    phi[1] += (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
-    phi[2] = std::sin(psi) * std::sin(theta) / denominator;
-    phi[3] = (std::cos(theta) - 1.) * std::sin(theta) / denominator;
-    phi[3] -= std::sin(theta) * std::cos(theta) / denominator;
-    phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
-    phi[4] -= std::pow(std::sin(theta), 2) / denominator;
-    phi[5] = std::sin(psi) * std::cos(theta) / denominator;
-    phi[8] = phi[7] = phi[6] = 0.;
+    //double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+    //phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
+    //phi[0] -= std::pow(std::sin(theta), 2) / denominator;
+    //phi[1] = -(std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
+    //phi[1] += (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
+    //phi[2] = std::sin(psi) * std::sin(theta) / denominator;
+    //phi[3] = (std::cos(theta) - 1.) * std::sin(theta) / denominator;
+    //phi[3] -= std::sin(theta) * std::cos(theta) / denominator;
+    //phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
+    //phi[4] -= std::pow(std::sin(theta), 2) / denominator;
+    //phi[5] = std::sin(psi) * std::cos(theta) / denominator;
+    //phi[8] = phi[7] = phi[6] = 0.;
 
     phi *= factor;
 }
@@ -64,26 +73,35 @@ void phi_top(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
     phi.SetSize(9);
 
-    double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+    phi[0] = std::cos(theta) - 1.;
+    phi[1] = -std::sin(theta);
+    phi[2] = 0.;
+    phi[3] = std::sin(theta);
+    phi[4] = (std::cos(psi) - 1.) + (std::cos(theta) - 1.);
+    phi[5] = 0.;
+    phi[6] = 0.;
+    phi[7] = std::sin(psi);
+    phi[8] = 0.;
 
-    phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
-    phi[0] -= std::pow(std::sin(theta), 2) / denominator;
-    phi[1] = (std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
-    phi[1] -= (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
-    phi[2] = std::sin(psi) * std::sin(theta) / denominator;
-    phi[3] = -(std::cos(theta) - 1.) * std::sin(theta) / denominator;
-    phi[3] += std::sin(theta) * std::cos(theta) / denominator;
-    phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
-    phi[4] -= std::pow(std::sin(theta), 2) / denominator;
-    phi[5] = -std::sin(psi) * std::cos(theta) / denominator;
-    phi[8] = phi[7] = phi[6] = 0.;
+    //double denominator = (std::pow(std::sin(theta), 2) + std::cos(psi) * std::cos(theta) + std::pow(std::cos(theta), 2) - std::cos(theta));
+    //phi[0] = -(std::cos(theta) - 1.) * (std::cos(psi) + std::cos(theta) - 1.) / denominator;
+    //phi[0] -= std::pow(std::sin(theta), 2) / denominator;
+    //phi[1] = (std::cos(psi) + std::cos(theta) - 2.) * std::sin(theta) / denominator;
+    //phi[1] -= (std::cos(psi) + std::cos(theta) - 1.) * std::sin(theta) / denominator;
+    //phi[2] = std::sin(psi) * std::sin(theta) / denominator;
+    //phi[3] = -(std::cos(theta) - 1.) * std::sin(theta) / denominator;
+    //phi[3] += std::sin(theta) * std::cos(theta) / denominator;
+    //phi[4] = -(std::cos(psi) + std::cos(theta) - 2.) * std::cos(theta) / denominator;
+    //phi[4] -= std::pow(std::sin(theta), 2) / denominator;
+    //phi[5] = -std::sin(psi) * std::cos(theta) / denominator;
+    //phi[8] = phi[7] = phi[6] = 0.;
 
     phi *= factor;
 }
 
 int main(int argc, char** argv)
 {
-    // Material Parameters
+    // Material parameters
     double a, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11;
     double A12, A13, A14, A15, A16, A17, A18, A19, A20, A21;
     double eta, nu, kappa, tau, sigma;
@@ -204,11 +222,11 @@ int main(int argc, char** argv)
             break;
         case 2:
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            //phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
             ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcEringenMinHelmholtzPhi(*Grad_u, *phi_bc);
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *phi_bc));
+            //CalcPhysicalMinHelmholtzPhi(material, *Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *Grad_u));
             break;
         default:
             MFEM_ABORT("unkown boundary condition type");

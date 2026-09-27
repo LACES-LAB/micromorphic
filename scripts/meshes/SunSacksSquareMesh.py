@@ -4,7 +4,7 @@ from AuxiliaryFunctions import MeshDir, mtol
 
 L = 0.025
 cx, cy = L/2., L/2.
-NE = 625 #6400
+NE = 6400
 
 SquareMeshFile = MeshDir + "SunSacksSquare.msh"
 

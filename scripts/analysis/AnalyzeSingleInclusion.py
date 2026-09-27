@@ -45,13 +45,13 @@ if fig1:
 
     p = 0 # corresponds to 4% contraction
 
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][0]/r_inc, label=r"$l = 0.5 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][0]/r_inc, label=r"$l = r_{inc}/16$",
                 s=af.MarkerSize, color="firebrick")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][1]/r_inc, label=r"$l = r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][2]/r_inc, label=r"$l = r_{inc}/4$",
                 s=af.MarkerSize, color="darkorange")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][3]/r_inc, label=r"$l = 2 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label=r"$l = r_{inc}$",
                 s=af.MarkerSize, color="forestgreen")
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][5]/r_inc, label=r"$l = 3 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][5]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=af.MarkerSize, color="royalblue")
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], label="Elasticity", 
              color="black", linewidth=af.LineWidth-1, linestyle="dashed")
@@ -97,13 +97,13 @@ if fig2:
 
     p = 0 # corresponds to 4% contraction
 
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][0]/r_inc, label=r"$l = 0.5 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][0]/r_inc, label=r"$l = r_{inc}/16$",
                 s=af.MarkerSize, color="royalblue")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][5]/r_inc, label=r"$l = r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][2]/r_inc, label=r"$l = r_{inc}/4$",
                 s=af.MarkerSize, color="mediumpurple")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][6]/r_inc, label=r"$l = 2 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][4]/r_inc, label=r"$l = r_{inc}$",
                 s=af.MarkerSize, color="firebrick")
-    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][8]/r_inc, label=r"$l = 3 r_{inc}$",
+    plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][5]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=af.MarkerSize, color="darkorange")
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
              linewidth=2, linestyle="dashed", label="Elasticity")
@@ -151,7 +151,7 @@ if fig3:
 
     plt.scatter(r/r_inc, affine_Fung_u_r[p]/r_inc, label="Affine Fung", 
                 color="midnightblue", s=af.MarkerSize)
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][-2]/r_inc, label="Micromorphic Fung", 
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="cornflowerblue", s=af.MarkerSize)
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
                 linewidth=2, linestyle="dashed", label="Linear Elasticity")
@@ -189,7 +189,7 @@ if fig4:
 
     plt.scatter(r/r_inc, affine_Fung_u_r[p]/r_inc, label="Affine Fung", 
                 color="darkgreen", s=af.MarkerSize)
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][-2]/r_inc, label="Micromorphic Fung", 
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="limegreen", s=af.MarkerSize)
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
                 linewidth=2, linestyle="dashed", label="Linear Elasticity")
@@ -227,7 +227,7 @@ if fig5:
 
     plt.scatter(r/r_inc, affine_Fung_u_r[p]/r_inc, label="Affine Fung", 
                 color="rebeccapurple", s=af.MarkerSize)
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][-2]/r_inc, label="Micromorphic Fung", 
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="plum", s=af.MarkerSize)
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
                 linewidth=2, linestyle="dashed", label="Linear Elasticity")
@@ -265,7 +265,7 @@ if fig6:
 
     plt.scatter(r/r_inc, affine_Fung_u_r[p]/r_inc, label="Affine Fung", 
                 color="darkred", s=af.MarkerSize)
-    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][-2]/r_inc, label="Micromorphic Fung", 
+    plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="salmon", s=af.MarkerSize)
     plt.plot([1., 10.], [(prcnts[p]/100.), af.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
                 linewidth=2, linestyle="dashed", label="Linear Elasticity")

@@ -14,7 +14,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both isotropic cases
 # 6 = both Fung cases
-material_model = 1
+material_model = 4
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient
@@ -25,8 +25,8 @@ bc_type = 1
 assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
 SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
 ResultDir = str(af.ResultDir + "Cylinder/" + str(SubResultDirectories[bc_type]))
-Fung_increments = 40
-isotropic_increments = 20
+Fung_increments = 60
+isotropic_increments = 30
 psi = (pi/180.) * 15. # Bending half-angle
 theta = (pi/180.) * 10. # Torsion half-angle
 
@@ -91,7 +91,7 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
     CommandLineInput.extend(["--field_result_file", str(ResultDir + "micromorphic_isotropic_result.vtk")])
     CommandLineInput.extend(["-lambda", str(Lambda)])
-    CommandLineInput.extend(["-mu", str(kappa)])
+    CommandLineInput.extend(["-mu", str(mu)])
     CommandLineInput.extend(["-eta", str(eta)])
     CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])

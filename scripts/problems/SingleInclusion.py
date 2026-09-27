@@ -1,7 +1,8 @@
 import subprocess
 from meshes.SingleInclusionMesh import r_inc, MeshFile
 import AuxiliaryFunctions as af
-from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, Lambda, mu, eta, nu, kappa
+from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6
+from problems.BiaxialExtension import Lambda, mu, eta, nu, kappa, tau, sigma
 from pathlib import Path
 
 # Material models:
@@ -21,15 +22,14 @@ material_model = 0
 bc_type = 1
 
 prcnts = [4., 8., 12., 16., 20., 24., 28., 32.] # Boundary conditions
-LengthScales = [(0.5*i*r_inc) for i in range(1,7)] # Material length scales
-
+LengthScales = [(r_inc/2**(4-i)) for i in range(0,6)] # Material length scales
 assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
 SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
 ParentDirectory = str(af.ResultDir + "SingleInclusion/"  + str(SubResultDirectories[bc_type]))
 
 # Increments
-Fung_increments = [int((p/prcnts[-1])*320) for p in prcnts]
-isotropic_increments = [int((p/prcnts[-1])*160) for p in prcnts]
+Fung_increments = [int((p/prcnts[-1])*160) for p in prcnts]
+isotropic_increments = [int((p/prcnts[-1])*80) for p in prcnts]
 
 def RunMicromorphicFung():
 

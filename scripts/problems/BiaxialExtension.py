@@ -11,7 +11,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both Fung cases
 # 6 = both isotropic cases
-material_model = 1
+material_model = 0
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient (same as approximate from displacement)
@@ -48,7 +48,7 @@ tau7 = kappa*ls**2
 tau10 = nu*ls**2
 
 # D_{klmn} tensor
-sigma = -mu/2.
+sigma = -mu/3.
 tau = 0.
 
 # Tractions
