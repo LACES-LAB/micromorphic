@@ -21,11 +21,12 @@ void phi_inc(const mfem::Vector& x, double factor, mfem::Vector& phi)
 {
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
-
-    phi[0] = u_r * (1./r_inc - std::pow(x[0], 2) / std::pow(r_inc, 3));
-    phi[1] = u_r * -(x[0] * x[1] / std::pow(r_inc, 3));
-    phi[2] = u_r * -(x[0] * x[1] / std::pow(r_inc, 3));
-    phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
+    
+    const double r3 = std::pow(r_inc, 3);
+    phi[0] = u_r * x[1] * x[1] / r3;
+    phi[1] = - u_r * x[0] * x[1] / r3;
+    phi[2] = phi[1];
+    phi[3] = u_r * x[0] * x[0] / r3;
 
     //phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[0],2) + u_r*std::pow(x[0],2) + u_r*std::pow(x[1],2));
     //phi[0] /= ((r_inc + u_r) * (std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x[0],2) - u_r*std::pow(x[1],2)));
@@ -157,7 +158,7 @@ int main(int argc, char** argv)
     auto cns = CustomNewtonSolver();
     cns.SetOperator(B);
     cns.SetRelTol(1e-12);
-    cns.SetAbsTol(1e-6);
+    cns.SetAbsTol(1e-8);
     cns.SetMaxIter(20);
     cns.SetPrintLevel(0);
     cns.SolveSteppedTotalLagrangian(num_increments, b, x);

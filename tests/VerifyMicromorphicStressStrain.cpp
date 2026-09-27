@@ -703,10 +703,10 @@ TEST_CASE("Micromorphic Isotropic Finite Deformation Unsymmetric Stress")
     S_exact(0,0) += (nu_c + kappa_c) * Eps[0];
 
     S_exact(0,1) += 2. * (mu_c + sigma_c ) * E[1];
-    S_exact(0,1) += kappa_c * Eps[1] + nu_c * Eps[2];
+    S_exact(0,1) += nu_c * Eps[1] + kappa_c * Eps[2]; // Different from Eringen
 
     S_exact(1,0) += 2. * (mu_c + sigma_c ) * E[2];
-    S_exact(1,0) += nu_c * Eps[1] + kappa_c * Eps[2];
+    S_exact(1,0) += kappa_c * Eps[1] + nu_c * Eps[2]; // Different from Eringen
 
     S_exact(1,1) += (lambda_c + tau_c) * (E[0] + E[3]);
     S_exact(1,1) += 2. * (mu_c + sigma_c) * E[3];
@@ -1307,11 +1307,11 @@ TEST_CASE("Micromorphic Fung Unsymmetric Stress")
 
     S_exact(0,1) += a_c * (A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3]) * std::exp(Lambda);
     S_exact(0,1) += 2. * sigma_c * E[1];
-    S_exact(0,1) += kappa_c * Eps[1] + nu_c * Eps[2];
+    S_exact(0,1) += nu_c * Eps[1] + kappa_c * Eps[2]; // Different from Eringen
 
     S_exact(1,0) += a_c * (A4f_c*E[1] + A5f_c*E[0] + A6f_c*E[3]) * std::exp(Lambda);
     S_exact(1,0) += 2. * sigma_c * E[2];
-    S_exact(1,0) += nu_c * Eps[1] + kappa_c * Eps[2];
+    S_exact(1,0) += kappa_c * Eps[1] + nu_c * Eps[2]; // Different from Eringen
 
     S_exact(1,1) += a_c * (A2f_c*E[3] + A3f_c*E[0] + A6f_c*E[1]) * std::exp(Lambda);
     S_exact(1,1) += tau_c * (E[0] + E[3]);

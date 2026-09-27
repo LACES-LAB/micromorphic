@@ -7,8 +7,8 @@ void MILI::AssembleTopLeftElementMatrix(const mfem::FiniteElement& el, mfem::Ele
                                         mfem::DenseMatrix& elmat)
 {
     int I, J; // Aux. indices
-    int dof = el.GetDof();
-    int dim = el.GetDim();
+    const int dof = el.GetDof();
+    const int dim = el.GetDim();
     double weight;
     
     dNdeta_.SetSize(dof, dim);
@@ -85,8 +85,8 @@ void MILI::AssembleBottomRightElementMatrix(const mfem::FiniteElement& el, mfem:
                                                     mfem::DenseMatrix& elmat)
 {
     int I, J; // Aux. indices
-    int dof = el.GetDof();
-    int dim = el.GetDim();
+    const int dof = el.GetDof();
+    const int dim = el.GetDim();
     double weight;
     
     dNdeta_.SetSize(dof, dim);
@@ -262,9 +262,9 @@ void MILI::AssembleTopRightElementMatrix(const mfem::FiniteElement& trial_fe, co
                                             mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat)
 {
     int I, J; // Aux. indices
-    int trial_dof = trial_fe.GetDof();
-    int test_dof = test_fe.GetDof();
-    int dim = trial_fe.GetDim();
+    const int trial_dof = trial_fe.GetDof();
+    const int test_dof = test_fe.GetDof();
+    const int dim = trial_fe.GetDim();
     double weight;
 
     dNdeta_.SetSize(test_dof, dim);
@@ -340,9 +340,9 @@ void MILI::AssembleBottomLeftElementMatrix(const mfem::FiniteElement& trial_fe, 
                                             mfem::ElementTransformation& Tr, mfem::DenseMatrix& elmat)
 {
     int I, J; // Aux. indices
-    int trial_dof = trial_fe.GetDof();
-    int test_dof = test_fe.GetDof();
-    int dim = trial_fe.GetDim();
+    const int trial_dof = trial_fe.GetDof();
+    const int test_dof = test_fe.GetDof();
+    const int dim = trial_fe.GetDim();
     double weight;
 
     dNdeta_.SetSize(trial_dof, dim);
@@ -497,7 +497,8 @@ void MII::ComputeDoubleStrain()
     }
 }
 
-void MII::ComputeUnsymmetricPK2Stress()
+template<NonlinearFormulation form>
+void MII::ComputeIsotropicUnsymmetricPK2Stress()
 {
     const int dim = S_.Height();
     for (int k=0; k<dim; k++)
@@ -506,8 +507,17 @@ void MII::ComputeUnsymmetricPK2Stress()
         {
             S_(k,m) = 0.;
             S_(k,m) += 2.*(mu_+sigma_)*E_(k,m);
-            S_(k,m) += kappa_*Eps_(k,m);
-            S_(k,m) += nu_*Eps_(m,k);
+            
+            if constexpr (form == NonlinearFormulation::Eringen)
+            {
+                S_(k,m) += kappa_*Eps_(k,m);
+                S_(k,m) += nu_*Eps_(m,k);
+            }
+            else if constexpr (form == NonlinearFormulation::Physical)
+            {
+                S_(k,m) += kappa_*Eps_(m,k);
+                S_(k,m) += nu_*Eps_(k,m);
+            }
 
             for (int p=0; p<dim; p++)
             {
@@ -518,8 +528,11 @@ void MII::ComputeUnsymmetricPK2Stress()
     }
 }
 
+template void MII::ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
+template void MII::ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
+
 template<NonlinearFormulation form>
-void MII::ComputePK2StressDifference()
+void MII::ComputeIsotropicPK2StressDifference()
 {
     const int dim = S_.Height();
     if constexpr (form == NonlinearFormulation::Eringen)
@@ -549,8 +562,8 @@ void MII::ComputePK2StressDifference()
             {
                 S_(k,m) = 0.;
                 S_(k,m) -= 2.*sigma_*E_(k,m);
-                S_(k,m) += (sigma_-kappa_)*Eps_(k,m);
-                S_(k,m) += (sigma_-nu_)*Eps_(m,k);
+                S_(k,m) += (sigma_-nu_)*Eps_(k,m);
+                S_(k,m) += (sigma_-kappa_)*Eps_(m,k);
 
                 for (int p=0; p<dim; p++)
                 {
@@ -561,6 +574,9 @@ void MII::ComputePK2StressDifference()
         }
     }
 }
+
+template void MII::ComputeIsotropicPK2StressDifference<NonlinearFormulation::Eringen>();
+template void MII::ComputeIsotropicPK2StressDifference<NonlinearFormulation::Physical>();
 
 void MII::ComputeDoubleStress()
 {
@@ -598,9 +614,9 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
                                 mfem::Vector& elresvec)
 {
     int I; // Aux. index;
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -614,7 +630,7 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
     tmp1_.SetSize(dim);
     elresvec.SetSize(dof_u*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
@@ -660,14 +676,14 @@ void MII::ComputeBLMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
         if constexpr (form == NonlinearFormulation::Eringen) 
         {
             ComputeRelativeStrain<NonlinearFormulation::Eringen>();
+            ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
         }
         else if constexpr (form == NonlinearFormulation::Physical) 
         {
             mfem::Add(F_, chi_, -1., F_minus_chi_);
             ComputeRelativeStrain<NonlinearFormulation::Physical>();
+            ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
         }
-
-        ComputeUnsymmetricPK2Stress();
 
         // Transform S
         mfem::MultABt(S_, F_, tmp1_);
@@ -694,9 +710,9 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
                                 mfem::Vector& elresvec)
 {
     int I; // Aux. index
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -718,7 +734,7 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
     tmp8_.SetSize(dim, dim, dim);
     elresvec.SetSize(dof_phi*dim*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
@@ -780,13 +796,13 @@ void MII::ComputeBAMResidual(const mfem::Array<const mfem::FiniteElement*>& el,
         if constexpr (form == NonlinearFormulation::Eringen) 
         {
             ComputeRelativeStrain<NonlinearFormulation::Eringen>();
-            ComputePK2StressDifference<NonlinearFormulation::Eringen>();
+            ComputeIsotropicPK2StressDifference<NonlinearFormulation::Eringen>();
         }
         else if constexpr (form == NonlinearFormulation::Physical) 
         {
             mfem::Add(F_, chi_, -1., F_minus_chi_);
             ComputeRelativeStrain<NonlinearFormulation::Physical>();
-            ComputePK2StressDifference<NonlinearFormulation::Physical>();
+            ComputeIsotropicPK2StressDifference<NonlinearFormulation::Physical>();
         }
         
         ComputeDoubleStrain();
@@ -853,9 +869,9 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                 mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -872,7 +888,7 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     tmp1_.SetSize(dim*dim, dof_u*dim);
     elgradmat.SetSize(dof_u*dim, dof_u*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
@@ -917,14 +933,14 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
         if constexpr (form == NonlinearFormulation::Eringen) 
         {
             ComputeRelativeStrain<NonlinearFormulation::Eringen>();
+            ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
         }
         else if constexpr (form == NonlinearFormulation::Physical) 
         {
             mfem::Add(F_, chi_, -1., F_minus_chi_);
             ComputeRelativeStrain<NonlinearFormulation::Physical>();
+            ComputeIsotropicUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
         }
-
-        ComputeUnsymmetricPK2Stress();
 
         // Compute the derivatives of the unsymmetric PK2 stress
         for (int k=0; k<dim; k++)
@@ -957,8 +973,8 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,k)*F_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += kappa_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += nu_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
+                            dSdu_(I,J) += nu_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += kappa_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
 
                             for (int p=0; p<dim; p++)
                             {
@@ -1019,9 +1035,9 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                                 mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u,dim);
     dNdx_u_.SetSize(dof_u,dim);
@@ -1032,7 +1048,7 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
     dSdphi_.SetSize(dim*dim, dof_phi*dim*dim);
     elgradmat.SetSize(dof_u*dim, dof_phi*dim*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
@@ -1084,8 +1100,8 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                             }
                             else if constexpr (form == NonlinearFormulation::Physical)
                             {
-                                dSdphi_(I,J) -= kappa_*F_(v,k)*N_phi_[H]*(m==w);
-                                dSdphi_(I,J) -= nu_*F_(v,m)*N_phi_[H]*(k==w);
+                                dSdphi_(I,J) -= nu_*F_(v,k)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) -= kappa_*F_(v,m)*N_phi_[H]*(k==w);
                                 dSdphi_(I,J) -= eta_*F_(v,w)*N_phi_[H]*(k==m);
                             }
                         }
@@ -1135,9 +1151,9 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                                 mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -1167,7 +1183,7 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
     tmp8_.SetSize(dim, dim, dim);
     elgradmat.SetSize(dof_phi*dim*dim, dof_u*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
@@ -1229,13 +1245,13 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
         if constexpr (form == NonlinearFormulation::Eringen) 
         {
             ComputeRelativeStrain<NonlinearFormulation::Eringen>();
-            ComputePK2StressDifference<NonlinearFormulation::Eringen>();
+            ComputeIsotropicPK2StressDifference<NonlinearFormulation::Eringen>();
         }
         else if constexpr (form == NonlinearFormulation::Physical) 
         {
             mfem::Add(F_, chi_, -1., F_minus_chi_);
             ComputeRelativeStrain<NonlinearFormulation::Physical>();
-            ComputePK2StressDifference<NonlinearFormulation::Physical>();
+            ComputeIsotropicPK2StressDifference<NonlinearFormulation::Physical>();
         }
 
         ComputeDoubleStrain();
@@ -1271,8 +1287,8 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) -= sigma_*(dNdx_u_(H,q)*F_(v,m) + F_(v,q)*dNdx_u_(H,m));
-                            dSdu_(I,J) += (sigma_-kappa_)*(dNdx_u_(H,q)*F_minus_chi_(v,m) + F_(v,q)*dNdx_u_(H,m));
-                            dSdu_(I,J) += (sigma_-nu_)*(dNdx_u_(H,m)*F_minus_chi_(v,q) + F_(v,m)*dNdx_u_(H,q));
+                            dSdu_(I,J) += (sigma_-nu_)*(dNdx_u_(H,q)*F_minus_chi_(v,m) + F_(v,q)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (sigma_-kappa_)*(dNdx_u_(H,m)*F_minus_chi_(v,q) + F_(v,m)*dNdx_u_(H,q));
 
                             for (int p=0; p<dim; p++)
                             {
@@ -1466,9 +1482,9 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                                         mfem::DenseMatrix& elgradmat)
 {
     int I, J; // Aux. indices
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -1492,7 +1508,7 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
     tmp7_.SetSize(dim, dim, dim);
     elgradmat.SetSize(dof_phi*dim*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Initialize element matrix to zero
@@ -1575,8 +1591,8 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                             }
                             else if constexpr (form == NonlinearFormulation::Physical)
                             {
-                                dSdphi_(I,J) -= (sigma_-kappa_)*F_(v,q)*N_phi_[H]*(m==w);
-                                dSdphi_(I,J) -= (sigma_-nu_)*F_(v,m)*N_phi_[H]*(q==w);
+                                dSdphi_(I,J) -= (sigma_-nu_)*F_(v,q)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) -= (sigma_-kappa_)*F_(v,m)*N_phi_[H]*(q==w);
                                 dSdphi_(I,J) -= (tau_-eta_)*F_(v,w)*N_phi_[H]*(q==m);
                             }
                         }
@@ -1741,10 +1757,10 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                                 J = (dim*v+w)*dof_phi+H;
                                 for (int k=0; k<dim; k++)
                                 {
-                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),((dim*v+w)*dof_phi+H))*int_point.weight*Tr.Weight();
+                                    elgradmat(I,J) += dNdx_phi_(B,k)*tmp2_((dim*dim*k+dim*i+j),J)*int_point.weight*Tr.Weight();
                                     elgradmat(I,J) += dNdx_phi_(B,k)*tmp7_(k,i,w)*N_phi_[H]*(j==v)*int_point.weight*Tr.Weight();
                                 }
-                                elgradmat(I,J) += N_phi_[B]*tmp4_((j*dim+i),((dim*v+w)*dof_phi+H))*int_point.weight*Tr.Weight();
+                                elgradmat(I,J) += N_phi_[B]*tmp4_((j*dim+i),J)*int_point.weight*Tr.Weight();
                             }
                         }
                     }
@@ -1867,7 +1883,8 @@ void MFI::ComputeLambda()
 template void MFI::ComputeLambda<2>();
 template void MFI::ComputeLambda<3>();
 
-void MFI::ComputeUnsymmetricPK2Stress()
+template<NonlinearFormulation form>
+void MFI::ComputeFungUnsymmetricPK2Stress()
 {
     const int dim = S_.Height();
     for (int k=0; k<dim; k++)
@@ -1877,8 +1894,17 @@ void MFI::ComputeUnsymmetricPK2Stress()
             S_(k,m) = 0.;
             S_(k,m) += (a_/2.)*dLambdadE_(k,m)*std::exp(Lambda_);
             S_(k,m) += 2.*sigma_*E_(k,m);
-            S_(k,m) += kappa_*Eps_(k,m);
-            S_(k,m) += nu_*Eps_(m,k);
+
+            if constexpr (form == NonlinearFormulation::Eringen)
+            {
+                S_(k,m) += kappa_*Eps_(k,m);
+                S_(k,m) += nu_*Eps_(m,k);
+            }
+            else if constexpr (form == NonlinearFormulation::Physical)
+            {
+                S_(k,m) += nu_*Eps_(k,m);
+                S_(k,m) += kappa_*Eps_(m,k);
+            }
 
             for (int p=0; p<dim; p++)
             {
@@ -1888,6 +1914,9 @@ void MFI::ComputeUnsymmetricPK2Stress()
         }
     }
 }
+
+template void MFI::ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
+template void MFI::ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
       
 template<int dim>
 void MFI::ComputedLambdadE()
@@ -1964,8 +1993,8 @@ void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& 
                                         mfem::Vector& elresvec)
 {
     int I; // Aux. index;
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -1982,7 +2011,7 @@ void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& 
     dLambdadE_.SetSize(dim);
     elresvec.SetSize(dof_u*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elresvec = 0.; // Initialize element residual vector to zero
@@ -2049,16 +2078,6 @@ void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& 
 
         ComputeGreenLagrangeStrain();
 
-        if constexpr (form == NonlinearFormulation::Eringen) 
-        {
-            ComputeRelativeStrain<NonlinearFormulation::Eringen>();
-        }
-        else if constexpr (form == NonlinearFormulation::Physical) 
-        {
-            mfem::Add(F_, chi_, -1., F_minus_chi_);
-            ComputeRelativeStrain<NonlinearFormulation::Physical>();
-        }
-
         if constexpr (dim == 2)
         {
             ComputeLambda<2>();
@@ -2070,7 +2089,17 @@ void MFI::ComputeFungBLMResidual(const mfem::Array<const mfem::FiniteElement*>& 
             ComputedLambdadE<3>();
         }
 
-        ComputeUnsymmetricPK2Stress();
+        if constexpr (form == NonlinearFormulation::Eringen) 
+        {
+            ComputeRelativeStrain<NonlinearFormulation::Eringen>();
+            ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
+        }
+        else if constexpr (form == NonlinearFormulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<NonlinearFormulation::Physical>();
+            ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
+        }
 
         // Transform S
         mfem::MultABt(S_, F_, tmp1_);
@@ -2114,8 +2143,8 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
                                         mfem::DenseMatrix& elgradmat)
 {
     int I, J, K, L; // Aux. indices
-    int dof_u = el[0]->GetDof();
-    int dof_phi = el[1]->GetDof();
+    const int dof_u = el[0]->GetDof();
+    const int dof_phi = el[1]->GetDof();
 
     dNdeta_u_.SetSize(dof_u, dim);
     dNdx_u_.SetSize(dof_u, dim);
@@ -2134,7 +2163,7 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
     A_.SetSize(dim*(dim+1)/2);
     elgradmat.SetSize(dof_u*dim, dof_u*dim);
 
-    int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
+    const int order = std::max(el[0]->GetOrder(), el[1]->GetOrder());
     const mfem::IntegrationRule *ir= &mfem::IntRules.Get(el[0]->GetGeomType(), 3*order);
 
     elgradmat = 0.; // Set element gradient matrix to zero
@@ -2201,16 +2230,6 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
 
         ComputeGreenLagrangeStrain();
 
-        if constexpr (form == NonlinearFormulation::Eringen) 
-        {
-            ComputeRelativeStrain<NonlinearFormulation::Eringen>();
-        }
-        else if constexpr (form == NonlinearFormulation::Physical) 
-        {
-            mfem::Add(F_, chi_, -1., F_minus_chi_);
-            ComputeRelativeStrain<NonlinearFormulation::Physical>();
-        }
-
         if constexpr (dim == 2)
         {
             ComputeLambda<2>();
@@ -2223,8 +2242,18 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
             ComputedLambdadE<3>();
             ComputeA<3>();
         }
-        
-        ComputeUnsymmetricPK2Stress();
+
+        if constexpr (form == NonlinearFormulation::Eringen) 
+        {
+            ComputeRelativeStrain<NonlinearFormulation::Eringen>();
+            ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Eringen>();
+        }
+        else if constexpr (form == NonlinearFormulation::Physical) 
+        {
+            mfem::Add(F_, chi_, -1., F_minus_chi_);
+            ComputeRelativeStrain<NonlinearFormulation::Physical>();
+            ComputeFungUnsymmetricPK2Stress<NonlinearFormulation::Physical>();
+        }
 
         for (int k=0; k<dim; k++)
         {
@@ -2279,8 +2308,8 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) += sigma_*(dNdx_u_(H,k)*F_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += kappa_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += nu_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
+                            dSdu_(I,J) += nu_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += kappa_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
 
                             for (int p=0; p<dim; p++)
                             {
@@ -2433,8 +2462,8 @@ void MPK1TI::ComputeForceTractionResidual(const mfem::FiniteElement& el,
                                             mfem::ElementTransformation& Tr, 
                                             mfem::Vector& el_trac_vec)
 {
-    int dof = el.GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof = el.GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     N_u_.SetSize(dof);
     T_vec_.SetSize(dim);
@@ -2470,8 +2499,8 @@ void MPK1TI::ComputeDoubleTractionResidual(const mfem::FiniteElement& el,
                                             mfem::Vector& el_dub_trac_vec)
 {
     int I; // Aux index
-    int dof = el.GetDof();
-    int dim = Tr.GetSpaceDim();
+    const int dof = el.GetDof();
+    const int dim = Tr.GetSpaceDim();
 
     N_phi_.SetSize(dof);
     DT_vec_.SetSize(dim*dim);

@@ -133,13 +133,14 @@ class MicromorphicIsotropicIntegrator : public mfem::BlockNonlinearFormIntegrato
         // Computes the unsymmetric PK2 stress (used in balance of linear momentum)
         // Uses the current values stored in E_ and Eps_
         // The result is stored in S_ (does not set the size)
-        virtual void ComputeUnsymmetricPK2Stress();
+        template<NonlinearFormulation form>
+        void ComputeIsotropicUnsymmetricPK2Stress();
 
         // Computes the difference between symmetric and unsymmetric PK2 stress tensors
         // Uses the current values stored in E_ and Eps_
         // The result is stored in S_
         template<NonlinearFormulation form>
-        void ComputePK2StressDifference();
+        void ComputeIsotropicPK2StressDifference();
 
         // Computes the double stress tensor
         // Uses the current values in F_ and Gradphi_
@@ -226,7 +227,8 @@ class MicromorphicFungIntegrator : public MicromorphicIsotropicIntegrator
         // Computes the unsymmetric PK2 stress for the Fung model
         // Uses the current values stored in E_ and Eps_
         // The result is stored in S_ (does not set the size)
-        void ComputeUnsymmetricPK2Stress() override;
+        template<NonlinearFormulation form>
+        void ComputeFungUnsymmetricPK2Stress();
 
         // Computes d Lambda / d E_kl
         // Uses the current values in E_ in computation

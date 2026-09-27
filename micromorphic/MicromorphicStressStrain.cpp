@@ -962,8 +962,17 @@ void CalcMicromorphicIsotropicUnsymStress(const mfem::GridFunction& u, const mfe
                 {
                     S(i,j) = 0.;
                     S(i,j) += 2. * (mu + sigma) * E(i,j); 
-                    S(i,j) += kappa * Eps(i,j);
-                    S(i,j) += nu * Eps(j,i);
+
+                    if constexpr (form == NonlinearFormulation::Eringen)
+                    {
+                        S(i,j) += kappa * Eps(i,j);
+                        S(i,j) += nu * Eps(j,i);
+                    }
+                    else if constexpr (form == NonlinearFormulation::Physical)
+                    {
+                        S(i,j) += nu * Eps(i,j);
+                        S(i,j) += kappa * Eps(j,i);
+                    }
 
                     if (i == j)
                     {
@@ -1810,9 +1819,18 @@ void CalcMicromorphicFungUnsymStress(const mfem::GridFunction& u, const mfem::Gr
                 for (int j=0; j<dim; j++)
                 {
                     S(i,j) = 0.;
-                    S(i,j) += 2. * sigma_ * E(i,j); 
-                    S(i,j) += kappa * Eps(i,j);
-                    S(i,j) += nu * Eps(j,i);
+                    S(i,j) += 2. * sigma_ * E(i,j);
+
+                    if constexpr (form == NonlinearFormulation::Eringen)
+                    {
+                        S(i,j) += kappa * Eps(i,j);
+                        S(i,j) += nu * Eps(j,i);
+                    }
+                    else if constexpr (form == NonlinearFormulation::Physical)
+                    {
+                        S(i,j) += nu * Eps(i,j);
+                        S(i,j) += kappa * Eps(j,i);
+                    }
 
                     if (i == j)
                     {

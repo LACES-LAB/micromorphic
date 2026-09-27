@@ -638,6 +638,8 @@ TEST_CASE("Micromorphic Fung Physical 2-D Gradient Matrix Finite-Difference Veri
         }
     }
 
+    std::cout << block_offsets[1] << " " << I << " " << J << "\n";
+
     REQUIRE_THAT((max_error/std::abs(fd_grad(I,J))), Catch::Matchers::WithinAbs(0., 1e-6));
 }
 
