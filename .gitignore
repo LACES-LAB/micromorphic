@@ -6,24 +6,7 @@ meshes/*
 !meshes/.gitkeep
 
 # All results files
-results/Plots/*
-!results/Plots/.gitkeep
-results/Crack/*
-!results/Crack/.gitkeep
-results/SingleInclusion/*
-!results/SingleInclusion/.gitkeep
-results/DoubleInclusion/*
-!results/DoubleInclusion/.gitkeep
-results/UniaxialExtension/*
-!results/UniaxialExtension/.gitkeep
-results/SizeEffects/*
-!results/SizeEffects/.gitkeep
-results/MoMS/*
-!results/MoMS/.gitkeep
-results/BiaxialExtension/*
-!results/BiaxialExtension/.gitkeep
-results/Cylinder/*
-!results/Cylinder/.gitkeep
+results/
 
 # Cached files
 *__pycache__*

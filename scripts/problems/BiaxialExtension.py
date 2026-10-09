@@ -16,7 +16,7 @@ material_model = 0
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient (same as approximate from displacement)
 # 1 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 0
+bc_type = 1
 
 assert (bc_type == 0 or bc_type == 1)
 SubResultDirectories = ["zero_phi/", "numerical_phi/"]
@@ -33,19 +33,34 @@ A4 = 136.93
 A5 = 18.88
 A6 = 31.44
 
+# Best fit when micromorphic taken into account
+#a = 2.07e3
+#A1 = 166.83
+#A2 = 91.88
+#A3 = -41.90
+#A4 = 149.05
+#A5 = 40.16
+#A6 = 21.93
+#sigma = 101.81e3
+#tau = -31.01e3
+
 mu = a*(A1+A2+A4/2.)/6. # Equivalent shear modulus
 Lambda = abs(a*A3) # Equivalent Lame parameter
 
 # B_{klmn} tensor
-kappa = mu 
+kappa = 2.*mu 
 nu = 0.9*kappa
-eta = Lambda
+eta = 0.
 
 # C_{klmnpq} tensor
-ls = 0.004
+ls = 0.005
 tau3 = eta*ls**2
 tau7 = kappa*ls**2
 tau10 = nu*ls**2
+
+# D_{klmn} tensor
+sigma = mu/4.
+tau = 0.
 
 # Tractions
 T = [12.5e3, 25e3] + [50e3*i for i in range(1,21)]
@@ -71,8 +86,8 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-eta", str(eta)])
     CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
-    CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-tau", str(tau)])
+    CommandLineInput.extend(["-sigma", str(sigma)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", str(tau3)])
@@ -114,8 +129,8 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-eta", str(eta)])
     CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
-    CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-tau", str(tau)])
+    CommandLineInput.extend(["-sigma", str(sigma)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", str(tau3)])

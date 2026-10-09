@@ -106,13 +106,13 @@ int main(int argc, char** argv)
             break;
         case 1: 
             Grad_u = std::make_unique<mfem::GridFunction>(&phi_space);
-            phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
+            //phi_bc = std::make_unique<mfem::GridFunction>(&phi_space);
             ReadH1DisplacementGradient(disp_grad_result_file, *Grad_u);
-            CalcPhysicalMinHelmholtzPhi(material, *Grad_u, *phi_bc);
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *phi_bc));
-            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *phi_bc));
+            //CalcPhysicalMinHelmholtzPhi(material, *Grad_u, *phi_bc);
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(1, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(2, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, *Grad_u));
+            ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, *Grad_u));
             break;
         default:
             MFEM_ABORT("unkown boundary condition type");
