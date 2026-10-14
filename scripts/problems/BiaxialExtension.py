@@ -11,12 +11,12 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both Fung cases
 # 6 = both isotropic cases
-material_model = 0
+material_model = 1
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient (same as approximate from displacement)
 # 1 = use affine displacement gradient to approximate micro displacement gradient
-bc_type = 1
+bc_type = 0
 
 assert (bc_type == 0 or bc_type == 1)
 SubResultDirectories = ["zero_phi/", "numerical_phi/"]
@@ -25,41 +25,30 @@ ResultPath = Path(ResultDir)
 ResultPath.mkdir(parents=True, exist_ok=True)
 
 # A_{klmn} tensor
-a = 2.82e3
-A1 = 133.93
-A2 = 84.59
-A3 = -31.10
-A4 = 136.93
-A5 = 18.88
-A6 = 31.44
-
-# Best fit when micromorphic taken into account
-#a = 2.07e3
-#A1 = 166.83
-#A2 = 91.88
-#A3 = -41.90
-#A4 = 149.05
-#A5 = 40.16
-#A6 = 21.93
-#sigma = 101.81e3
-#tau = -31.01e3
+a = 3.59e3
+A1 = 69.36
+A2 = 47.12
+A3 = 3.16
+A4 = 10.27
+A5 = 2.52
+A6 = -0.61
 
 mu = a*(A1+A2+A4/2.)/6. # Equivalent shear modulus
 Lambda = abs(a*A3) # Equivalent Lame parameter
 
 # B_{klmn} tensor
-kappa = 2.*mu 
+kappa = mu 
 nu = 0.9*kappa
 eta = 0.
 
 # C_{klmnpq} tensor
-ls = 0.005
+ls = 0.002
 tau3 = eta*ls**2
 tau7 = kappa*ls**2
 tau10 = nu*ls**2
 
 # D_{klmn} tensor
-sigma = mu/4.
+sigma = -mu/2.
 tau = 0.
 
 # Tractions

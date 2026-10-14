@@ -36,15 +36,15 @@ for i in range(0, len(T)):
         Fa_strains[1].append(af.GetAverageFieldValue(filename, "E3"))
 
 # Free energy data
-im_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
-im_free_energy_data = im_free_energy_data[argsort(im_free_energy_data[:,0]), 1]
-
-Fm_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_free_energy.csv")
-Fm_free_energy_data = Fm_free_energy_data[argsort(Fm_free_energy_data[:,0]), 1]
-
-if affine_exists:
-    Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
-    Fa_free_energy_data = Fa_free_energy_data[argsort(Fa_free_energy_data[:,0]), 1]
+#im_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_isotropic_free_energy.csv")
+#im_free_energy_data = im_free_energy_data[argsort(im_free_energy_data[:,0]), 1]
+#
+#Fm_free_energy_data = af.GetCSVFile(ResultDir + "micromorphic_Fung_free_energy.csv")
+#Fm_free_energy_data = Fm_free_energy_data[argsort(Fm_free_energy_data[:,0]), 1]
+#
+#if affine_exists:
+#    Fa_free_energy_data = af.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
+#    Fa_free_energy_data = Fa_free_energy_data[argsort(Fa_free_energy_data[:,0]), 1]
 
 # Sun/Sacks data best fit E11 and E22 strain combos
 if Sun_Sacks_data_exists:
@@ -85,17 +85,6 @@ PlotPath.mkdir(parents=True, exist_ok=True)
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,5])
 if fig1:
-    # Factor of 1e3 is to convert all data to kPa
-    plt.plot(Fm_strains[0], [s/1e3 for s in Fm_stresses[0]], color="midnightblue", marker="o", linewidth=af.LineWidth,
-                label=r"Micromorphic Fung $E_{11}/S_{11}$", markersize=af.MarkerSize-1)
-    plt.plot(Fm_strains[1], [s/1e3 for s in Fm_stresses[1]], color="rebeccapurple", marker="s", linewidth=af.LineWidth,
-                label=r"Micromorphic Fung $E_{22}/S_{22}$", markersize=af.MarkerSize-1)
-    
-    if affine_exists:
-        plt.plot(Fa_strains[0], [s/1e3 for s in Fa_stresses[0]], color="royalblue", marker="^", linewidth=af.LineWidth,
-                    label=r"Affine Fung $E_{11}/S_{11}$", markersize=af.MarkerSize-3)
-        plt.plot(Fa_strains[1], [s/1e3 for s in Fa_stresses[1]], color="mediumpurple", marker="p", linewidth=af.LineWidth,
-                    label=r"Affine Fung $E_{22}/S_{22}$", markersize=af.MarkerSize-3)
 
     if Sun_Sacks_data_exists:
         plt.scatter(SunSacksData1[:,0], SunSacksData1[:,1], s=4*af.MarkerSize, 
@@ -103,6 +92,18 @@ if fig1:
         plt.scatter(SunSacksData2[:,0], SunSacksData2[:,1], s=4*af.MarkerSize, 
                     label=r"Sun/Sacks $E_{22}/S_{22}$ Data", color="darkorange")
     
+    if affine_exists:
+        plt.plot(Fa_strains[0], [s/1e3 for s in Fa_stresses[0]], color="midnightblue", marker="^", linewidth=af.LineWidth,
+                    label=r"Affine Fung $E_{11}/S_{11}$", markersize=af.MarkerSize)
+        plt.plot(Fa_strains[1], [s/1e3 for s in Fa_stresses[1]], color="rebeccapurple", marker="p", linewidth=af.LineWidth,
+                    label=r"Affine Fung $E_{22}/S_{22}$", markersize=af.MarkerSize)
+    
+    # Factor of 1e3 is to convert all data to kPa
+    plt.plot(Fm_strains[0], [s/1e3 for s in Fm_stresses[0]], color="royalblue", marker="o", linewidth=af.LineWidth,
+                label=r"Micromorphic Fung $E_{11}/S_{11}$", markersize=af.MarkerSize-4)
+    plt.plot(Fm_strains[1], [s/1e3 for s in Fm_stresses[1]], color="mediumpurple", marker="s", linewidth=af.LineWidth,
+                label=r"Micromorphic Fung $E_{22}/S_{22}$", markersize=af.MarkerSize-4)
+
     plt.legend(fontsize=af.FontSize-1)
     plt.xlabel("Green-Lagrange Strain", fontsize=af.FontSize)
     plt.xticks(fontsize=af.FontSize)
@@ -114,7 +115,7 @@ if fig1:
 
 # Helmholtz energy for each of the biaxial extension problem variations
 fig2 = plt.figure(figsize=[7,4])
-if fig2:
+if not fig2:
     plt.plot([t/1e3 for t in T], Fm_free_energy_data, label="Micromorphic Fung", linewidth=af.LineWidth+1, 
                 marker="s", markersize=af.MarkerSize+1, color="rebeccapurple")
     plt.plot([t/1e3 for t in T], im_free_energy_data, label="Micromorphic Isotropic", linewidth=af.LineWidth, 
