@@ -507,22 +507,19 @@ void MII::ComputeIsotropicUnsymmetricPK2Stress()
         {
             S_(k,m) = 0.;
             S_(k,m) += 2.*(mu_+sigma_)*E_(k,m);
+            for (int p=0; p<dim; p++) {S_(k,m) += (lambda_+tau_)*E_(p,p)*(k==m);}
             
             if constexpr (form == NonlinearFormulation::Eringen)
             {
                 S_(k,m) += kappa_*Eps_(k,m);
                 S_(k,m) += nu_*Eps_(m,k);
+                for (int p=0; p<dim; p++) {S_(k,m) += eta_*Eps_(p,p)*(k==m);}
             }
             else if constexpr (form == NonlinearFormulation::Physical)
             {
-                S_(k,m) += kappa_*Eps_(m,k);
-                S_(k,m) += nu_*Eps_(k,m);
-            }
-
-            for (int p=0; p<dim; p++)
-            {
-                S_(k,m) += (lambda_+tau_)*E_(p,p)*(k==m);
-                S_(k,m) += eta_*Eps_(p,p)*(k==m);
+                S_(k,m) += (kappa_+sigma_)*Eps_(m,k);
+                S_(k,m) += (nu_+sigma_)*Eps_(k,m);
+                for (int p=0; p<dim; p++) {S_(k,m) += (eta_+tau_)*Eps_(p,p)*(k==m);}
             }
         }
     }
@@ -562,13 +559,13 @@ void MII::ComputeIsotropicPK2StressDifference()
             {
                 S_(k,m) = 0.;
                 S_(k,m) -= 2.*sigma_*E_(k,m);
-                S_(k,m) += (sigma_-nu_)*Eps_(k,m);
-                S_(k,m) += (sigma_-kappa_)*Eps_(m,k);
+                S_(k,m) -= nu_*Eps_(k,m);
+                S_(k,m) -= kappa_*Eps_(m,k);
 
                 for (int p=0; p<dim; p++)
                 {
                     S_(k,m) -= tau_*E_(p,p)*(k==m);
-                    S_(k,m) += (tau_-eta_)*Eps_(p,p)*(k==m);
+                    S_(k,m) -= eta_*Eps_(p,p)*(k==m);
                 }
             }
         }
@@ -973,13 +970,13 @@ void MII::ComputeBLMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) += (mu_+sigma_)*(dNdx_u_(H,k)*F_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += nu_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += kappa_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
+                            dSdu_(I,J) += (nu_+sigma_)*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (kappa_+sigma_)*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
 
                             for (int p=0; p<dim; p++)
                             {
                                 dSdu_(I,J) += (lambda_+tau_)*F_(v,p)*dNdx_u_(H,p)*(k==m);
-                                dSdu_(I,J) += eta_*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(k==m);
+                                dSdu_(I,J) += (eta_+tau_)*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(k==m);
                             }
                         }
                     }
@@ -1063,6 +1060,8 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
         eta_ = material_->GetMatProp("eta")->Eval(Tr,int_point);
         nu_ = material_->GetMatProp("nu")->Eval(Tr,int_point);
         kappa_ = material_->GetMatProp("kappa")->Eval(Tr,int_point);
+        tau_ = material_->GetMatProp("tau")->Eval(Tr,int_point);
+        sigma_ = material_->GetMatProp("sigma")->Eval(Tr,int_point);
 
         // Compute the deformation and displacement gradients
         for (int i=0; i<dim; i++)
@@ -1100,9 +1099,9 @@ void MII::ComputeBLMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                             }
                             else if constexpr (form == NonlinearFormulation::Physical)
                             {
-                                dSdphi_(I,J) -= nu_*F_(v,k)*N_phi_[H]*(m==w);
-                                dSdphi_(I,J) -= kappa_*F_(v,m)*N_phi_[H]*(k==w);
-                                dSdphi_(I,J) -= eta_*F_(v,w)*N_phi_[H]*(k==m);
+                                dSdphi_(I,J) -= (nu_+sigma_)*F_(v,k)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) -= (kappa_+sigma_)*F_(v,m)*N_phi_[H]*(k==w);
+                                dSdphi_(I,J) -= (eta_+tau_)*F_(v,w)*N_phi_[H]*(k==m);
                             }
                         }
                     }
@@ -1287,13 +1286,13 @@ void MII::ComputeBAMuGradient(const mfem::Array<const mfem::FiniteElement*>& el,
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) -= sigma_*(dNdx_u_(H,q)*F_(v,m) + F_(v,q)*dNdx_u_(H,m));
-                            dSdu_(I,J) += (sigma_-nu_)*(dNdx_u_(H,q)*F_minus_chi_(v,m) + F_(v,q)*dNdx_u_(H,m));
-                            dSdu_(I,J) += (sigma_-kappa_)*(dNdx_u_(H,m)*F_minus_chi_(v,q) + F_(v,m)*dNdx_u_(H,q));
+                            dSdu_(I,J) -= nu_*(dNdx_u_(H,q)*F_minus_chi_(v,m) + F_(v,q)*dNdx_u_(H,m));
+                            dSdu_(I,J) -= kappa_*(dNdx_u_(H,m)*F_minus_chi_(v,q) + F_(v,m)*dNdx_u_(H,q));
 
                             for (int p=0; p<dim; p++)
                             {
                                 dSdu_(I,J) -= tau_*F_(v,p)*dNdx_u_(H,p)*(q==m);
-                                dSdu_(I,J) += (tau_-eta_)*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(q==m);
+                                dSdu_(I,J) -= eta_*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(q==m);
                             }
                         }
                     }
@@ -1591,9 +1590,9 @@ void MII::ComputeBAMphiGradient(const mfem::Array<const mfem::FiniteElement*>& e
                             }
                             else if constexpr (form == NonlinearFormulation::Physical)
                             {
-                                dSdphi_(I,J) -= (sigma_-nu_)*F_(v,q)*N_phi_[H]*(m==w);
-                                dSdphi_(I,J) -= (sigma_-kappa_)*F_(v,m)*N_phi_[H]*(q==w);
-                                dSdphi_(I,J) -= (tau_-eta_)*F_(v,w)*N_phi_[H]*(q==m);
+                                dSdphi_(I,J) += nu_*F_(v,q)*N_phi_[H]*(m==w);
+                                dSdphi_(I,J) += kappa_*F_(v,m)*N_phi_[H]*(q==w);
+                                dSdphi_(I,J) += eta_*F_(v,w)*N_phi_[H]*(q==m);
                             }
                         }
                     }
@@ -1894,22 +1893,19 @@ void MFI::ComputeFungUnsymmetricPK2Stress()
             S_(k,m) = 0.;
             S_(k,m) += (a_/2.)*dLambdadE_(k,m)*std::exp(Lambda_);
             S_(k,m) += 2.*sigma_*E_(k,m);
+            for (int p=0; p<dim; p++) {S_(k,m) += tau_*E_(p,p)*(k==m);}
 
             if constexpr (form == NonlinearFormulation::Eringen)
             {
                 S_(k,m) += kappa_*Eps_(k,m);
                 S_(k,m) += nu_*Eps_(m,k);
+                for (int p=0; p<dim; p++) {S_(k,m) += eta_*Eps_(p,p)*(k==m);}
             }
             else if constexpr (form == NonlinearFormulation::Physical)
             {
-                S_(k,m) += nu_*Eps_(k,m);
-                S_(k,m) += kappa_*Eps_(m,k);
-            }
-
-            for (int p=0; p<dim; p++)
-            {
-                S_(k,m) += tau_*E_(p,p)*(k==m);
-                S_(k,m) += eta_*Eps_(p,p)*(k==m);
+                S_(k,m) += (nu_+sigma_)*Eps_(k,m);
+                S_(k,m) += (kappa_+sigma_)*Eps_(m,k);
+                for (int p=0; p<dim; p++) {S_(k,m) += (eta_+tau_)*Eps_(p,p)*(k==m);}
             }
         }
     }
@@ -2308,13 +2304,13 @@ void MFI::ComputeFungBLMuGradient(const mfem::Array<const mfem::FiniteElement*>&
                         else if constexpr (form == NonlinearFormulation::Physical)
                         {
                             dSdu_(I,J) += sigma_*(dNdx_u_(H,k)*F_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += nu_*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
-                            dSdu_(I,J) += kappa_*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
+                            dSdu_(I,J) += (nu_+sigma_)*(dNdx_u_(H,k)*F_minus_chi_(v,m) + F_(v,k)*dNdx_u_(H,m));
+                            dSdu_(I,J) += (kappa_+sigma_)*(dNdx_u_(H,m)*F_minus_chi_(v,k) + F_(v,m)*dNdx_u_(H,k));
 
                             for (int p=0; p<dim; p++)
                             {
                                 dSdu_(I,J) += tau_*F_(v,p)*dNdx_u_(H,p)*(k==m);
-                                dSdu_(I,J) += eta_*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(k==m);
+                                dSdu_(I,J) += (eta_+tau_)*dNdx_u_(H,p)*(F_minus_chi_(v,p) + F_(v,p))*(k==m);
                             }
                         }
                     }

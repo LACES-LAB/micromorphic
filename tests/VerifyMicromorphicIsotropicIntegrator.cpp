@@ -724,7 +724,7 @@ TEST_CASE("Physical Micromorphic Isotropic 2-D Quadrilateral Nonlinear MoMS Solv
     #endif
 }
 
-TEST_CASE("Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")
+TEST_CASE("Physical Micromorphic Isotropic 2-D Triangle Nonlinear MoMS Solve")
 {
     MicromorphicIsotropicMaterial material;
     material.SetEringenProps(lambda, mu, eta, nu, kappa, tau, sigma, tau1, tau2, tau3,

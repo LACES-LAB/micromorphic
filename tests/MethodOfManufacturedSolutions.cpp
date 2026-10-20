@@ -911,10 +911,10 @@ mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* 
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BLM_res[0] += 4.*eta*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
-        ip_BLM_res[0] += -2.*nu*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
+        ip_BLM_res[0] += 4.*(eta+tau)*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
+        ip_BLM_res[0] += -2.*(nu+sigma)*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
                                     + 3.*std::pow(x, 2)*y - 2.*x + 6.*std::pow(y, 3) + y);
-        ip_BLM_res[0] += 2.*kappa*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
+        ip_BLM_res[0] += 2.*(kappa+sigma)*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
     }
 
     // R_y component 
@@ -934,10 +934,10 @@ mfem::Vector GetIPMicromorphicIsotropicBLMResidual(mfem::ElementTransformation* 
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BLM_res[1] += 4.*eta*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
-        ip_BLM_res[1] += -2.*nu*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
+        ip_BLM_res[1] += 4.*(eta+tau)*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
+        ip_BLM_res[1] += -2.*(nu+sigma)*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
                                     + 3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
-        ip_BLM_res[1] += -2.*kappa*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+        ip_BLM_res[1] += -2.*(kappa+sigma)*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
     }
 
     return std::move(ip_BLM_res);
@@ -1026,10 +1026,10 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BLM_res[0] += 4.*eta*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
-        ip_BLM_res[0] += -2.*nu*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
+        ip_BLM_res[0] += 4.*(eta+tau)*x*(27.*std::pow(x, 4) + 12.*std::pow(x, 2) + 9.*std::pow(y, 4) + 3.*std::pow(y, 2) + 1.);
+        ip_BLM_res[0] -= 2.*(nu+sigma)*(3.*std::pow(x, 2) + 1.)*(-18.*std::pow(x, 3) 
                                     + 3.*std::pow(x, 2)*y - 2.*x + 6.*std::pow(y, 3) + y);
-        ip_BLM_res[0] += 2.*kappa*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
+        ip_BLM_res[0] += 2.*(kappa+sigma)*(3.*std::pow(x, 2) + 1.)*(18.*std::pow(x, 3) - 3.*std::pow(x, 2)*y + 2.*x - y);
     }
 
     // R_y component 
@@ -1086,10 +1086,10 @@ mfem::Vector GetIPMicromorphicFungBLMResidual(mfem::ElementTransformation* Tr,
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BLM_res[1] += 4.*eta*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
-        ip_BLM_res[1] += -2.*nu*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
+        ip_BLM_res[1] += 4.*(eta+tau)*y*(9.*std::pow(x, 4) + 3.*std::pow(x, 2) + 27.*std::pow(y, 4) + 12.*std::pow(y, 2) + 1.);
+        ip_BLM_res[1] -= 2.*(nu+sigma)*(3.*std::pow(y, 2) + 1.)*(6.*std::pow(x, 3) 
                                     + 3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
-        ip_BLM_res[1] += -2.*kappa*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
+        ip_BLM_res[1] -= 2.*(kappa+sigma)*(3.*std::pow(y, 2) + 1.)*(3.*x*std::pow(y, 2) + x - 18.*std::pow(y, 3) - 2.*y);
     }
 
     return std::move(ip_BLM_res);
@@ -1257,10 +1257,10 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
         ip_BAM_res[0] += 3.*tau*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 4) 
                                 + 2.*std::pow(x, 2) + 3.*std::pow(y, 4) + 2.*std::pow(y, 2))/2.;
         ip_BAM_res[0] += 3.*sigma*std::pow(x, 2)*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 2) + 2.);
-        ip_BAM_res[0] += 2.*(eta - tau)*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 4) 
+        ip_BAM_res[0] += 2.*eta*std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(x, 4) 
                                             + std::pow(x, 2) + 3.*std::pow(y, 4) + std::pow(y, 2));
-        ip_BAM_res[0] += 2.*std::pow(x, 2)*(nu - sigma)*std::pow(3.*std::pow(x, 2) + 1., 3);
-        ip_BAM_res[0] += 2.*std::pow(x, 2)*(kappa - sigma)*std::pow(3.*std::pow(x, 2) + 1., 3);
+        ip_BAM_res[0] += 2.*std::pow(x, 2)*nu*std::pow(3.*std::pow(x, 2) + 1., 3);
+        ip_BAM_res[0] += 2.*std::pow(x, 2)*kappa*std::pow(3.*std::pow(x, 2) + 1., 3);
     }
 
     // R_xy component
@@ -1307,9 +1307,9 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BAM_res[1] += -(nu - sigma)*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
+        ip_BAM_res[1] -= nu*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
                                         *std::pow(3.*std::pow(y, 2) + 1., 2);
-        ip_BAM_res[1] += -(kappa - sigma)*(std::pow(x, 2) + std::pow(y, 2))*std::pow(3.*std::pow(x, 2) + 1., 2)
+        ip_BAM_res[1] -= kappa*(std::pow(x, 2) + std::pow(y, 2))*std::pow(3.*std::pow(x, 2) + 1., 2)
                                         *(3.*std::pow(y, 2) + 1.);
     }
 
@@ -1355,9 +1355,9 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
     }
     else if constexpr (form == NonlinearFormulation::Physical)
     {
-        ip_BAM_res[2] += -(nu - sigma)*(std::pow(x, 2) + std::pow(y, 2))
+        ip_BAM_res[2] -= nu*(std::pow(x, 2) + std::pow(y, 2))
                             *std::pow(3.*std::pow(x, 2) + 1., 2)*(3.*std::pow(y, 2) + 1.);
-        ip_BAM_res[2] += -(kappa - sigma)*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
+        ip_BAM_res[2] -= kappa*(std::pow(x, 2) + std::pow(y, 2))*(3.*std::pow(x, 2) + 1.)
                             *std::pow(3.*std::pow(y, 2) + 1., 2);
     }
 
@@ -1408,10 +1408,10 @@ mfem::Vector GetIPMicromorphicIsotropicBAMResidual(mfem::ElementTransformation* 
         ip_BAM_res[3] += 3.*tau*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(x, 4) 
                                 + 2.*std::pow(x, 2) + 3.*std::pow(y, 4) + 2.*std::pow(y, 2))/2.;
         ip_BAM_res[3] += 3.*sigma*std::pow(y, 2)*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(y, 2) + 2.);
-        ip_BAM_res[3] += 2.*(eta - tau)*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(x, 4) 
+        ip_BAM_res[3] += 2.*eta*std::pow(3.*std::pow(y, 2) + 1., 2)*(3.*std::pow(x, 4) 
                                         + std::pow(x, 2) + 3.*std::pow(y, 4) + std::pow(y, 2));
-        ip_BAM_res[3] += 2.*std::pow(y, 2)*(nu - sigma)*std::pow(3.*std::pow(y, 2) + 1., 3);
-        ip_BAM_res[3] += 2.*std::pow(y, 2)*(kappa - sigma)*std::pow(3.*std::pow(y, 2) + 1., 3);
+        ip_BAM_res[3] += 2.*std::pow(y, 2)*nu*std::pow(3.*std::pow(y, 2) + 1., 3);
+        ip_BAM_res[3] += 2.*std::pow(y, 2)*kappa*std::pow(3.*std::pow(y, 2) + 1., 3);
     }
 
     return std::move(ip_BAM_res);
