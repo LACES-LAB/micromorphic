@@ -6,7 +6,7 @@ import sympy as sp
 # 3 = Fung Eringen's finite deformation micromorphic elasticity
 # 4 = Physical isotropic finite deformation micromorphic elasticity
 # 5 = Physical Fung finite deformation micromorphic elasticity
-formulation = 5
+formulation = 4
 
 # Space dimension (2-D or 3-D)
 dim = 2
@@ -244,6 +244,14 @@ elif formulation >= 2 and formulation <= 5:
     for i in range(0,dim):
         F[i,i] += 1
         chi[i,i] += 1
+
+    E = sp.Rational(1,2)*(F.T @ F - sp.Identity(2))
+
+    if formulation == 2 or formulation == 3:
+        Eps = F.T @ chi - sp.Identity(2)
+
+    elif formulation == 4 or formulation == 5:
+        Eps = F.T @ (F - chi)
     
     print("\nBalance of Linear Momentum Residual Terms\n")
 
@@ -253,28 +261,21 @@ elif formulation >= 2 and formulation <= 5:
         term1 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for k in range(0,dim):
             for m in range(0,dim):
-                term1[k,m] = 0
                 if (k==m):
                     for p in range(0,dim):
-                        term1[k,m] += (Lambda+tau)*Gradu[p,p]
-                        for r in range(0,dim):
-                            term1[k,m] += (Lambda+tau)*Gradu[r,p]*Gradu[r,p]/2
+                        term1[k,m] += (Lambda+tau)*E[p,p]
         TransDivSimpPrintSTComponent(term1, coords, dim, F)
 
         # mu + sigma term
         term2 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for k in range(0,dim):
             for m in range(0,dim):
-                term2[k,m] = (mu+sigma)*(Gradu[k,m]+Gradu[m,k])
-                for p in range(0,dim):
-                    term2[k,m] += (mu+sigma)*Gradu[p,k]*Gradu[p,m]
+                term2[k,m] = 2*(mu+sigma)*E[k,m]
         TransDivSimpPrintSTComponent(term2, coords, dim, F)
 
     elif formulation == 3 or formulation == 5:
 
         a, A1, A2, A3, A4, A5, A6 = sp.symbols("a A1 A2 A3 A4 A5 A6")
-        
-        E = sp.Rational(1,2)*(F.T @ F - sp.Identity(2))
 
         fung_exponent = sp.simplify(A1*(E[0,0])**2 + A2*(E[1,1])**2 + 2*A3*E[0,0]*E[1,1]
                                     + A4*(E[0,1])**2 + 2*A5*E[0,1]*E[0,0] + 2*A6*E[0,1]*E[1,1])
@@ -291,67 +292,24 @@ elif formulation >= 2 and formulation <= 5:
         term1 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for k in range(0,dim):
             for m in range(0,dim):
-                term1[k,m] = 0
                 if (k==m):
                     for p in range(0,dim):
-                        term1[k,m] += tau*Gradu[p,p]
-                        for r in range(0,dim):
-                            term1[k,m] += tau*Gradu[r,p]*Gradu[r,p]/2
+                        term1[k,m] += tau*E[p,p]
         TransDivSimpPrintSTComponent(term1, coords, dim, F)
 
         # sigma term
         term2 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for k in range(0,dim):
             for m in range(0,dim):
-                term2[k,m] = sigma*(Gradu[k,m]+Gradu[m,k])
-                for p in range(0,dim):
-                    term2[k,m] += sigma*Gradu[p,k]*Gradu[p,m]
+                term2[k,m] = sigma*E[k,m]
         TransDivSimpPrintSTComponent(term2, coords, dim, F)
 
     if formulation == 2 or formulation == 3:
 
-        # Other micromorphic terms apply to both formulations 2 and 3
-
         # eta term
         term3 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for k in range(0,dim):
             for m in range(0,dim):
-                term3[k,m] = 0
-                if (k==m):
-                    for p in range(0,dim):
-                        term3[k,m] += eta*(phi[p,p]+Gradu[p,p])
-                        for r in range(0,dim):
-                            term3[k,m] += eta*Gradu[r,p]*phi[r,p]
-        TransDivSimpPrintSTComponent(term3, coords, dim, F)
-
-        # kappa term
-        term4 = sp.MutableDenseNDimArray.zeros(dim,dim)
-        for k in range(0,dim):
-            for m in range(0,dim):
-                term4[k,m] = kappa*(phi[k,m]+Gradu[m,k])
-                for p in range(0,dim):
-                    term4[k,m] += kappa*Gradu[p,k]*phi[p,m]
-        TransDivSimpPrintSTComponent(term4, coords, dim, F)
-
-        # nu term
-        term5 = sp.MutableDenseNDimArray.zeros(dim,dim)
-        for k in range(0,dim):
-            for m in range(0,dim):
-                term5[k,m] = nu*(phi[m,k]+Gradu[k,m])
-                for p in range(0,dim):
-                    term5[k,m] += nu*Gradu[p,m]*phi[p,k]
-        TransDivSimpPrintSTComponent(term5, coords, dim, F)
-
-    elif formulation == 4 or formulation == 5:
-
-        E = sp.Rational(1,2)*(F.T @ F - sp.Identity(2))
-        Eps = F.T @ (F - chi)
-
-        # eta term
-        term3 = sp.MutableDenseNDimArray.zeros(dim,dim)
-        for k in range(0,dim):
-            for m in range(0,dim):
-                term3[k,m] = 0
                 if (k==m):
                     for p in range(0,dim):
                         term3[k,m] += eta*Eps[p,p]
@@ -369,6 +327,31 @@ elif formulation >= 2 and formulation <= 5:
         for k in range(0,dim):
             for m in range(0,dim):
                 term5[k,m] = nu*Eps[m,k]
+        TransDivSimpPrintSTComponent(term5, coords, dim, F)
+
+    elif formulation == 4 or formulation == 5:
+
+        # eta term
+        term3 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                if (k==m):
+                    for p in range(0,dim):
+                        term3[k,m] += (eta+tau)*Eps[p,p]
+        TransDivSimpPrintSTComponent(term3, coords, dim, F)
+
+        # kappa term
+        term4 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term4[k,m] = (kappa+sigma)*Eps[m,k]
+        TransDivSimpPrintSTComponent(term4, coords, dim, F)
+
+        # nu term
+        term5 = sp.MutableDenseNDimArray.zeros(dim,dim)
+        for k in range(0,dim):
+            for m in range(0,dim):
+                term5[k,m] = (nu+sigma)*Eps[k,m]
         TransDivSimpPrintSTComponent(term5, coords, dim, F)
 
     print("Balance of Angular Momentum Residual Terms\n")
@@ -554,51 +537,39 @@ elif formulation >= 2 and formulation <= 5:
         term12 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term12[q,m] = 0
                 if (q==m):
                     for p in range(0,dim):
-                        term12[q,m] += tau*Gradu[p,p]
-                        for r in range(0,dim):
-                            term12[q,m] += tau*Gradu[r,p]*Gradu[r,p]/2
+                        term12[q,m] += tau*E[p,p]
         TransSimpPrintSSTComponent(term12, dim, F)
 
         # sigma term
         term13 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term13[q,m] += sigma*(Gradu[q,m]+Gradu[m,q])
-                for p in range(0,dim):
-                    term13[q,m] += sigma*Gradu[p,q]*Gradu[p,m]
+                term13[q,m] += sigma*E[q,m]
         TransSimpPrintSSTComponent(term13, dim, F)
 
         # (eta-tau) term
         term14 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term14[q,m] = 0
                 if (q==m):
                     for p in range(0,dim):
-                        term14[q,m] += (eta-tau)*(phi[p,p]+Gradu[p,p])
-                        for r in range(0,dim):
-                            term14[q,m] += (eta-tau)*Gradu[r,p]*phi[r,p]
+                        term14[q,m] += (eta-tau)*Eps[p,p]
         TransSimpPrintSSTComponent(term14, dim, F)
 
         # (nu-sigma) term
         term15 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term15[q,m] += (nu-sigma)*(phi[q,m]+Gradu[m,q])
-                for p in range(0,dim):
-                    term15[q,m] += (nu-sigma)*Gradu[p,q]*phi[p,m]  
+                term15[q,m] += (nu-sigma)*Eps[q,m]
         TransSimpPrintSSTComponent(term15, dim, F)
 
         # (kappa-sigma) term
         term16 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term16[q,m] += (kappa-sigma)*(phi[m,q]+Gradu[q,m])
-                for p in range(0,dim):
-                    term16[q,m] += (kappa-sigma)*Gradu[p,m]*phi[p,q]
+                term16[q,m] += (kappa-sigma)*Eps[m,q]
         TransSimpPrintSSTComponent(term16, dim, F)
 
     elif formulation == 4 or formulation == 5:
@@ -619,27 +590,27 @@ elif formulation >= 2 and formulation <= 5:
                 term13[q,m] = 2*sigma*E[q,m]
         TransSimpPrintSSTComponent(term13, dim, F)
 
-        # (eta-tau) term (reversed from formulation document)
+        # eta term
         term14 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
                 if (q==m):
                     for p in range(0,dim):
-                        term14[q,m] += (eta-tau)*Eps[p,p]
+                        term14[q,m] += eta*Eps[p,p]
         TransSimpPrintSSTComponent(term14, dim, F)
 
-        # (kappa-sigma) term (reversed from formulation document)
+        # kappa term
         term15 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term15[q,m] = (kappa-sigma)*Eps[q,m]
+                term15[q,m] = kappa*Eps[m,q]
         TransSimpPrintSSTComponent(term15, dim, F)
 
-        # (nu-sigma) term (reversed from formulation document)
+        # nu term
         term16 = sp.MutableDenseNDimArray.zeros(dim,dim)
         for q in range(0,dim):
             for m in range(0,dim):
-                term16[q,m] = (nu-sigma)*Eps[m,q]
+                term16[q,m] = nu*Eps[q,m]
         TransSimpPrintSSTComponent(term16, dim, F)
 
 else:
