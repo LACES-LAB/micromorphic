@@ -1,5 +1,6 @@
+import paths
+import meshes.aux as ma
 import gmsh
-from AuxiliaryFunctions import MeshDir
 
 # Mesh parameters
 L = 0.04
@@ -7,6 +8,8 @@ h1 = L/20. # Domain mesh size
 h2 = [h1/val for val in [4**i for i in range(0,9)]] # Crack tip mesh size
 
 def main():
+
+    ma.CreateDirectory(ma.MeshDir)
 
     for i in range(0, len(h2)):
 
@@ -65,7 +68,7 @@ def main():
 
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-        gmsh.write(MeshDir + "Crack_" + str(i) + ".msh")
+        gmsh.write(ma.MeshDir + "Crack_" + str(i) + ".msh")
 
         gmsh.finalize()
 

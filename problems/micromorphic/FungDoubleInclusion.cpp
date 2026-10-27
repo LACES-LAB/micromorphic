@@ -29,22 +29,12 @@ void phi_inc1(const mfem::Vector& x, double factor, mfem::Vector &phi)
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
     phi = 0.;
+
     double x_p = x[0] + inc_spacing/2.;
-    /*
     phi[0] = u_r * (1./r_inc - std::pow(x_p, 2) / std::pow(r_inc, 3));
     phi[1] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
     phi[2] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
     phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
-    */
-    
-    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
-    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc * u_r * x_p * x[1];
-    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc * u_r * x_p * x[1];
-    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
-    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
     
     phi *= factor;
 }
@@ -54,40 +44,32 @@ void phi_inc2(const mfem::Vector& x, double factor, mfem::Vector &phi)
     // phi functions result in 0 couple strain on the boundary
     phi.SetSize(4);
     phi = 0.;
+    
     double x_p = x[0] - inc_spacing/2.;
-    /*
     phi[0] = u_r * (1./r_inc - std::pow(x_p, 2) / std::pow(r_inc, 3));
     phi[1] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
     phi[2] = u_r * -(x_p * x[1] / std::pow(r_inc, 3));
     phi[3] = u_r * (1./r_inc - std::pow(x[1], 2) / std::pow(r_inc, 3));
-    */
-    
-    phi[0] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x_p,2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
-    phi[0] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[1] = r_inc * u_r * x_p * x[1];
-    phi[1] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[2] = r_inc * u_r * x_p * x[1];
-    phi[2] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
-    phi[3] = u_r * (-std::pow(r_inc,3) - std::pow(r_inc,2)*u_r + r_inc*std::pow(x[1],2) + u_r*std::pow(x_p,2) + u_r*std::pow(x[1],2));
-    phi[3] /= ((r_inc + u_r)*(std::pow(r_inc,3) + std::pow(r_inc,2)*u_r - u_r*std::pow(x_p,2) - u_r*std::pow(x[1],2)));
     
     phi *= factor;
 }
 
 int main(int argc, char** argv)
 {   
-    // Material Parameters
+    // Material parameters
     double a, A1, A2, A3, A4, A5, A6;
     double eta, nu, kappa, tau, sigma;
     double tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8, tau9, tau10, tau11;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
+    std::string mesh_file, field_result_file;
+
+    // Number of load steps
     int num_increments;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Resultfile");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
     args.AddOption(&a, "-a", "--a", "a");
     args.AddOption(&A1, "-A1", "--A1", "A1");
     args.AddOption(&A2, "-A2", "--A2", "A2");
@@ -127,7 +109,7 @@ int main(int argc, char** argv)
     material.SetEringenProps(eta, nu, kappa, tau, sigma, tau1, tau2, tau3, tau4, 
                                 tau5, tau6, tau7, tau8, tau9, tau10, tau11);
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto);
@@ -165,7 +147,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(3, 0.));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, NonlinearFormulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, NonlinearFormulation::Physical));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
 
     auto cns = CustomNewtonSolver();
@@ -187,12 +169,12 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction Eps(&dg_space);
-    CalcMicromorphicNonlinearRelativeStrain<NonlinearFormulation::Eringen>(u, phi, Eps);
+    CalcMicromorphicNonlinearRelativeStrain<NonlinearFormulation::Physical>(u, phi, Eps);
 
     mfem::GridFunction sigma_(&dg_space);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
 
-    std::ofstream file(ResultFile);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

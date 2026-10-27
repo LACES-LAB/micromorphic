@@ -14,15 +14,15 @@ int main(int argc, char** argv)
     double u_x;
     
     // I/O parameters
-    std::string mesh_file, VTK_result_file, CSV_result_file;
+    std::string mesh_file, field_result_file, free_energy_result_file;
     
     // Number of load steps
     int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
-    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
+    args.AddOption(&free_energy_result_file, "-ferf", "--free_energy_result_file", "Free energy result file");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&u_x, "-u", "--u", "Right Displacement");
@@ -81,7 +81,7 @@ int main(int argc, char** argv)
     
     double free_energy = GetAffineIsotropicHelmholtzEnergy(u, material);
 
-    std::ofstream file(VTK_result_file);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
@@ -91,15 +91,15 @@ int main(int argc, char** argv)
     sigma.SaveVTK(file, "sigma", 0);
     file.close();
 
-    if (std::filesystem::exists(CSV_result_file))
+    if (std::filesystem::exists(free_energy_result_file))
     {
-        std::ofstream file_stream(CSV_result_file, std::ios::app);
+        std::ofstream file_stream(free_energy_result_file, std::ios::app);
         file_stream << u_x << ", " << free_energy << "\n";
         file_stream.close();
     } 
     else 
     {
-        std::ofstream file_stream(CSV_result_file);
+        std::ofstream file_stream(free_energy_result_file);
         file_stream << "# Total Helmholtz free energy for each strain\n";
         file_stream << u_x << ", " << free_energy << "\n";
         file_stream.close();

@@ -121,6 +121,7 @@ CauchyTractionBC::CauchyTractionBC(const int bdr_attr, BCFunction val_func)
 
 DoubleTractionBC::DoubleTractionBC(const int bdr_attr, const double val, const int comp)
 {
+    fespace_ = 1;
     VerifyAndSetInputs(bdr_attr, comp);
     val_ = val;
     bc_type_ = BCType::Constant;
@@ -128,6 +129,7 @@ DoubleTractionBC::DoubleTractionBC(const int bdr_attr, const double val, const i
 
 DoubleTractionBC::DoubleTractionBC(const int bdr_attr, BCFunction val_func) 
 {
+    fespace_ = 1;
     VerifyAndSetInputs(bdr_attr, -1);
     val_func_ = val_func;
     bc_type_ = BCType::Function;

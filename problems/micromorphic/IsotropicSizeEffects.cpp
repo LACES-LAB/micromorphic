@@ -14,11 +14,11 @@ int main(int argc, char** argv)
     double T_bdr, D_bdr; // Traction boundary conditions
 
     // I/O parameters
-    std::string MeshFile, ResultFile;
+    std::string mesh_file, field_result_file;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&eta, "-eta", "--eta", "eta");
@@ -49,7 +49,7 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -121,18 +121,14 @@ int main(int argc, char** argv)
         tr_bcs.emplace_back(std::make_unique<CauchyTractionBC>(4, -T_bdr, 0)); // Left edge has leftward force 
     
         // Double tractions to match zero micro displacement gradient results
-        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(1, D_bdr, 0));
         tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(1, D_bdr, 3));
         tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(2, D_bdr, 0));
-        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(2, D_bdr, 3));
-        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(3, D_bdr, 0));
         tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(3, D_bdr, 3));
         tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(4, D_bdr, 0));
-        tr_bcs.emplace_back(std::make_unique<DoubleTractionBC>(4, D_bdr, 3));
     }
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicIsotropicIntegrator(material, NonlinearFormulation::Physical));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     if (bc_type == 1)
@@ -160,9 +156,9 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction sigma_(&dg_2_space);
-    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy>(u, phi, material, sigma_);
+    CalcMicromorphicIsotropicUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy>(u, phi, material, sigma_);
 
-    std::ofstream file(ResultFile);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

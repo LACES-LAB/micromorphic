@@ -1,10 +1,10 @@
-import subprocess
-import AuxiliaryFunctions as af
+import paths
+import problems.aux as pa
 from meshes.CylinderMesh import CylinderMeshFile
 from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6, mu, Lambda
 from problems.BiaxialExtension import eta, nu, kappa, tau, sigma, tau3, tau7, tau10
+import subprocess
 from math import pi
-from pathlib import Path
 
 # Material models:
 # 0 = all
@@ -14,7 +14,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both isotropic cases
 # 6 = both Fung cases
-material_model = 4
+material_model = 1
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient
@@ -24,15 +24,18 @@ bc_type = 1
 
 assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
 SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
-ResultDir = str(af.ResultDir + "Cylinder/" + str(SubResultDirectories[bc_type]))
-Fung_increments = 60
-isotropic_increments = 30
+ResultDir = str(pa.ResultDir + "Cylinder/" + str(SubResultDirectories[bc_type]))
+pa.CreateDirectory(ResultDir)
+
+Fung_increments = 80
+isotropic_increments = 40
+
 psi = (pi/180.) * 15. # Bending half-angle
 theta = (pi/180.) * 10. # Torsion half-angle
 
 def RunMicromorphicFung():
 
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MFCyl")]
+    CommandLineInput = [str(pa.BinaryDir + "micromorphic/MFCyl")]
     CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
     CommandLineInput.extend(["--field_result_file", str(ResultDir + "micromorphic_Fung_result.vtk")])
     CommandLineInput.extend(["-a", str(a)])
@@ -79,15 +82,12 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_Fung_disp_grad.csv")])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    ResultPath = Path(ResultDir)
-    ResultPath.mkdir(parents=True, exist_ok=True)
-
     subprocess.run(CommandLineInput)
 
 
 def RunMicromorphicIsotropic():
 
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MICyl")]
+    CommandLineInput = [str(pa.BinaryDir + "micromorphic/MICyl")]
     CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
     CommandLineInput.extend(["--field_result_file", str(ResultDir + "micromorphic_isotropic_result.vtk")])
     CommandLineInput.extend(["-lambda", str(Lambda)])
@@ -114,14 +114,11 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_isotropic_disp_grad.csv")])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    ResultPath = Path(ResultDir)
-    ResultPath.mkdir(parents=True, exist_ok=True)
-
     subprocess.run(CommandLineInput)
 
 def RunAffineFung():
 
-    CommandLineInput = [str(af.BinaryDir + "affine/AFCyl")]
+    CommandLineInput = [str(pa.BinaryDir + "affine/AFCyl")]
     CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
     CommandLineInput.extend(["--field_result_file", str(ResultDir + "affine_Fung_result.vtk")])
     CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_Fung_disp_grad.csv")])
@@ -152,15 +149,12 @@ def RunAffineFung():
     CommandLineInput.extend(["-i", str(Fung_increments)])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    ResultPath = Path(ResultDir)
-    ResultPath.mkdir(parents=True, exist_ok=True)
-
     subprocess.run(CommandLineInput)
 
 
 def RunAffineIsotropic():
 
-    CommandLineInput = [str(af.BinaryDir + "affine/AICyl")]
+    CommandLineInput = [str(pa.BinaryDir + "affine/AICyl")]
     CommandLineInput.extend(["--mesh_file", str(CylinderMeshFile)])
     CommandLineInput.extend(["--field_result_file", str(ResultDir + "affine_isotropic_result.vtk")])
     CommandLineInput.extend(["--disp_grad_result_file", str(ResultDir + "affine_isotropic_disp_grad.csv")])
@@ -170,9 +164,6 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["-theta", str(theta)])
     CommandLineInput.extend(["-i", str(isotropic_increments)])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
-
-    ResultPath = Path(ResultDir)
-    ResultPath.mkdir(parents=True, exist_ok=True)
 
     subprocess.run(CommandLineInput)
 

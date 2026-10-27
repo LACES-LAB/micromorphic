@@ -30,14 +30,14 @@ int main(int argc, char** argv)
     double a, A1, A2, A3, A4, A5, A6;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
+    std::string mesh_file, field_result_file;
     
-    // Load stepping
+    // Number of load steps
     int num_increments;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh file");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result file");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
     args.AddOption(&a, "-a", "--a", "a");
     args.AddOption(&A1, "-A1", "--A1", "A1");
     args.AddOption(&A2, "-A2", "--A2", "A2");
@@ -56,7 +56,7 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -95,7 +95,7 @@ int main(int argc, char** argv)
     auto sigma = mfem::GridFunction(&dg_tensor_space);
     CalcAffineFungStress<StressConfiguration::Cauchy, 2>(u, material, sigma);
     
-    std::ofstream file(ResultFile);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

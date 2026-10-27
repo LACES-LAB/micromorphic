@@ -1,14 +1,17 @@
+import paths
+import meshes.aux as ma
 import gmsh
-from numpy import sqrt
-from AuxiliaryFunctions import MeshDir, mtol
+from math import sqrt
 
 L = 0.025
 cx, cy = L/2., L/2.
 NE = 6400
 
-SquareMeshFile = MeshDir + "SunSacksSquare.msh"
+SquareMeshFile = ma.MeshDir + "SunSacksSquare.msh"
 
 def main():
+
+    ma.CreateDirectory(ma.MeshDir)
 
     gmsh.initialize()
     gmsh.model.add("Sun-Sacks-Square")
@@ -31,17 +34,17 @@ def main():
     for dim, tag in edges:
         xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
 
-        if abs(xmin) < mtol and abs(xmax) < mtol:
+        if abs(xmin) < ma.mtol and abs(xmax) < ma.mtol:
             left.append(tag)
-        elif abs(xmin - L) < mtol and abs(xmax - L) < mtol:
+        elif abs(xmin - L) < ma.mtol and abs(xmax - L) < ma.mtol:
             right.append(tag)
-        elif abs(ymin) < mtol and abs(ymax) < mtol:
+        elif abs(ymin) < ma.mtol and abs(ymax) < ma.mtol:
             bottom.append(tag)
-        elif abs(ymin - L) < mtol and abs(ymax - L) < mtol:
+        elif abs(ymin - L) < ma.mtol and abs(ymax - L) < ma.mtol:
             top.append(tag)
-        elif abs(ymin - cy) < mtol and abs(ymax - cy) < mtol:
+        elif abs(ymin - cy) < ma.mtol and abs(ymax - cy) < ma.mtol:
             hsplit.append(tag)
-        elif abs(xmin - cx) < mtol and abs(xmax - cx) < mtol:
+        elif abs(xmin - cx) < ma.mtol and abs(xmax - cx) < ma.mtol:
             vsplit.append(tag)
 
     gmsh.model.addPhysicalGroup(1, bottom, tag=1, name="Bottom")

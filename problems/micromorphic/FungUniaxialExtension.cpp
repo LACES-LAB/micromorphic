@@ -16,15 +16,15 @@ int main(int argc, char** argv)
     double u_mag = 0., phi_mag = 0.;
     
     // I/O parameters
-    std::string mesh_file, VTK_result_file, CSV_result_file;
+    std::string mesh_file, field_result_file, free_energy_result_file;
     
     // Number of load steps
     int num_increments = 1;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&mesh_file, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&VTK_result_file, "-vtkrf", "--VTKResultFile", "VTK result file for fields");
-    args.AddOption(&CSV_result_file, "-csvrf", "--CSVResultFile", "CSV result file for free energy");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
+    args.AddOption(&free_energy_result_file, "-ferf", "--free_energy_result_file", "Free energy result file");
     args.AddOption(&a, "-a", "--a", "a");
     args.AddOption(&A1, "-A1", "--A1", "A1");
     args.AddOption(&A2, "-A2", "--A2", "A2");
@@ -106,7 +106,7 @@ int main(int argc, char** argv)
     ess_bcs.emplace_back(std::make_unique<MicroDisplacementGradientBC>(4, 0., 3));
 
     auto B = CustomBlockNonlinearForm(fespaces);
-    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, NonlinearFormulation::Eringen));
+    B.AddDomainIntegrator(new MicromorphicFungIntegrator(material, NonlinearFormulation::Physical));
     B.SetEssentialBoundaryConditions(ess_bcs, b, x);
     
     auto cns = CustomNewtonSolver();
@@ -128,17 +128,17 @@ int main(int argc, char** argv)
     CalcGreenLagrangeStrain(u, E);
 
     mfem::GridFunction S(&dg_space_2);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::PK2, 2>(u, phi, material, S);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK2, 2>(u, phi, material, S);
 
     mfem::GridFunction P(&dg_space_2);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::PK1, 2>(u, phi, material, P);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::PK1, 2>(u, phi, material, P);
 
     mfem::GridFunction sigma_(&dg_space_2);
-    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Eringen, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
+    CalcMicromorphicFungUnsymStress<NonlinearFormulation::Physical, StressConfiguration::Cauchy, 2>(u, phi, material, sigma_);
 
-    double free_energy = GetMicromorphicFungHelmholtzEnergy<NonlinearFormulation::Eringen, 2>(u, phi, material);
+    double free_energy = GetMicromorphicFungHelmholtzEnergy<NonlinearFormulation::Physical, 2>(u, phi, material);
 
-    std::ofstream file(VTK_result_file);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);
@@ -149,15 +149,15 @@ int main(int argc, char** argv)
     S.SaveVTK(file, "S", 0);
     file.close();
     
-    if (std::filesystem::exists(CSV_result_file))
+    if (std::filesystem::exists(free_energy_result_file))
     {
-        std::ofstream file_stream(CSV_result_file, std::ios::app);
+        std::ofstream file_stream(free_energy_result_file, std::ios::app);
         file_stream << u_mag << ", " << free_energy << "\n";
         file_stream.close();
     } 
     else 
     {
-        std::ofstream file_stream(CSV_result_file);
+        std::ofstream file_stream(free_energy_result_file);
         file_stream << "# Total Helmholtz free energy for each strain\n";
         file_stream << u_mag << ", " << free_energy << "\n";
         file_stream.close();

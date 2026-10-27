@@ -1,7 +1,8 @@
+import paths
+import meshes.aux as ma
 import gmsh
-from AuxiliaryFunctions import MeshDir, mtol
 
-CylinderMeshFile = MeshDir + "Cylinder.msh"
+CylinderMeshFile = ma.MeshDir + "Cylinder.msh"
 
 R = 0.01
 H = 0.03
@@ -10,6 +11,8 @@ Nr = 8 # Number of seed points for radial curves
 Nz = 14 # Number of seed points for axial curves
 
 def main():
+
+    ma.CreateDirectory(ma.MeshDir)
 
     gmsh.initialize()
     gmsh.model.add("Notbohm-Cylinder")
@@ -55,14 +58,14 @@ def main():
 
         xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(e[0], e[1])
 
-        if (abs(xmin) > mtol or abs(xmax) > mtol) and \
-            (abs(ymin) > mtol or abs(ymax) > mtol): # Circumferential curves
+        if (abs(xmin) > ma.mtol or abs(xmax) > ma.mtol) and \
+            (abs(ymin) > ma.mtol or abs(ymax) > ma.mtol): # Circumferential curves
             gmsh.model.mesh.setTransfiniteCurve(e[1], Nc)
 
-        elif ((abs(xmin) < mtol and abs(xmax) < mtol) and \
-            ((abs(ymin) - R) < mtol or (abs(ymax) - R) < mtol)) or \
-            (((abs(xmin) - R) < mtol or (abs(xmax) - R) < mtol) and \
-             ((abs(ymin) < mtol and abs(ymax) < mtol))): # Radial curves
+        elif ((abs(xmin) < ma.mtol and abs(xmax) < ma.mtol) and \
+            ((abs(ymin) - R) < ma.mtol or (abs(ymax) - R) < ma.mtol)) or \
+            (((abs(xmin) - R) < ma.mtol or (abs(xmax) - R) < ma.mtol) and \
+             ((abs(ymin) < ma.mtol and abs(ymax) < ma.mtol))): # Radial curves
             gmsh.model.mesh.setTransfiniteCurve(e[1], Nr)
 
     bottom, top, wall = [], [], []
@@ -70,9 +73,9 @@ def main():
     for s in surfaces:
         xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(s[0], s[1])
 
-        if abs(zmin) < mtol and abs(zmax) < mtol:
+        if abs(zmin) < ma.mtol and abs(zmax) < ma.mtol:
             bottom.append(s[1])
-        elif abs(zmin - H) < mtol and abs(zmax - H) < mtol:
+        elif abs(zmin - H) < ma.mtol and abs(zmax - H) < ma.mtol:
             top.append(s[1])
         else:
             wall.append(s[1])

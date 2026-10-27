@@ -14,14 +14,14 @@ int main(int argc, char** argv)
     double u_y = 0.;
     
     // I/O parameters
-    std::string MeshFile, ResultFile;
+    std::string mesh_file, field_result_file;
     
     // Load stepping
     int num_increments;
 
     mfem::OptionsParser args(argc, argv);
-    args.AddOption(&MeshFile, "-mf", "--MeshFile", "Mesh File");
-    args.AddOption(&ResultFile, "-rf", "--ResultFile", "Result File");
+    args.AddOption(&mesh_file, "-mf", "--mesh_file", "Mesh file");
+    args.AddOption(&field_result_file, "-frf", "--field_result_file", "Field (vtk) result file name");
     args.AddOption(&lambda, "-lambda", "--lambda", "lambda");
     args.AddOption(&mu, "-mu", "--mu", "mu");
     args.AddOption(&u_y, "-u_y", "--u_y", "Vertical top displacement");
@@ -33,7 +33,7 @@ int main(int argc, char** argv)
        return 1;
     }
 
-    mfem::Mesh mesh = mfem::Mesh(MeshFile.c_str(), 1, 1);
+    mfem::Mesh mesh = mfem::Mesh(mesh_file.c_str(), 1, 1);
     int dim = mesh.Dimension();
 
     auto u_ec = mfem::H1_FECollection(2, dim, mfem::BasisType::GaussLobatto); 
@@ -72,7 +72,7 @@ int main(int argc, char** argv)
     auto sigma = mfem::GridFunction(&dg_tensor_space);
     CalcAffineIsotropicStress<StressConfiguration::Cauchy>(u, material, sigma);
 
-    std::ofstream file(ResultFile);
+    std::ofstream file(field_result_file);
     file.precision(16);
     mesh.PrintVTK(file, 0);
     u.SaveVTK(file, "u", 0);

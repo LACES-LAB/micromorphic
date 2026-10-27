@@ -1,31 +1,33 @@
+import paths
+import problems.aux as pa
+from problems.BiaxialExtension import mu, kappa
 import subprocess
 from math import sqrt
-import AuxiliaryFunctions as af
 
-ResultDir = af.ResultDir + "SizeEffects/"
+ResultDir = pa.ResultDir + "SizeEffects/"
+pa.CreateDirectory(ResultDir)
 
 SizeRatios = [sqrt(2.)**power for power in range(4, 19)]
 LengthScales = [1./Ratio for Ratio in SizeRatios]
-mu = 1e6
 
 # Essential boundary condition values (applied to all sides)
 u_eq = 0.001
 phi_eq = 0.
 
 # Traction boundary condition values (applied to all sides)
-T_eq = (2.*mu)*2.*u_eq
-D_eq = [-mu*ls*2.*u_eq for ls in LengthScales]
+T_eq = (2.*mu + kappa)*(2.*u_eq)
+D_eq = [-kappa*ls*(2.*u_eq) for ls in LengthScales]
 
 def RunMicromorphicIsotropic():
  
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MISE")]
-    CommandLineInput.extend(["--MeshFile", str(af.MeshDir + "Square_8.msh")])
-    CommandLineInput.extend(["--ResultFile", ""])
+    CommandLineInput = [str(pa.BinaryDir + "micromorphic/MISE")]
+    CommandLineInput.extend(["--mesh_file", str(pa.MeshDir + "Square_8.msh")])
+    CommandLineInput.extend(["--field_result_file", ""])
     CommandLineInput.extend(["-lambda", "0."])
     CommandLineInput.extend(["-mu", str(mu)])
     CommandLineInput.extend(["-eta", "0."])
     CommandLineInput.extend(["-nu", "0."])
-    CommandLineInput.extend(["-kappa", str(mu)])
+    CommandLineInput.extend(["-kappa", str(kappa)])
     CommandLineInput.extend(["-tau", "0."])
     CommandLineInput.extend(["-sigma", "0."])
     CommandLineInput.extend(["-tau1", "0."])
@@ -46,11 +48,11 @@ def RunMicromorphicIsotropic():
     processes = []
     for i in range(0, len(LengthScales)):
         CommandLineInput[4] = str(ResultDir + "micromorphic_isotropic_result_" + str(i) + ".vtk")
-        CommandLineInput[32] = str(mu*LengthScales[i]**2)
+        CommandLineInput[32] = str(kappa*LengthScales[i]**2)
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
     
-    af.ProcessBarrier(processes)
+    pa.ProcessBarrier(processes)
 
     # Update command line input to traction boundary conditions
     CommandLineInput[41:43] = ["-T", str(T_eq)]
@@ -65,7 +67,7 @@ def RunMicromorphicIsotropic():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    af.ProcessBarrier(processes)
+    pa.ProcessBarrier(processes)
 
 if __name__ == "__main__":
     RunMicromorphicIsotropic()

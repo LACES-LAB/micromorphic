@@ -1,11 +1,14 @@
+import paths
+import meshes.aux as ma
 import gmsh
 from math import sqrt
-from AuxiliaryFunctions import MeshDir, mtol
 
 L = 1.
 NE = [16, 36, 64, 144, 256, 484, 1024, 2116, 4096, 8100, 16384]
 
 def main():
+
+    ma.CreateDirectory(ma.MeshDir)
     
     for i in range(0, len(NE)):
 
@@ -30,17 +33,17 @@ def main():
         for dim, tag in edges:
             xmin, ymin, zmin, xmax, ymax, zmax = gmsh.model.getBoundingBox(dim, tag)
 
-            if abs(xmin) < mtol and abs(xmax) < mtol:
+            if abs(xmin) < ma.mtol and abs(xmax) < ma.mtol:
                 left.append(tag)
-            elif abs(xmin - L) < mtol and abs(xmax - L) < mtol:
+            elif abs(xmin - L) < ma.mtol and abs(xmax - L) < ma.mtol:
                 right.append(tag)
-            elif abs(ymin) < mtol and abs(ymax) < mtol:
+            elif abs(ymin) < ma.mtol and abs(ymax) < ma.mtol:
                 bottom.append(tag)
-            elif abs(ymin - L) < mtol and abs(ymax - L) < mtol:
+            elif abs(ymin - L) < ma.mtol and abs(ymax - L) < ma.mtol:
                 top.append(tag)
-            elif abs(ymin - L/2.) < mtol and abs(ymax - L/2.) < mtol:
+            elif abs(ymin - L/2.) < ma.mtol and abs(ymax - L/2.) < ma.mtol:
                 hsplit.append(tag)
-            elif abs(xmin - L/2.) < mtol and abs(xmax - L/2.) < mtol:
+            elif abs(xmin - L/2.) < ma.mtol and abs(xmax - L/2.) < ma.mtol:
                 vsplit.append(tag)
 
         gmsh.model.addPhysicalGroup(1, bottom, tag=1, name="Bottom")
@@ -64,7 +67,7 @@ def main():
         gmsh.option.setNumber("Mesh.ElementOrder", 1)
         gmsh.model.mesh.generate(dim=2)
         gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
-        gmsh.write(MeshDir + "Square_" + str(i) + ".msh")
+        gmsh.write(ma.MeshDir + "Square_" + str(i) + ".msh")
         gmsh.clear()
 
         gmsh.finalize()

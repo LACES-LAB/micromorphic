@@ -1,12 +1,15 @@
+import paths
+import meshes.aux as ma
 import gmsh
-from AuxiliaryFunctions import MeshDir
 
 r_inc = 0.001
 FarFieldRadius = 1e3 * r_inc
 MeshSizes = [r_inc/15., FarFieldRadius/45.]
-MeshFile = MeshDir + "SingleInclusionFarField.msh"
+MeshFile = ma.MeshDir + "SingleInclusionFarField.msh"
 
 def main():
+
+    ma.CreateDirectory(ma.MeshDir)
 
     gmsh.initialize()
 

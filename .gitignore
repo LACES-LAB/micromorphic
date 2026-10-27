@@ -1,11 +1,6 @@
-# Build directory
+# Folders created by the micromorphic project
 build/
-
-# All mesh files
-meshes/*
-!meshes/.gitkeep
-
-# All results files
+meshes/
 results/
 
 # Cached files

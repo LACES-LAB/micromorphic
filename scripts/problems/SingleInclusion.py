@@ -1,9 +1,9 @@
-import subprocess
+import paths
+import problems.aux as pa
 from meshes.SingleInclusionMesh import r_inc, MeshFile
-import AuxiliaryFunctions as af
 from problems.BiaxialExtension import a, A1, A2, A3, A4, A5, A6
 from problems.BiaxialExtension import Lambda, mu, eta, nu, kappa, tau, sigma
-from pathlib import Path
+import subprocess
 
 # Material models:
 # 0 = all
@@ -13,7 +13,7 @@ from pathlib import Path
 # 4 = affine isotropic
 # 5 = both Fung cases
 # 6 = both isotropic cases
-material_model = 0
+material_model = 1
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient
@@ -25,7 +25,7 @@ prcnts = [4., 8., 12., 16., 20., 24., 28., 32.] # Boundary conditions
 LengthScales = [(r_inc/2**(4-i)) for i in range(0,6)] # Material length scales
 assert (bc_type == 0 or bc_type == 1 or bc_type == 2)
 SubResultDirectories = ["zero_phi/", "approx_phi/", "numerical_phi/"]
-ParentDirectory = str(af.ResultDir + "SingleInclusion/"  + str(SubResultDirectories[bc_type]))
+ParentDirectory = str(pa.ResultDir + "SingleInclusion/"  + str(SubResultDirectories[bc_type]))
 
 # Increments
 Fung_increments = [int((p/prcnts[-1])*160) for p in prcnts]
@@ -33,7 +33,7 @@ isotropic_increments = [int((p/prcnts[-1])*80) for p in prcnts]
 
 def RunMicromorphicFung():
 
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MFSI")]
+    CommandLineInput = [str(pa.BinaryDir + "micromorphic/MFSI")]
     CommandLineInput.extend(["--mesh_file", str(MeshFile)])
     CommandLineInput.extend(["--field_result_file", " "])
     CommandLineInput.extend(["--disp_grad_result_file", " "])
@@ -47,8 +47,8 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-eta", str(eta)])
     CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
-    CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-tau", str(tau)])
+    CommandLineInput.extend(["-sigma", str(sigma)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", " "])
@@ -65,13 +65,12 @@ def RunMicromorphicFung():
     CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    af.RemoveFile(ParentDirectory + "micromorphic_Fung_free_energy.csv")
+    pa.RemoveFile(ParentDirectory + "micromorphic_Fung_free_energy.csv")
 
     for i in range(0,len(prcnts)):
 
         ResultDir = ParentDirectory + str(int(prcnts[i])) + "/"
-        ResultPath = Path(ResultDir)
-        ResultPath.mkdir(parents=True, exist_ok=True)
+        pa.CreateDirectory(ResultDir)
 
         CommandLineInput[6] = str(ResultDir + "affine_Fung_disp_grad.csv")
         CommandLineInput[56] = str(-(prcnts[i]/100.)*r_inc)
@@ -94,12 +93,12 @@ def RunMicromorphicFung():
             if j == (len(LengthScales)-1):
                 del CommandLineInput[-2:]
 
-        af.ProcessBarrier(processes)
+        pa.ProcessBarrier(processes)
 
 
 def RunMicromorphicIsotropic():
 
-    CommandLineInput = [str(af.BinaryDir + "micromorphic/MISI")]
+    CommandLineInput = [str(pa.BinaryDir + "micromorphic/MISI")]
     CommandLineInput.extend(["--mesh_file", str(MeshFile)])
     CommandLineInput.extend(["--field_result_file", " "])
     CommandLineInput.extend(["--disp_grad_result_file", " "])
@@ -108,8 +107,8 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-eta", str(eta)])
     CommandLineInput.extend(["-nu", str(nu)])
     CommandLineInput.extend(["-kappa", str(kappa)])
-    CommandLineInput.extend(["-tau", "0."])
-    CommandLineInput.extend(["-sigma", "0."])
+    CommandLineInput.extend(["-tau", str(tau)])
+    CommandLineInput.extend(["-sigma", str(sigma)])
     CommandLineInput.extend(["-tau1", "0."])
     CommandLineInput.extend(["-tau2", "0."])
     CommandLineInput.extend(["-tau3", " "])
@@ -126,13 +125,12 @@ def RunMicromorphicIsotropic():
     CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    af.RemoveFile(ParentDirectory + "micromorphic_isotropic_free_energy.csv")
+    pa.RemoveFile(ParentDirectory + "micromorphic_isotropic_free_energy.csv")
 
     for i in range(0,len(prcnts)):
 
         ResultDir = ParentDirectory + str(int(prcnts[i])) + "/"
-        ResultPath = Path(ResultDir)
-        ResultPath.mkdir(parents=True, exist_ok=True)
+        pa.CreateDirectory(ResultDir)
 
         CommandLineInput[6] = str(ResultDir + "affine_isotropic_disp_grad.csv")
         CommandLineInput[46] = str(-(prcnts[i]/100.)*r_inc)
@@ -155,12 +153,12 @@ def RunMicromorphicIsotropic():
             if j == (len(LengthScales)-1):
                 del CommandLineInput[-2:]
 
-        af.ProcessBarrier(processes)
+        pa.ProcessBarrier(processes)
 
 
 def RunAffineFung():
     
-    CommandLineInput = [str(af.BinaryDir + "affine/AFSI")]
+    CommandLineInput = [str(pa.BinaryDir + "affine/AFSI")]
     CommandLineInput.extend(["--mesh_file", str(MeshFile)])
     CommandLineInput.extend(["--field_result_file", " "])
     CommandLineInput.extend(["--free_energy_result_file", str(ParentDirectory + "affine_Fung_free_energy.csv")])
@@ -177,14 +175,13 @@ def RunAffineFung():
     CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    af.RemoveFile(ParentDirectory + "affine_Fung_free_energy.csv")
+    pa.RemoveFile(ParentDirectory + "affine_Fung_free_energy.csv")
 
     processes = []
     for i in range(0,len(prcnts)):
 
         ResultDir = ParentDirectory + str(int(prcnts[i])) + "/"
-        ResultPath = Path(ResultDir)
-        ResultPath.mkdir(parents=True, exist_ok=True)
+        pa.CreateDirectory(ResultDir)
 
         CommandLineInput[4] = str(ResultDir + "affine_Fung_result.vtk")
         CommandLineInput[8] = str(ResultDir + "affine_Fung_disp_grad.csv")
@@ -194,12 +191,12 @@ def RunAffineFung():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    af.ProcessBarrier(processes)
+    pa.ProcessBarrier(processes)
 
 
 def RunAffineIsotropic():
 
-    CommandLineInput = [str(af.BinaryDir + "affine/AISI")]
+    CommandLineInput = [str(pa.BinaryDir + "affine/AISI")]
     CommandLineInput.extend(["--mesh_file", str(MeshFile)])
     CommandLineInput.extend(["--field_result_file", " "])
     CommandLineInput.extend(["--free_energy_result_file", str(ParentDirectory + "affine_isotropic_free_energy.csv")])
@@ -211,14 +208,13 @@ def RunAffineIsotropic():
     CommandLineInput.extend(["-i", " "])
     CommandLineInput.extend(["--bc_type", str(bc_type)])
 
-    af.RemoveFile(ParentDirectory + "affine_isotropic_free_energy.csv")
+    pa.RemoveFile(ParentDirectory + "affine_isotropic_free_energy.csv")
 
     processes = []
     for i in range(0,len(prcnts)):
 
         ResultDir = ParentDirectory + str(int(prcnts[i])) + "/"
-        ResultPath = Path(ResultDir)
-        ResultPath.mkdir(parents=True, exist_ok=True)
+        pa.CreateDirectory(ResultDir)
 
         CommandLineInput[4] = str(ResultDir + "affine_isotropic_result.vtk")
         CommandLineInput[8] = str(ResultDir + "affine_isotropic_disp_grad.csv")
@@ -228,7 +224,7 @@ def RunAffineIsotropic():
         process = subprocess.Popen(CommandLineInput)
         processes.append(process)
 
-    af.ProcessBarrier(processes)
+    pa.ProcessBarrier(processes)
 
 
 if __name__ == "__main__":
