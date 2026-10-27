@@ -243,3 +243,180 @@ void CalcPhysicalMinHelmholtzPhi(const Material& material, const mfem::GridFunct
         }
     }
 }
+
+void GetBoundaryVDofs(const mfem::Array<int>& bdr_attrs, mfem::FiniteElementSpace* fespace, 
+                        mfem::Array<int>& bdr_vdofs)
+{   
+    mfem::Array<int> attr_mrkr(fespace->GetMesh()->bdr_attributes.Max());
+    attr_mrkr = 0;
+    for (int i=0; i<bdr_attrs.Size(); i++)
+    {
+        attr_mrkr[bdr_attrs[i]-1] = 1;
+    }
+    fespace->GetEssentialTrueDofs(attr_mrkr, bdr_vdofs);
+    bdr_vdofs.Sort();
+}
+
+void AssembleConstraintMatrix(const mfem::Array<int>& bdr_attrs, mfem::FiniteElementSpace* u_space,
+                                mfem::FiniteElementSpace* phi_space, mfem::SparseMatrix& c_mat)
+{
+    // Get the boundary dof list and nodal conectivity information
+    // Note that the equation ordering is dictated by gbl_bdr_phi_vdofs when sorted
+    mfem::Array<int> gbl_bdr_u_vdofs, gbl_bdr_phi_vdofs;
+    GetBoundaryVDofs(bdr_attrs, u_space, gbl_bdr_u_vdofs);
+    GetBoundaryVDofs(bdr_attrs, phi_space, gbl_bdr_phi_vdofs);
+    
+    const int dim = u_space->GetMesh()->SpaceDimension();
+
+    // Determine the number of elements that exist on the boundary to minimize searching later
+    // Loop is done in u_space as there are likely less u_vdofs
+    mfem::Array<int> tmp_vdofs, el_bdr_idxs;
+    el_bdr_idxs.SetSize(0);
+    for (int i=0; i<u_space->GetNE(); i++)
+    {
+        const int tmp_dof = u_space->GetFE(i)->GetDof();
+        tmp_vdofs.SetSize(dim*tmp_dof);
+        u_space->GetElementVDofs(i, tmp_vdofs);
+
+        bool on_bdr = false;
+        for (int j=0; j<tmp_vdofs.Size(); j++)
+        {
+            for (int k=0; k<gbl_bdr_u_vdofs.Size(); k++)
+            {
+                if (tmp_vdofs[j] == gbl_bdr_u_vdofs[k])
+                {
+                    el_bdr_idxs.Append(i);
+                    on_bdr = true;
+                    break;
+                }
+            }
+            if (on_bdr) {break;}
+        }
+    }
+
+    // Initialize constraint matrix
+    c_mat = mfem::SparseMatrix(gbl_bdr_phi_vdofs.Size(), u_space->GetVSize()+phi_space->GetVSize());
+    c_mat = 0.;
+
+    // Initialize variables
+    mfem::DenseMatrix dNdeta, dNdx;
+    mfem::Array<int> u_vdofs, phi_vdofs, bdr_phi_vdof_idxs, micro_conn;
+    mfem::Vector stiffness_terms;
+
+    // Can probably change to loop over less indices later
+    for(int q=0; q<el_bdr_idxs.Size(); q++)
+    {   
+        // Setup micro finite element space variables
+        const mfem::FiniteElement *FE_phi = phi_space->GetFE(el_bdr_idxs[q]);
+        const int phi_dof = FE_phi->GetDof();
+        phi_vdofs.SetSize(dim*dim*phi_dof);
+        phi_space->GetElementVDofs(el_bdr_idxs[q], phi_vdofs); // Not sorted
+        bdr_phi_vdof_idxs.SetSize(0);
+
+        // Collect indices in the micro displacment gradient space on the boundary
+        for (int i=0; i<dim; i++)
+        {   
+            for (int j=0; j<dim; j++)
+            {
+                for (int k=0; k<phi_dof; k++)
+                {
+                    for (int m=0; m<gbl_bdr_phi_vdofs.Size(); m++)
+                    {
+                        if (phi_vdofs[i*phi_dof*dim+j*phi_dof+k] == gbl_bdr_phi_vdofs[m])
+                        {
+                            bdr_phi_vdof_idxs.Append(m);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Get information from the macro finite element space and set variables accordingly
+        const mfem::FiniteElement *FE = u_space->GetFE(el_bdr_idxs[q]);
+        const int dof = FE->GetDof();
+        dNdeta.SetSize(dof, dim);
+        dNdx.SetSize(dof, dim);
+        u_vdofs.SetSize(dim*dof); 
+        u_space->GetElementVDofs(el_bdr_idxs[q], u_vdofs); // Not sorted
+
+        // Determine the conectivity for the boundary nodes in micro space
+        micro_conn.SetSize(bdr_phi_vdof_idxs.Size());
+        micro_conn = 0;
+        for (int i=0; i<micro_conn.Size(); i++)
+        {
+            const int target_dof = gbl_bdr_phi_vdofs[bdr_phi_vdof_idxs[i]];
+            for (int j=0; j<el_bdr_idxs.Size(); j++)
+            {
+                const int tmp_dof = phi_space->GetFE(el_bdr_idxs[j])->GetDof();
+                tmp_vdofs.SetSize(dim*dim*tmp_dof);
+                phi_space->GetElementVDofs(el_bdr_idxs[j], tmp_vdofs);
+
+                for (int k=0; k<tmp_vdofs.Size(); k++)
+                {
+                    if (target_dof == tmp_vdofs[k])
+                    {
+                        micro_conn[i] += 1;
+                    }
+                } 
+            }
+        }
+
+        // Set integration rule and get transformation for the element
+        const mfem::IntegrationRule *int_rule = &mfem::IntRules.Get(FE->GetGeomType(), 2*FE->GetOrder());
+        auto Tr = u_space->GetElementTransformation(el_bdr_idxs[q]);
+
+        // Compute the stiffness terms (macro finite element space!)
+        stiffness_terms.SetSize(dim*dof);
+        stiffness_terms = 0.;
+        for(int ip=0; ip<int_rule->GetNPoints(); ip++)
+        {
+            const mfem::IntegrationPoint &int_point = int_rule->IntPoint(ip);
+            Tr->SetIntPoint(&int_point);
+            FE->CalcDShape(int_point, dNdeta);
+            mfem::Mult(dNdeta, Tr->InverseJacobian(), dNdx);
+
+            // stiffness_terms are ordered (all) dN/dx, dN/dy, dN/dz
+            for(int i=0; i<dim; i++)
+            {
+                for (int j=0; j<dof; j++)
+                {
+                    stiffness_terms[i*dof+j] += int_point.weight * dNdx(j, i);
+                }
+            }
+        }
+
+        const int n = bdr_phi_vdof_idxs.Size()/(dim*dim);
+        int eq_no, conn_factor;
+
+        for (int i=0; i<dim; i++)
+        {
+            for (int j=0; j<dim; j++)
+            {
+                for(int k=0; k<n; k++)
+                {
+                    eq_no = bdr_phi_vdof_idxs[i*n*dim+j*n+k];
+                    conn_factor = micro_conn[i*n*dim+j*n+k];
+                    for (int m=0; m<dof; m++)
+                    {
+                        c_mat.Add(eq_no, u_vdofs[i*dof+m], stiffness_terms[j*dof+m]/conn_factor);
+                    }
+                    c_mat.Set(eq_no, u_space->GetVSize()+gbl_bdr_phi_vdofs[eq_no], -1.);
+                }
+            }
+        }
+    }
+    c_mat.Finalize();
+}   
+
+const double EstimateConstraintError(GlobalStaticCondensation &cond_sys)
+{
+    mfem::Vector solved_rhs(cond_sys.GetConstraintMatrix().Height());
+    cond_sys.GetConstraintMatrix().Mult(cond_sys.GetSolutionVector(), solved_rhs);
+    double error = 0.;
+    for (int i=0; i<solved_rhs.Size(); i++)
+    {
+        error += std::abs(cond_sys.GetRightHandSideConstraintVector()[i] - solved_rhs[i]);
+    }
+    return error;
+}

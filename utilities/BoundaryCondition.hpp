@@ -8,6 +8,7 @@
 #include <iostream>
 #include "Enums.hpp"
 #include "Material.hpp"
+#include "GlobalStaticCondensation.hpp"
 
 // This file contains a unifying, simplified, boundary condition representation
 
@@ -149,8 +150,20 @@ void ReadH1DisplacementGradient(const std::string& grad_u_result_file, mfem::Gri
 // minimize the Helmholtz free energy function (kappa must be nonzero, nu must be zero)
 void CalcEringenMinHelmholtzPhi(const mfem::GridFunction& grad_u, mfem::GridFunction& phi);
 
-// For a given Helmholtz free energy
+// For a given displacement gradient calculates the micro displacement gradient that 
+// minimizes the Helmholtz free energy of the physical formulation
 void CalcPhysicalMinHelmholtzPhi(const Material& material, const mfem::GridFunction& grad_u, 
                                     mfem::GridFunction& phi);
+
+// Get the boundary vdofs for applying weak boundary conditions (Mindlin's weak formulation only)
+void GetBoundaryVDofs(const mfem::Array<int>& bdr_attrs, mfem::FiniteElementSpace* fespace, 
+                        mfem::Array<int>& bdr_vdofs);
+
+// Assemble the constraint matrix to impose weak boundary conditions on the micro displacement gradient
+void AssembleConstraintMatrix(const mfem::Array<int>& bdr_attrs, mfem::FiniteElementSpace* u_space,
+                                mfem::FiniteElementSpace* phi_space, mfem::SparseMatrix& c_mat);
+
+// Estimate the error resulting from weakly imposing the micro displacement gradient boundary condition
+const double EstimateConstraintError(GlobalStaticCondensation &cond_sys);
 
 #endif 
