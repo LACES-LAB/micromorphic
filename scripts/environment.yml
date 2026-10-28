@@ -1,0 +1,11 @@
+name: micromorphic
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13.2
+  - gmsh
+  - python-gmsh
+  - numpy
+  - scipy
+  - matplotlib
+  - vtk
