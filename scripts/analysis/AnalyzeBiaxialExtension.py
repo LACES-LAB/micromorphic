@@ -2,8 +2,7 @@ import paths
 import analysis.aux as aa
 from problems.BiaxialExtension import ResultDir, T
 import matplotlib.pyplot as plt
-from numpy import argsort, zeros, logspace, log10, linspace
-from numpy.polynomial import Polynomial
+from numpy import argsort
 
 # Fm = Fung micromorphic
 # Fa = Fung affine
@@ -48,38 +47,9 @@ if affine_exists:
     Fa_free_energy_data = aa.GetCSVFile(ResultDir + "affine_Fung_free_energy.csv")
     Fa_free_energy_data = Fa_free_energy_data[argsort(Fa_free_energy_data[:,0]), 1]
 
-# Sun/Sacks data best fit E11 and E22 strain combos
-if Sun_Sacks_data_exists:
-    
+if Sun_Sacks_data_exists:    
     SunSacksData1 = aa.GetCSVFile(ResultDir + "S11.csv")
     SunSacksData2 = aa.GetCSVFile(ResultDir + "S22.csv")
-
-    target_stresses = logspace(log10(8.), log10(900.), num=30)
-    strain_pairs = zeros((target_stresses.size, 2))
-
-    for i in range(0, target_stresses.size):
-        
-        min_stress_diff = 10.
-        for j in range(0, SunSacksData1.shape[0]):
-            stress_diff = abs(SunSacksData1[j,1] - target_stresses[i])
-            if stress_diff < min_stress_diff:
-                min_stress_diff = stress_diff 
-                idx1 = j
-        
-        min_stress_diff = 10.
-        for k in range(0, SunSacksData2.shape[0]):
-            stress_diff = abs(SunSacksData2[k,1] - target_stresses[i])
-            if stress_diff < min_stress_diff:
-                min_stress_diff = stress_diff 
-                idx2 = k
-
-        strain_pairs[i,0] = SunSacksData1[idx1,0]
-        strain_pairs[i,1] = SunSacksData2[idx2,0]
-
-    lin_approx = Polynomial.fit(strain_pairs[:,0], strain_pairs[:,1], deg=1)
-    coefficients = lin_approx.convert().coef
-    approx_E11 = linspace(0.04, 0.14, 10)
-    approx_E22 = lin_approx(approx_E11)
 
 # Stress-strain curves for the isotropic micromorphic, Fung micromorphic, and affine Fung models
 fig1 = plt.figure(figsize=[8,5])
@@ -113,12 +83,10 @@ if fig1:
     plt.close(fig1)
 
 # Helmholtz energy for each of the biaxial extension problem variations
-fig2 = plt.figure(figsize=[7,4])
+fig2 = plt.figure(figsize=[6,4])
 if fig2:
     plt.plot([t/1e3 for t in T], Fm_free_energy_data, label="Micromorphic Fung", linewidth=aa.LineWidth+1, 
                 marker="s", markersize=aa.MarkerSize+1, color="navy")
-    #plt.plot([t/1e3 for t in T], im_free_energy_data, label="Micromorphic Isotropic", linewidth=aa.LineWidth, 
-    #            marker="d", markersize=aa.MarkerSize, color="royalblue")
     if affine_exists:
         plt.plot([t/1e3 for t in T], Fa_free_energy_data, label="Affine Fung", linewidth=aa.LineWidth-1, 
                  marker="^", markersize=aa.MarkerSize-1, color="royalblue")
@@ -126,26 +94,9 @@ if fig2:
     plt.legend(fontsize=aa.FontSize-2)
     plt.xlabel("Biaxial Traction Applied (kPa)", fontsize=aa.FontSize)
     plt.xticks(fontsize=aa.FontSize)
-    #plt.xscale("log")
-    plt.ylabel("Helmholtz Free Energy (kJ)", fontsize=aa.FontSize)
+    plt.ylabel("Helmholtz Free Energy (J)", fontsize=aa.FontSize)
     plt.yticks(fontsize=aa.FontSize)
     plt.yscale("log")
     plt.tight_layout(pad=0.8)
     plt.savefig(aa.PlotDir + "BiaxialHelmholtzEnergy.png", dpi=300)
     plt.close(fig2)
-
-# Plot of strain combinations used in the biaxal testing
-fig3 = plt.figure(figsize=[6,5])
-if not fig3 and Sun_Sacks_data_exists:
-    plt.scatter(strain_pairs[:,0], strain_pairs[:,1], s=4*aa.MarkerSize, 
-                color="limegreen", label="Sun/Sacks Data")
-    plt.plot(approx_E11, approx_E22, color="darkgreen", linewidth=aa.LineWidth, 
-             label=f"$E_{{{22}}}$ = {coefficients[0]:.2f} + {coefficients[1]:.2f}$E_{{{11}}}$")
-    plt.legend(fontsize=aa.FontSize)
-    plt.xlabel(r"$E_{11}$", fontsize=aa.FontSize)
-    plt.xticks(fontsize=aa.FontSize)
-    plt.ylabel(r"$E_{22}$", fontsize=aa.FontSize)
-    plt.yticks(fontsize=aa.FontSize)
-    plt.tight_layout(pad=0.8)
-    plt.savefig(aa.PlotDir + "SunSacksStrainCombos.png", dpi=300)
-    plt.close(fig3)

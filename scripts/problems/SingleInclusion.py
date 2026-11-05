@@ -13,7 +13,7 @@ import subprocess
 # 4 = affine isotropic
 # 5 = both Fung cases
 # 6 = both isotropic cases
-material_model = 1
+material_model = 0
 
 # Micro displacement gradient boundary condition types:
 # 0 = zero-valued micro displacement gradient

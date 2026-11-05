@@ -1,5 +1,6 @@
 import paths
-from problems.aux import CreateDirectory, ResultDir # Re-used in analysis module
+from problems.aux import ResultDir # Re-used in analysis module
+from meshes.aux import CreateDirectory # Re-used in analysis module
 import numpy as np
 from scipy.optimize import curve_fit 
 import vtk

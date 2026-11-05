@@ -8,10 +8,11 @@ import matplotlib.pyplot as plt
 nodes = aa.GetVTKArray(ParentDirectory + "4/micromorphic_Fung_result_0.vtk", "nodes")
 r = aa.ConvertNodesToPolarCoordinates(nodes)[:,0]
 
-bounds = [r_inc, 10.*r_inc] # Bounds to fit data to
+bounds = [r_inc, 20.*r_inc] # Bounds to fit data to (from Grimmer/Notbohm)
 
 micromorphic_isotropic_u_r, micromorphic_isotropic_C = [[] for p in prcnts], [[] for p in prcnts]
 micromorphic_Fung_u_r, micromorphic_Fung_C = [[] for p in prcnts], [[] for p in prcnts]
+affine_isotropic_u_r, affine_isotropic_C = [], []
 affine_Fung_u_r, affine_Fung_C = [], []
 
 for i in range(0,len(prcnts)):
@@ -21,6 +22,10 @@ for i in range(0,len(prcnts)):
     filename = ResultDir + "affine_Fung_result.vtk"
     affine_Fung_u_r.append(aa.GetRadialDisplacements(filename))
     affine_Fung_C.append(aa.GetBestFitExponent(filename, bounds))
+
+    filename = ResultDir + "affine_isotropic_result.vtk"
+    affine_isotropic_u_r.append(aa.GetRadialDisplacements(filename))
+    affine_isotropic_C.append(aa.GetBestFitExponent(filename, bounds))
 
     for j in range(0,len(LengthScales)):
 
@@ -32,7 +37,6 @@ for i in range(0,len(prcnts)):
         micromorphic_Fung_u_r[i].append(aa.GetRadialDisplacements(filename))
         micromorphic_Fung_C[i].append(aa.GetBestFitExponent(filename, bounds))
 
-micromorphic_isotropic_free_energy  = aa.GetCSVFile(ParentDirectory + "micromorphic_isotropic_free_energy.csv")
 micromorphic_Fung_free_energy = aa.GetCSVFile(ParentDirectory + "micromorphic_Fung_free_energy.csv")
 affine_Fung_free_energy = aa.GetCSVFile(ParentDirectory + "affine_Fung_free_energy.csv")
 
@@ -52,30 +56,32 @@ if fig1:
                 s=aa.MarkerSize, color="forestgreen")
     plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][5]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=aa.MarkerSize, color="royalblue")
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], label="Elasticity", 
-             color="black", linewidth=aa.LineWidth-1, linestyle="dashed")
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
 
-    offset_factor = 1.2
-    
     # Nonlocal slope triangle
+    exponent = 0.4
+    offset_factor = 1.1
     x_start = 1.8
-    y_start = (offset_factor-0.2)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 0.52)
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
     x_end = 2.*x_start
-    y_end = (offset_factor-0.2)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 0.52)
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_end, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_start], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.53, y_start*0.82, "-0.52", fontsize=20)
+    plt.text(x_start*1.58, y_start*0.86, f"-{exponent:.2f}", fontsize=20)
 
     # Elastic slope triangle
-    x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
-    x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    exponent = 1.
+    offset_factor = 0.7
+    x_start = 2.4
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
+    x_end = 1.6*x_start
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.1, y_end*1.14, "-1.0", fontsize=20)
+    plt.text(x_start*1.05, y_end*1.07, f"-{exponent:.2f}", fontsize=20)
 
     plt.legend(fontsize=aa.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -92,7 +98,7 @@ if fig1:
 
 # Plot of isotropic displacement fields for different length scales
 fig2 = plt.figure(figsize=[8,4])
-if fig2:
+if not fig2:
 
     p = 0 # corresponds to 4% contraction
 
@@ -104,30 +110,32 @@ if fig2:
                 s=aa.MarkerSize, color="firebrick")
     plt.scatter(r/r_inc, micromorphic_isotropic_u_r[p][5]/r_inc, label=r"$l = 2 r_{inc}$",
                 s=aa.MarkerSize, color="darkorange")
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
-             linewidth=2, linestyle="dashed", label="Elasticity")
-    
-    offset_factor = 1.1
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
     
     # Nonlocal slope triangle
+    exponent = 0.52
+    offset_factor = 1.1
     x_start = 1.8
-    y_start = (offset_factor-0.15)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 0.52)
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
     x_end = 2.*x_start
-    y_end = (offset_factor-0.15)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 0.52)
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_end, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_start], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.53, y_start*0.82, "-0.52", fontsize=20)
+    plt.text(x_start*1.53, y_start*0.82, f"-{exponent:.2f}", fontsize=20)
 
     # Elastic slope triangle
+    exponent = 1.
+    offset_factor = 0.9
     x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
     x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.04, y_end*1.08, "-1.0", fontsize=20)
+    plt.text(x_start*1.04, y_end*1.08, f"-{exponent:.2f}", fontsize=20)
 
     plt.legend(fontsize=aa.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -143,31 +151,31 @@ if fig2:
     plt.close(fig2)
 
 # Affine Fung vs micromorphic Fung displacement fields at 4% strain
-fig3 = plt.figure(figsize=[8,4])
+fig3 = plt.figure(figsize=[7,4])
 if fig3:
 
     p = 0 # Corresponds to 4% strain
 
     plt.scatter(r/r_inc, affine_Fung_u_r[p]/r_inc, label="Affine Fung", 
-                color="navy", s=aa.MarkerSize)
+                color="mediumblue", s=aa.MarkerSize)
     plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="cornflowerblue", s=aa.MarkerSize)
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
-                linewidth=2, linestyle="dashed", label="Linear Elasticity")
-
-    offset_factor = 1.2
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
 
     # Elastic slope triangle
+    exponent = 1.
+    offset_factor = 0.66
     x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
-    x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
+    x_end = 1.8*x_start
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
+    plt.text(x_start*1.05, y_end*1.07, f"-{exponent:.2f}", fontsize=20)
 
-    plt.legend(fontsize=aa.FontSize-2, loc="lower left")
+    plt.legend(fontsize=aa.FontSize-2, loc="upper right")
     plt.xscale("log")
     plt.xlim([1., 10.])
     plt.xlabel(r"$r / r_{inc}$", fontsize=aa.FontSize+2)
@@ -181,7 +189,7 @@ if fig3:
     plt.close(fig3)
 
 # Affine Fung vs micromorphic Fung displacement fields at 8% strain
-fig4 = plt.figure(figsize=[8,4])
+fig4 = plt.figure(figsize=[7,4])
 if fig4:
 
     p = 1 # Corresponds to 8% strain
@@ -190,22 +198,22 @@ if fig4:
                 color="darkgreen", s=aa.MarkerSize)
     plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="limegreen", s=aa.MarkerSize)
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
-                linewidth=2, linestyle="dashed", label="Linear Elasticity")
-
-    offset_factor = 1.2
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
 
     # Elastic slope triangle
-    x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
-    x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    exponent = 1.
+    offset_factor = 0.71
+    x_start = 3.
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
+    x_end = 1.8*x_start
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
+    plt.text(x_start*1.05, y_end*1.07, f"-{exponent:.2f}", fontsize=20)
 
-    plt.legend(fontsize=aa.FontSize-2, loc="lower left")
+    plt.legend(fontsize=aa.FontSize-2, loc="upper right")
     plt.xscale("log")
     plt.xlim([1., 10.])
     plt.xlabel(r"$r / r_{inc}$", fontsize=aa.FontSize+2)
@@ -219,7 +227,7 @@ if fig4:
     plt.close(fig4)
 
 # Affine Fung vs micromorphic Fung displacement fields at 16% strain
-fig5 = plt.figure(figsize=[8,4])
+fig5 = plt.figure(figsize=[7,4])
 if fig5:
 
     p = 3 # Corresponds to 16% strain
@@ -228,20 +236,20 @@ if fig5:
                 color="rebeccapurple", s=aa.MarkerSize)
     plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="plum", s=aa.MarkerSize)
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
-                linewidth=3, linestyle="dashed", label="Linear Elasticity")
-
-    offset_factor = 1.2
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
 
     # Elastic slope triangle
-    x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
-    x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    exponent = 1.
+    offset_factor = 0.86
+    x_start = 3.5
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
+    x_end = 1.8*x_start
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
+    plt.text(x_start*1.05, y_end*1.07, f"-{exponent:.2f}", fontsize=20)
 
     plt.legend(fontsize=aa.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -257,7 +265,7 @@ if fig5:
     plt.close(fig5)
 
 # Affine Fung vs micromorphic Fung displacement fields at 32% strain
-fig6 = plt.figure(figsize=[8,4])
+fig6 = plt.figure(figsize=[7,4])
 if fig6:
 
     p = 7 # Corresponds to 32% strain
@@ -266,20 +274,20 @@ if fig6:
                 color="darkred", s=aa.MarkerSize)
     plt.scatter(r/r_inc, micromorphic_Fung_u_r[p][4]/r_inc, label="Micromorphic Fung", 
                 color="salmon", s=aa.MarkerSize)
-    plt.plot([1., 10.], [(prcnts[p]/100.), aa.ElasticFunc(10.,(prcnts[p]/100.),1)], color="black", 
-                linewidth=2, linestyle="dashed", label="Linear Elasticity")
-
-    offset_factor = 1.2
+    plt.scatter(r/r_inc, affine_isotropic_u_r[p]/r_inc, label="Isotropic Elasticity",
+                s=aa.MarkerSize, color="black")
 
     # Elastic slope triangle
-    x_start = 2.8
-    y_start = (1./offset_factor)*aa.ElasticFunc(x_start, (prcnts[p]/100.), 1.)
-    x_end = 2.*x_start
-    y_end = (1./offset_factor)*aa.ElasticFunc(x_end, (prcnts[p]/100.), 1.)
+    exponent = 1.
+    offset_factor = 1.02
+    x_start = 4.
+    y_start = offset_factor*aa.ElasticFunc(x_start, (prcnts[p]/100.), exponent)
+    x_end = 1.8*x_start
+    y_end = offset_factor*aa.ElasticFunc(x_end, (prcnts[p]/100.), exponent)
     plt.plot([x_start, x_end], [y_end, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_end], [y_start, y_end], color="black", linewidth=aa.LineWidth)
     plt.plot([x_start, x_start], [y_start, y_end], color="black", linewidth=aa.LineWidth)
-    plt.text(x_start*1.08, y_end*1.12, "-1.0", fontsize=20)
+    plt.text(x_start*1.05, y_end*1.07, f"-{exponent:.2f}", fontsize=20)
 
     plt.legend(fontsize=aa.FontSize-2, loc="lower left")
     plt.xscale("log")
@@ -297,13 +305,15 @@ if fig6:
 # Comparison of Fung micromorphic exponents
 fig7 = plt.figure(figsize=[8,5])
 if fig7:
-    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[0], marker="^", label="4% Contraction",
+    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[0], marker="s", label="4% Contraction",
+                color="forestgreen", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
+    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[1], marker="d", label="8% Contraction",
                 color="royalblue", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
-    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[1], marker="s", label="8% Contraction",
+    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[3], marker="^", label="16% Contraction",
                 color="mediumpurple", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
-    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[2], marker="d", label="12% Contraction",
-                color="firebrick", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
-    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[3], marker="o", label="16% Contraction",
+    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[5], marker="p", label="24% Contraction",
+                    color="firebrick", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
+    plt.plot([l/r_inc for l in LengthScales], micromorphic_Fung_C[7], marker="o", label="32% Contraction",
                 color="darkorange", markersize=aa.MarkerSize, linewidth=aa.LineWidth)
     plt.legend(fontsize=aa.FontSize-2)
     plt.xlabel(r"Normalized Length Scale $(l/r_{inc})$", fontsize=aa.FontSize+2)
@@ -313,18 +323,16 @@ if fig7:
     plt.yticks(fontsize=aa.FontSize)
     plt.ylim([0.4, 1.])
     plt.tight_layout(pad=0.8)
-    plt.savefig(aa.PlotDir + "FungVsIsotropicExponentComparison.png", dpi=300)
+    plt.savefig(aa.PlotDir + "ExponentComparison.png", dpi=300)
     plt.close(fig7)
 
 # Comparison of Helmholtz energy as a function of radial contraction
-fig8 = plt.figure(figsize=[7,4])
+fig8 = plt.figure(figsize=[6,4])
 if fig8:
     plt.plot(prcnts, micromorphic_Fung_free_energy[:,1], label="Micromorphic Fung",
-                linewidth=aa.LineWidth+1, color="rebeccapurple", marker="s", markersize=aa.MarkerSize+1)
-    #plt.plot(prcnts, micromorphic_isotropic_free_energy[:,1], label="Micromorphic Isotropic",
-    #            linewidth=aa.LineWidth, color="royalblue", marker="d", markersize=aa.MarkerSize-1)
+                linewidth=aa.LineWidth, color="rebeccapurple", marker="p", markersize=aa.MarkerSize+1)
     plt.plot(prcnts, affine_Fung_free_energy[:,1], label="Affine Fung",
-                linewidth=aa.LineWidth, color="darkorange", marker="^", markersize=aa.MarkerSize)
+                linewidth=aa.LineWidth, color="mediumpurple", marker="d", markersize=aa.MarkerSize)
     plt.legend(fontsize=aa.FontSize-2, loc="lower right")
     plt.xticks(fontsize=aa.FontSize)
     plt.xlabel("Inclusion Radial Contraction Percentage (%)", fontsize=aa.FontSize)

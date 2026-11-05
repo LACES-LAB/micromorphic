@@ -1,5 +1,5 @@
 import paths
-from meshes.aux import MeshDir # Re-used in problems module
+from meshes.aux import CreateDirectory, MeshDir # Re-used in problems module
 import numpy as np
 from pathlib import Path
 
@@ -18,11 +18,6 @@ def ProcessBarrier(processes):
 def RemoveFile(filename):
     """ Removes the file described by filename if it exists. """
     Path(filename).unlink(missing_ok=True)
-
-def CreateDirectory(dir_name):
-    """ Make a directory (for results files). """
-    dir_path = Path(dir_name)
-    dir_path.mkdir(parents=True, exist_ok=True)
 
 def RotateSunSacksFungCoefficients(A1, A2, A3, A4, A5, A6, theta=-np.pi/4):
     """ Rotate the Sun Sacks Fung material coefficients by angle theta. """
