@@ -5,7 +5,7 @@ on: push
 jobs:
   UnitTests:
     name: UnitTests
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     defaults:
       run:
@@ -17,7 +17,7 @@ jobs:
       run: sudo apt-get update
     
     - name: InstallDependencies
-      run: sudo apt-get install -y libmpfr-dev
+      run: sudo apt-get install -y libmpfr-dev libopenblas-dev liblapack-dev
 
     - name: CheckoutRepository
       uses: actions/checkout@v4
